@@ -34,7 +34,7 @@ format and every `board` command are in `references/board.md`.
 - Up front, two plain lines: "Researching <customer> now from eight angles: who they are, their
   customers, their industry, how the work is done, others like them, the technology, great apps
   like this, and their brand. This takes about 10 to 20 minutes; watch it fill in on the
-  research board (press Open research board above the prompt, or type /demo research)."
+  research board (press Open research board above the prompt, or type /demo-builder research)."
 - While it runs, keep the chat quiet: the board and the research wall do the showing. At most
   one short line about halfway, numbers from `board` output ("Halfway: 27 sources so far, the
   industry and their own files are done.").

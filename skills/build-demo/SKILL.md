@@ -74,7 +74,7 @@ type them, or anything like them.
 | "Continue building my demo" (Continue) | no loop open: section 4. A loop open: `demo-builder:refine` with its stage (it reads their notes, or asks "Perfect, or another round?") |
 | "Where is my demo up to?" (Status) | invoke `demo-builder:status`; change nothing |
 | "Open my demo studio" (Open studio) | section 5 |
-| "Open research board" (typed; the band's button opens the board itself and sends nothing) | rebuild the Studio, open it at its research wall (section 7, the url with `#research-wall` on the end) and say: "Press Open research board above the prompt, or type /demo research, to watch it beside the chat." |
+| "Open research board" (typed; the band's button opens the board itself and sends nothing) | rebuild the Studio, open it at its research wall (section 7, the url with `#research-wall` on the end) and say: "Press Open research board above the prompt, or type /demo-builder research, to watch it beside the chat." |
 | "Read my review notes", "Here are my notes", "Perfect, carry on", "Undo the last round" (the Refine band) | `demo-builder:refine` with the open loop's stage, or the stage that is `doing` |
 | "Pause", "Pause after this step", "stop for now" | section 4, step 6 |
 

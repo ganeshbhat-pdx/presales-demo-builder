@@ -2,7 +2,7 @@
  * claude plugin test: the Research board (DESIGN.md section 16.1) on the
  * terminal and desktop surfaces: the pane drawn from a sample board.json, the
  * lines of board.jsonl streaming in, the band's Open research board button in
- * the right stages only, the rotating insight line and /demo research. The
+ * the right stages only, the rotating insight line and /demo-builder research. The
  * world beneath the plugin is answered from memory by the test's own hooks.
  * Every name and address in the sample is fictional (.example domains).
  */
@@ -235,7 +235,7 @@ const researchPane = (columns: number) => ({
   props: { title: 'Research board', isFocused: false, bodyColumns: columns + 1, placement: 'dock' as const, scroll: { offset: 0, bodyRows: 40 }, view: {} },
 })
 
-const demoCommand = (args: string) => ({ command: 'demo', args, origin: { kind: 'composer' as const }, presentation: { isFullscreen: true, columns: 160 } })
+const demoCommand = (args: string) => ({ command: 'demo-builder', args, origin: { kind: 'composer' as const }, presentation: { isFullscreen: true, columns: 160 } })
 
 /** Reads a Raster's cells back: [codePoint, foreground, background] per cell. */
 function decodeCells(cells: string): Array<[number, number, number]> {
@@ -427,7 +427,7 @@ for (const surface of SURFACES) {
       expect(await ui.find({ type: 'Button', key: 'research' })).toBeDefined()
       expect(w.opened).toHaveLength(1)
 
-      // Tight: the short label, then none (/demo research still works there).
+      // Tight: the short label, then none (/demo-builder research still works there).
       const tight = await $.ui.mount({ ...band(60), surface })
       expect((await tight.find({ type: 'Button', key: 'research' }))?.props.label).toBe(RESEARCH_SHORT)
       const tiny = await $.ui.mount({ ...band(50), surface })
@@ -492,7 +492,7 @@ for (const surface of SURFACES) {
       expect(await quiet.find({ type: 'Text', text: '✦ ' })).toBeUndefined()
     })
 
-    test('/demo research opens the board at any width and says what it found', async ($, on) => {
+    test('/demo-builder research opens the board at any width and says what it found', async ($, on) => {
       const w = world(on, { [PROJECT_PATH]: projectJson(RESEARCHED), [BOARD_PATH]: JSON.stringify(BOARD) })
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
@@ -509,10 +509,10 @@ for (const surface of SURFACES) {
       expect((await ui.findAll({ type: 'Text', text: exact('◌ not covered') })).length).toBe(2)
       expect(await ui.find({ type: 'Text', text: '○ waiting' })).toBeUndefined()
 
-      // Plain /demo still answers where the demo is up to.
+      // Plain /demo-builder still answers where the demo is up to.
       const plain = await $.command.run(demoCommand(''))
       expect(plain.text).toContain('Now at Prototype')
-      expect(plain.text).toContain('/demo research shows the research board.')
+      expect(plain.text).toContain('/demo-builder research shows the research board.')
     })
 
     test('research finishing toasts what the board found', async ($, on) => {
@@ -549,7 +549,7 @@ test('unasked on a narrow terminal, the board is closed again and never offered 
   expect(await ui.find({ type: 'Button', key: 'research' })).toBeDefined()
 })
 
-test('/demo research in a folder with no project says so and opens nothing', async ($, on) => {
+test('/demo-builder research in a folder with no project says so and opens nothing', async ($, on) => {
   const w = world(on, {})
 
   await $.session.start({ cwd: CWD, surface: 'terminal', isInteractive: true })

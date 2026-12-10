@@ -23,6 +23,7 @@ Planned, in priority order:
 
 ### Changed
 - Projects made before 0.5.0, which have no `mode`, read as guided, so they behave exactly as before.
+- The slash command is now `/demo-builder` (and `/demo-builder research`) instead of `/demo`, so it doesn't clash with Asaf's `demo-creator` when both are installed.
 
 ### Checked
 - Scaffold: copied a sample folder (it skipped `.git`, `node_modules` and `Thumbs.db`), and a second run copied nothing new. `dc mode`, `dc decide` and `dc set mode` were checked, including rejecting a bad value.

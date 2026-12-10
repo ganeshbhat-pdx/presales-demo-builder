@@ -453,8 +453,8 @@ for (const surface of SURFACES) {
       expect((await working.findAll({ type: 'Button' })).map(button => button.key)).toEqual(['pause', 'research'])
       expect(await working.find({ type: 'Text', text: /^Working on it: building the clickable prototype/ })).toBeDefined()
 
-      // /demo answers with the stage, the count and the countdown.
-      const ran = await $.command.run({ command: 'demo', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
+      // /demo-builder answers with the stage, the count and the countdown.
+      const ran = await $.command.run({ command: 'demo-builder', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
       expect(ran.text).toContain('Now at Prototype, stage 6 of 12, with 5 done.')
       expect(ran.text).toContain('Demo 20 October, in 12 days.')
       expect(ran.text).toContain('Open studio')
@@ -582,8 +582,8 @@ for (const surface of SURFACES) {
       expect(await ui.find({ key: 'engine-own' })).toBeDefined()
       expect(await ui.find({ type: 'Button' })).toBeUndefined()
 
-      // /demo still works there: the person asked, so the pane opens.
-      const ran = await $.command.run({ command: 'demo', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
+      // /demo-builder still works there: the person asked, so the pane opens.
+      const ran = await $.command.run({ command: 'demo-builder', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
       expect(ran.text).toContain('new demo panel is open')
       expect(w.opened).toEqual([PANE_ID])
     })

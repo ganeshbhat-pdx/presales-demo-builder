@@ -140,7 +140,7 @@ first minute, and keep the chat quiet while it runs.
 2. **The research board (the mod)** opens beside the chat by itself while research or expert is
    under way, when the window is wide enough. If it is not showing, the band has an **Open
    research board** button; tell them once, in plain words: "Press Open research board on the
-   band (or type /demo research) to watch the findings arrive." Never mention panes, files or
+   band (or type /demo-builder research) to watch the findings arrive." Never mention panes, files or
    board.json.
 3. **While the angles report back**: after each batch of findings is appended to
    `01_Research/board.jsonl` and `python _tools/research/board.py` has collated it, run

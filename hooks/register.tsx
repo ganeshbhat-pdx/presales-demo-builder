@@ -1,11 +1,11 @@
 /**
  * Demo Builder mod: the onboarding pane, the progress band above the prompt,
- * the status line and the /demo command (docs/DESIGN.md section 12, with the
+ * the status line and the /demo-builder command (docs/DESIGN.md section 12, with the
  * round 2 additions in docs/DESIGN-v2.md: twelve stages with Expert, the
  * Open studio button, the demo date and the visual progress strip), and the
  * round 5 Research board (section 16.1): a live pane that collates
  * 01_Research/board.json as the research runs, its Open research board
- * button, `/demo research`, and the rotating insight line in the band.
+ * button, `/demo-builder research`, and the rotating insight line in the band.
  * Round 6 (section 17): the Refine band while a refine loop is open (read
  * from .demo-builder/refine.jsonl by refine_log.py's own rule), the band's
  * Pause and "Carrying on to <next stage>" for the self-driving pipeline; the
@@ -2979,8 +2979,8 @@ export function researchPane(kit: Kit, swatches: SwatchDraw, project: DemoProjec
         ? 'Each lens adds what it finds here as it goes: sources, facts, words and processes.'
         : 'When research starts, each lens reports here as it goes: sources, facts, words and processes.'
       : isSettled
-        ? 'All of this feeds the Instant Expert, the plan and the prototype. /demo research brings this board back.'
-        : 'Updates as each lens reports. Close it any time; /demo research brings it back.'
+        ? 'All of this feeds the Instant Expert, the plan and the prototype. /demo-builder research brings this board back.'
+        : 'Updates as each lens reports. Close it any time; /demo-builder research brings it back.'
 
   return (
     <Box flexDirection="column" width={width}>
@@ -3248,7 +3248,7 @@ async function openResearchPane($: Dollar): Promise<{ isPlaced: boolean; reason:
   return { isPlaced, reason: result !== undefined && !result.isPlaced ? result.reason : '' }
 }
 
-/** The board, asked for (the band's button, /demo research): read the files first, then open at any width. */
+/** The board, asked for (the band's button, /demo-builder research): read the files first, then open at any width. */
 async function showResearch($: Dollar): Promise<{ isPlaced: boolean; reason: string }> {
   await refreshBoard($, await cwdOf($)).catch(() => undefined)
 
@@ -3259,7 +3259,7 @@ async function showResearch($: Dollar): Promise<{ isPlaced: boolean; reason: str
  * Once per session, when research starts (or is found running), the board is
  * offered unasked. The engine seats an unasked pane only on a wide terminal;
  * where it would wait undrawn it is closed again, so it never springs up later
- * by itself. The band's button and /demo research always work.
+ * by itself. The band's button and /demo-builder research always work.
  */
 async function offerResearch($: Dollar, project: DemoProject): Promise<void> {
   if (!isResearching(project) || (await read($, researchOfferedAtom)) || (await read($, researchOpenAtom))) {
@@ -3632,10 +3632,10 @@ async function researchFromBand($: Dollar): Promise<void> {
 async function startSession($: Dollar, cwd: string): Promise<void> {
   sessionCwd = cwd
 
-  // Immediate, so /demo research opens the board while the research turn is still running.
+  // Immediate, so /demo-builder research opens the board while the research turn is still running.
   await $.command
     .register({
-      name: 'demo',
+      name: 'demo-builder',
       description: 'Start a new customer demo, see where this one is up to, or watch the research board',
       argumentHint: '[research]',
       immediate: true,
@@ -3668,14 +3668,14 @@ async function startSession($: Dollar, cwd: string): Promise<void> {
   }
 }
 
-/** /demo research: the Research board, opened at any width because the person asked. */
+/** /demo-builder research: the Research board, opened at any width because the person asked. */
 async function runResearchCommand($: Dollar): Promise<string> {
   await refresh($, false, 'always')
 
   const project = await read($, projectAtom)
 
   if ((await read($, modeAtom)) !== 'project' || project === null) {
-    return 'There is no demo project in this folder yet, so there is no research to show. Type /demo to start one.'
+    return 'There is no demo project in this folder yet, so there is no research to show. Type /demo-builder to start one.'
   }
 
   const opened = await showResearch($)
@@ -3699,7 +3699,7 @@ async function runResearchCommand($: Dollar): Promise<string> {
   return stage === 'done' ? `The research board is open: ${found} in all.` : `The research board is open: ${found} so far, updating as each lens reports.`
 }
 
-/** /demo: where the demo is up to, or the onboarding pane in a folder with no project; /demo research opens the board. */
+/** /demo-builder: where the demo is up to, or the onboarding pane in a folder with no project; /demo-builder research opens the board. */
 async function runDemoCommand($: Dollar, args = ''): Promise<string> {
   if (/^research\b/i.test(args.trim())) {
     return runResearchCommand($)
@@ -3719,7 +3719,7 @@ async function runDemoCommand($: Dollar, args = ''): Promise<string> {
     const left = countdown(project.demoDate, await todayNow($), true)
     const when = left === null ? '' : ` ${left.text}.`
     const studio = (await read($, studioAtom)) ? ' Open studio shows everything made so far.' : ''
-    const board = hasResearchStage(project) ? ' /demo research shows the research board.' : ''
+    const board = hasResearchStage(project) ? ' /demo-builder research shows the research board.' : ''
     const loop = (await read($, refineAtom))?.open ?? null
 
     if (loop !== null) {
@@ -3850,7 +3850,7 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'demo' }, async ($, e) => ({ text: await runDemoCommand($, e.args) }))
+  on('command.run', { command: 'demo-builder' }, async ($, e) => ({ text: await runDemoCommand($, e.args) }))
 
   on('ui.close', async ($, e, next) => {
     const result = await next(e)

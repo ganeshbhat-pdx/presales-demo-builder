@@ -306,8 +306,8 @@ for (const surface of SURFACES) {
       expect(await working.find({ type: 'Text', text: 'working' })).toBeDefined()
       expect(await working.find({ type: 'Text', text: /^Working on your notes\./ })).toBeDefined()
 
-      // /demo says the review is open and which buttons carry it on.
-      const ran = await $.command.run({ command: 'demo', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
+      // /demo-builder says the review is open and which buttons carry it on.
+      const ran = await $.command.run({ command: 'demo-builder', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } })
       expect(ran.text).toContain('The Prototype review is open, round 2.')
       expect(ran.text).toContain('Send my notes')
       expect(ran.text).toContain('Undo last round')
