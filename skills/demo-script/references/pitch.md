@@ -55,7 +55,8 @@ It comes in two pieces, plus a fallback:
 2. **We understand your world.** Three or four facts about their business that show we did our
    homework: who they serve, what they are investing in, and what leadership has said publicly
    (by role). From the company profile. Never their revenue, headcount or anything personal.
-3. **What you told us.** The problem in their words, from the brief, the notes and the files
+3. **What you told us** (or **What we think you need**, when the brief was vague: the reading from
+   `02_Requirements/interpretation.md`, why we think so, and an invitation to correct us). The problem in their words, from the brief, the notes and the files
    (paraphrased unless verbatim), plus why now (`brief.driver`).
 4. **What it costs you today.** The day in the life today, or the current system's pain, from the
    opening page's journey. Mark it illustrative where the prototype does.

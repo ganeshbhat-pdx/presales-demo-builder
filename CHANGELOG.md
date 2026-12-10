@@ -9,6 +9,11 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.0.1] - 2026-12-10
+
+### Added
+- **The vague-brief path** (`autopilot.md` section 4a). From a company name and one vague line, it reads the line against the company profile and industry research, writes three readings with evidence and scores to `02_Requirements/interpretation.md`, builds the whole demo on the strongest, and folds in the runner-up's best idea. It says "What we think you need" on the pitch and the opening page, with an invitation to correct it. At handover it offers "build reading 2 instead".
+
 ## [1.0.0] - 2026-12-10 - v1: the one-click presales builder
 
 ### Changed

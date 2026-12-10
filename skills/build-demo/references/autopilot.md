@@ -73,6 +73,34 @@ When `00_Inputs` holds nothing but its README, do not stop and ask for files. In
 When there are no files and web research is off, there is nothing to build from. Stop and ask for a
 few lines describing the brief.
 
+## 4a. A vague brief: work out what they most likely need
+
+Typical input is just a company name and one vague line, such as "help improve efficiency for
+gathering prices". That is a normal case, not a failure, and the demo must still be thorough.
+Right after research, and before the plan's direction questions:
+
+1. **Read the line against the company.** Use `01_Research/company-profile.md`, the industry and
+   processes angles, and anything in their files. Ask what this company, in this industry, at this
+   size, would most likely mean by those words. Who does the work today, in which process, with
+   which systems, and where does it hurt? "Gathering prices" for a distributor is supplier quotes
+   and price lists. For a services firm it is estimating and rate cards. For a retailer it is
+   competitor price monitoring.
+2. **Write three readings** to `02_Requirements/interpretation.md`. For each one, give the problem
+   in their words, the users, the core process and why it fits this company, with the research
+   source ids. Score each from 1 to 5 on fit to the company, fit to the words, and how strong a
+   demo it would make.
+3. **Pick the strongest** and build the whole demo on it: the plan, the prototype, the script and
+   the pitch. Record it with `dc decide plan "What do they most likely need?" "<reading>" --why
+   "<evidence>"`. Fold the best idea from the runner-up into the demo as a "coming later" or AI
+   option where it fits naturally.
+4. **Be open about it with the client.** The pitch's "What you told us" slide becomes "What we
+   think you need": the reading, why we think so, and one line inviting correction. The opening
+   page of the prototype says the same in one line. At handover, list the other two readings with
+   one line each: "Say 'build reading 2 instead' to rebuild around it."
+5. **Fill the gaps with sourced or illustrative content, never with blanks.** The roles, volumes and
+   steps come from the industry research, marked illustrative where the customer did not give
+   them, so the demo still feels specific.
+
 ## 4b. Inferring what the form left open
 
 The one-click form leaves some answers to you. `infer` in project.json says which:
