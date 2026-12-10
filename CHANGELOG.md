@@ -9,6 +9,14 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.1.1] - 2026-12-10
+
+### Fixed
+- After 1.1.0 hid every skill, nothing showed in the slash menu when the panel's mod did not load. `/demo-builder:new-demo` is visible again as the one fallback entry, so there is always a way in, with or without the panel.
+
+### Changed
+- The chat fallback now matches the panel: one message for whatever you know (nothing compulsory), then one card of four quick picks (why now, size, who uses it, platform), each with "Not sure" first. Then it builds on autopilot.
+
 ## [1.1.0] - 2026-12-10
 
 ### Changed
