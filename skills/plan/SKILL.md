@@ -1,6 +1,7 @@
 ---
 name: plan
 description: Plan the demo before anything is built. Turns everything the customer gave us into one list of what they asked for, a build brief, and a few quick choices for you to approve (what kind of engagement it is and what we would build it on, which roles to show, the day the demo tells, how long it runs, what stays as "coming later"), then works out how we would build it (the Solution Blueprint). Works for a brand new system as well as a replacement of one they have, on OutSystems or as an AI-first piece of work. Use when the research is done, or when you say "plan the demo", "what will the demo show", "update the requirements" or "the customer answered our questions".
+user-invocable: false
 ---
 
 # Plan the demo (stage `plan`)

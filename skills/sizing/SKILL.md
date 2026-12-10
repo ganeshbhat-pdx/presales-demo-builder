@@ -1,6 +1,7 @@
 ---
 name: sizing
 description: Make the sizing workbook that goes with the BRD. A blank Excel workbook listing every requirement and work package, ready for the solution architects to type in effort and a day rate, with the totals worked out for them. Use after the BRD, or when you say "make the sizing workbook", "the architects need the spreadsheet" or "update the sizing workbook".
+user-invocable: false
 ---
 
 # Sizing workbook (stage `sizing`)

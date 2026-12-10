@@ -3487,7 +3487,7 @@ async function startSession($: Dollar, cwd: string): Promise<void> {
   await $.command
     .register({
       name: 'demo-builder',
-      description: 'Start a new customer demo, see where this one is up to, or watch the research board',
+      description: 'Open the Demo Builder: fill in what you know, press Build, get the whole presales pack',
       argumentHint: '[research]',
       immediate: true,
     })

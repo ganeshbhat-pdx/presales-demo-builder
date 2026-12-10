@@ -1,6 +1,7 @@
 ---
 name: demo-script
 description: Write the demo script and the presenter run-sheet for the prototype - what to say, what to click, how long each part takes, a short version, the questions you will get and what to do if something goes wrong. Use when the prototype is ready and you want to rehearse or run the demo, when you want to change the wording of the script, or after the prototype has changed and the script needs to catch up.
+user-invocable: false
 ---
 
 # Demo script and presenter run-sheet (stage `script`)

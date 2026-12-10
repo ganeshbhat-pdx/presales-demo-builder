@@ -1,6 +1,7 @@
 ---
 name: refine
 description: Look at it together and polish it until it is perfect. Opens the piece being reviewed (the demo app, the Instant Expert pack, the plan, the Solution Blueprint, the research, the run-sheet, the For PDX briefing or the BRD) beside the chat, collects notes as pins on the page or in plain words, makes every change, shows before and after, and repeats until you say it is perfect, then carries on with the demo by itself. Use at every checkpoint, or when you say "I have feedback", "let me review it", "change this", "another round", "read my notes", "read my review notes", "here are my notes", "perfect, carry on", "undo the last round" or "pause".
+user-invocable: false
 ---
 
 # The refine loop (DESIGN 17.2)

@@ -1,6 +1,7 @@
 ---
 name: intake
 description: Read the customer's files. Use when you have put briefs, emails, spreadsheets, slide decks, screenshots, recordings or zip files in the inputs folder, when you have added more files later, or when you say "read the customer's files", "I've added a file", "what did they send us" or "there are no files, I'll tell you instead".
+user-invocable: false
 ---
 
 # Read the customer's files (stage `intake`)

@@ -1,6 +1,7 @@
 ---
 name: status
 description: Where is my demo up to? Shows each of the twelve steps of the demo, what is done, what comes next and where the finished files are, with a picture of the progress. Use for "status", "where are we", "where is my demo up to", "what's left", "what's next", "where are my files" or the Status button.
+user-invocable: false
 ---
 
 # Demo status

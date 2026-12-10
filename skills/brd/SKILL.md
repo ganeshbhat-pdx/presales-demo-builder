@@ -1,6 +1,7 @@
 ---
 name: brd
 description: Write the Business Requirements Document (the BRD) for the customer. A PhoenixDX-branded PDF that walks through every screen of the prototype with screenshots, lists every requirement with where it came from, the rules, integrations, open decisions and the work packages with relative sizes. Use when the demo is ready and you say "write the BRD", "make the requirements document", "the customer wants the BRD" or "update the BRD".
+user-invocable: false
 ---
 
 # Business Requirements Document (stage `brd`)

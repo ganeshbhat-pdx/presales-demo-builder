@@ -9,6 +9,11 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.1.0] - 2026-12-10
+
+### Changed
+- **One command: `/demo-builder`.** All 17 internal skills are now hidden from the slash menu (`user-invocable: false`). Claude still runs them as the pipeline needs them, and plain words still work ("status", "quiz me", "I have feedback"). `/demo-builder` opens the panel in an empty folder, or shows where the demo is up to in a demo folder.
+
 ## [1.0.1] - 2026-12-10
 
 ### Added

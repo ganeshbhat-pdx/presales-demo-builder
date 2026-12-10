@@ -1,6 +1,7 @@
 ---
 name: pdx-briefing
 description: Make the For PDX briefing, the internal narrated walkthrough hidden inside the prototype that teaches a colleague who has never seen this project how to run the demo on their own. Use when the demo script is done, or when you say "make the For PDX briefing", "the for pdx thing", "update the briefing", "add the voice to the briefing" or "a colleague has to run this demo without me".
+user-invocable: false
 ---
 
 # For PDX briefing (stage `briefing`)

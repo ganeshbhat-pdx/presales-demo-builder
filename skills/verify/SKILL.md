@@ -1,6 +1,7 @@
 ---
 name: verify
 description: Test the prototype properly before anyone sees it - every screen for every role at laptop, big-monitor, tablet and phone sizes, plus every animation - then fix everything that is cut off, overlapping, hard to read, scrolling twice, moving too fast or too slowly, or saying something it should not. Use when someone says "test it", "check the prototype", "does it fit on my screen", "it looks wrong on my monitor", "the animations feel off", or when the build reaches the Test step.
+user-invocable: false
 ---
 
 # Test the prototype (stage `verify`)

@@ -1,6 +1,7 @@
 ---
 name: new-demo
 description: Start a new customer demo in this folder. Use when you want to set up a demo for a new customer or project, say "start a new demo" or "new demo for [customer]", or when the "Start a new demo" panel did not appear (for example in VS Code or a narrow window).
+user-invocable: false
 ---
 
 # Start a new demo

@@ -1,6 +1,7 @@
 ---
 name: solution-design
 description: Work out how we would really build the app - how it is designed (the customer's colours, type, spacing and motion), what every component looks like (live, in every state), what we build it on (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems or an AI-first solution, as agreed in the plan), the AI agents for an agentic engagement, and how we build it (apps, data, integrations, security, work packages and risks) - and show it as the internal Solution Blueprint page, refined with you until it is right. Runs inside the plan stage once the direction is approved. Use when you say "solution design", "how would we build this", "what would it look like on ODC", "show me the solution blueprint", "architecture", "what tech would we use", "design the agents" or "update the blueprint".
+user-invocable: false
 ---
 
 # Solution design and the Solution Blueprint (inside stage `plan`)

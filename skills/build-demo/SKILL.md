@@ -1,6 +1,7 @@
 ---
 name: build-demo
 description: Continue building my demo. Picks up where the demo left off and keeps going by itself, from reading the customer's files, the research and the Instant Expert pack through the plan and the Solution Blueprint, the prototype, the demo script, the For PDX briefing and the requirements document, to the final handover, stopping only when you need to look, choose or approve. Also opens the Demo Studio, the one page that shows everything made so far. Use for "continue", "continue building my demo", "keep going", "next step", "carry on", "pick up where we left off", the Continue button, "open my demo studio", "show me the studio", the Open studio button, "open research board" or "pause".
+user-invocable: false
 ---
 
 # Continue building the demo

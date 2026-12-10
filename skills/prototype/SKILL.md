@@ -1,6 +1,7 @@
 ---
 name: prototype
 description: Build the clickable demo app, the pitch itself. Turns the approved plan into a working prototype in the customer's colours, with an opening page that shows what they gave us and what they told us, one sign-in per role, and every screen the demo needs. Use after the plan is approved, or when you say "build the prototype", "make the demo app", "show me the prototype", "change the prototype" or "I have feedback on the prototype".
+user-invocable: false
 ---
 
 # Build the prototype (stage `prototype`)

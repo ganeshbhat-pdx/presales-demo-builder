@@ -1,6 +1,7 @@
 ---
 name: quiz-me
 description: A quick quiz in the chat on the customer's industry, their words and their world, from the Instant Expert pack - five questions a round, instant feedback, a running score and a readiness score that is saved. Use when you say "quiz me", "test me", "am I ready for the demo", "practise the jargon", "how ready am I", or before rehearsing or running the demo. Anyone on the team can take it.
+user-invocable: false
 ---
 
 # Quiz me

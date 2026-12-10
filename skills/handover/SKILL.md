@@ -1,6 +1,7 @@
 ---
 name: handover
 description: Final check and hand-over of the finished demo - runs the last quality checks on every file (including how every animation feels, that no review copy slipped into a deliverable, and the Solution Blueprint), puts older versions away, opens every finished file for you, checks the presenter has taken the Instant Expert quiz, and ends with a short tour of the Demo Studio, the research wall, the Solution Blueprint and your Instant Expert pack. Can also make a private link to the prototype. Use when someone says "we're done", "hand it over", "give me the files", "final check", "is it ready to send", or when the build reaches Handover.
+user-invocable: false
 ---
 
 # Handover (stage `handover`)

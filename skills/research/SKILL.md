@@ -1,6 +1,7 @@
 ---
 name: research
 description: Research the customer properly before the demo is planned - who they are, their customers and users, their industry, how the work is done and where it goes wrong, how others do it, the technology around it, what great apps of this kind look like, and their brand colours - with every finding streaming onto a research board you can watch. Use after the customer's files are read, or when you say "research the customer", "dig deeper", "check their brand", "look at their website", "what did you find" or "redo the research".
+user-invocable: false
 ---
 
 # Research the customer (stage `research`)

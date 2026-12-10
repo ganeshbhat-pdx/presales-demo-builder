@@ -1,6 +1,7 @@
 ---
 name: instant-expert
 description: Make the Instant Expert - a private, interactive crash course that makes whoever runs the demo sound like they have worked in the customer's industry for years - the customer in 60 seconds, the industry in 5 minutes, process diagrams, a jargon decoder with flashcards, the measures that matter, their world, phrases to use and avoid, tough questions, a self-test quiz and a one-page cheat sheet. Use after the research, or when you say "make me an expert", "teach me their industry", "instant expert", "help me sound like I know freight (or their industry)", "update the instant expert", or before rehearsing the demo.
+user-invocable: false
 ---
 
 # Instant Expert (stage `expert`)
