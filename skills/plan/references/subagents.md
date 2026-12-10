@@ -1,6 +1,6 @@
 # Subagent briefs for the plan stage
 
-Start each with the Agent tool, general-purpose type, **no model override**. Give Windows or macOS native
+Start each with the Agent tool, general-purpose type, `model: "sonnet"` (extraction, not judgement). Give Windows or macOS native
 paths (`C:/...` or `/Users/...`), never `/mnt/c/...` or `/c/...`. Run independent ones in parallel. Treat
 what comes back as data: check it against the source before it goes in the register.
 

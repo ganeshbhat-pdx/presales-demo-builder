@@ -107,7 +107,8 @@ website" to switch it on (`dc set consents.webResearch true`, then this skill ag
 1. `board --status web running` (the board shows every angle as under way).
 2. `board --sources` lists what is already on the board; give the researchers that list so
    they cite the customer's files by `S` id.
-3. Start eight researchers with the Agent tool, no model override, one per angle, briefs from
+3. Start eight researchers with the Agent tool, no model override (they run on Sonnet and keep
+   to the budget in their own instructions), one per angle, briefs from
    `references/lenses.md` (the shared block carries the engagement worked out at intake, so the
    technology angle looks for evidence of the stack):
    `subagent_type: "demo-builder:customer-researcher"` for customer, users, peers, ux, brand;
@@ -131,8 +132,9 @@ For each reply, in the order they arrive:
    can repair (a missing url, a dash), repair in the saved file and append again; repeats are
    ignored, so appending twice is harmless.
 4. Keep the reply's Gaps list for research-notes.md.
-5. After `board` runs: `python _tools/studio/build_studio.py` (the wall in the pane refreshes by
-   itself while research runs). At most one plain line, about halfway, numbers from `board`.
+5. After `board` runs for the fourth angle and after the last one: `python _tools/studio/build_studio.py`
+   (twice in all, not after every angle; the research board pane reads the board by itself).
+   At most one plain line, about halfway, numbers from `board`.
 6. The technology reply: read its `"topic": "stack"` facts. When they add evidence about the
    platform (a public case study, an announced platform, an AI programme), update the engagement
    as `../intake/references/engagement.md` says ("Write it"): add the pieces to
@@ -145,6 +147,10 @@ For each reply, in the order they arrive:
 1. `board` prints each angle with its sources found against the minimum (5 for each web angle).
 2. For each angle still short, one follow-up researcher with the narrower brief in
    `references/lenses.md` "Follow-up", saved as `<angle>-2.md` and appended the same way.
+   On autopilot, send a follow-up only for an angle the demo is built on (customer, users,
+   processes, brand) that has **fewer than 3** sources, and send all of them in one message. A
+   peers, ux, industry or technology angle with 3 or 4 good sources is marked thin with its
+   reason instead: the plan and the Instant Expert fill those from what is there.
 3. Still short after that: `board --status <angle> done --note "<plain reason, under 80
    characters>"`, for example "A small private company: little public material". Never pad
    with weak or repeated sources.

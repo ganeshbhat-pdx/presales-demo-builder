@@ -96,7 +96,7 @@ These come from the user's own corrections on earlier demos. The plan is where t
 ### 3. Pull out the requirements, word for word
 
 - If all the extracted source text together is under about 8,000 words, do it yourself.
-- Otherwise start one subagent per long source, in parallel (Agent tool, general-purpose type, no model override), with the extraction brief in `references/subagents.md`. Merge the results: the same want from two sources is one requirement with two sources.
+- Otherwise start one subagent per long source, in parallel (Agent tool, general-purpose type, `model: "sonnet"`), with the extraction brief in `references/subagents.md`. Merge the results: the same want from two sources is one requirement with two sources.
 - Keep the source's own wording in each `statement`, with the document and the place (page, slide, heading, bullet, timestamp). Never invent a requirement; ideas we bring go in as clearly new requirements sourced to `01_Research/research.md`.
 - If there is an existing prototype or reference app, read it too. Modernisation: what it already does decides kept, fixed and new, and what the build must preserve. New build: it decides what the build reuses; everything is still classed new.
 

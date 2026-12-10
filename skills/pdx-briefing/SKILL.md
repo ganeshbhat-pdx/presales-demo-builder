@@ -60,6 +60,15 @@ paused): go to step 8b.
 6. **Matches the demo script.** The run chapters follow `04_Demo/presenter-script.json` part by
    part, same order, same timings, same deep links. If they disagree, the script wins.
 
+## As a background stage (autopilot fast lane)
+
+When the prompt says this runs as a background stage: do everything below except the messages to
+the salesperson and the pictures, and use the light checkpoint in
+`../build-demo/references/autopilot.md` section 2 instead of the refine loop of step 8b. The voice
+follows `consents.neuralVoice` as it is; never ask. The script it narrates is
+`04_Demo/presenter-script.json` as checked in the script stage's step 6. Finish with one line: done
+or blocked, and why.
+
 ## Steps
 
 ### 1. Start

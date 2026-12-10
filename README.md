@@ -56,6 +56,39 @@ flowchart TD
 
 At each checkpoint the piece opens beside the chat. You pin notes on it or type them, it changes, and when you say "Perfect, carry on" it moves on by itself.
 
+## Speed: the fast lane (1.3.0)
+
+On autopilot, independent stages run side by side, and each step runs on the model that fits it. The target is about 25 minutes from Build to handover for a vague brief. `dc timings` shows the real numbers for a project.
+
+```mermaid
+gantt
+    dateFormat mm
+    axisFormat %M min
+    section Main (Opus)
+    Setup and intake            :a1, 00, 2m
+    Research, readings          :a2, after a1, 7m
+    Plan and blueprint          :a3, after a2, 6m
+    Prototype                   :a4, after a3, 8m
+    Verify fixes                :a5, after a4, 4m
+    Script and pitch            :a6, after a5, 5m
+    Handover and cross-check    :a7, after a6, 3m
+    section Background (Sonnet)
+    Eight research angles       :b1, after a1, 6m
+    Instant Expert              :b2, after a2, 8m
+    Solution architects         :b3, after a2, 5m
+    Sheets and browser QA       :b4, after a4, 4m
+    BRD content and sizing      :b5, after a5, 5m
+    For PDX briefing            :b6, after a5, 5m
+```
+
+| Step | Model | Why |
+|---|---|---|
+| Reading their files | Haiku (Sonnet for screenshots, spreadsheets, long PDFs) | extraction |
+| Eight research angles, solution architects | Sonnet, with a search budget | breadth, sourced facts |
+| Vague-brief readings, plan, prototype, script, pitch, every fix | Opus (your session) | judgement and design quality the client sees |
+| Instant Expert, For PDX briefing, BRD, sizing | Sonnet, in the background | built from the reviewed plan and research, checked by scripts |
+| Screenshot review and browser QA | Sonnet | measuring and spotting |
+
 ## Agents
 
 ```mermaid

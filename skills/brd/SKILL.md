@@ -118,7 +118,7 @@ Follow `references/brd-json.md` field by field. Read, in this order:
 | the prototype and `05_BRD/build/demo-model.json` | every screen's controls, states, overlays and rules |
 
 For the screen and overlay detail, read the prototype yourself when it is small. When it is long
-(more than about 3,000 lines), start one subagent (Agent tool, general-purpose, no model override) with
+(more than about 3,000 lines), start one subagent (Agent tool, general-purpose, `model: "sonnet"`) with
 the brief in `references/prototype-inventory.md` and check its answer against the screenshots.
 
 Write in the customer's language about the customer's work. Every screen gets `onScreen`, `states`,
@@ -174,6 +174,23 @@ pages yourself, ask what to change, and repeat steps 5 to 8.
    C:\...\Harbourline Freight Dispatch Modernisation - Business Requirements Document.pdf. Two
    questions are still open for the customer; they are listed in section 17." The demo then
    carries on by itself.
+
+## Fast lane (autopilot, args `fast-lane`)
+
+Started as a background stage once verify is done (`../build-demo/references/autopilot.md`
+section 7), while the main session writes the script and the briefing runs. It splits this stage
+around the briefing so the screenshots match the final prototype:
+
+1. Step 1, then steps 3 and 5 (the figure list and `05_BRD/brd.json`), and the json checks of
+   step 6. The freeze question waits.
+2. The sizing workbook now: invoke `demo-builder:sizing` and follow it (it needs only the
+   register and `brd.json`). It marks the sizing stage done.
+3. Wait for the briefing: `python _tools/scaffold/dc.py status --json` every 30 seconds until the
+   `briefing` stage is `done` or `skipped` (at most 40 minutes; then mark brd blocked with a
+   plain note and stop). Use a single shell command that loops and sleeps, not one call per check.
+4. Step 2 (freeze, the recommended answer, logged with `dc decide`), step 4 (screenshots), the
+   build of step 6, steps 7 and 8, the light checkpoint, and step 9 without pictures.
+5. Finish with one line: done or blocked, and why.
 
 ## Updating the BRD later
 

@@ -45,6 +45,14 @@ paused): go to step 6.
    systems cannot do.
 6. Deep links come from the prototype (`build_expert.py --scenes`), never invented.
 
+## As a background stage (autopilot fast lane)
+
+When the prompt says this runs as a background stage: do everything below except the messages,
+the card and the review copy (the light checkpoint in `../build-demo/references/autopilot.md`
+section 2 replaces step 6). Step 4 links to the prototype only if it already exists; the demo
+script stage brings the pack in line with the prototype later (its step 6b). Finish with one line:
+done or blocked, and why.
+
 ## Steps
 
 ### 1. Start
@@ -79,7 +87,8 @@ world and their files on the research board. Build from that; never research it 
    still lacks ("Gap for the Instant Expert: ..."). No board yet (research ran before the board
    existed): use `research.md` and go on as below.
 2. **No gaps, or web research off**: go to step 3 (offline: `references/offline.md`).
-3. **Gaps, web research on**: start at most three `industry-expert` researchers in **one**
+3. **Gaps, web research on** (on autopilot: at most two, and only for gaps the pack would
+   otherwise leave empty; a thin section is filled from the board and marked so): start at most three `industry-expert` researchers in **one**
    message (`subagent_type: "demo-builder:industry-expert"`, no model override), each given a
    group of related gaps, briefs from `references/lens-briefs.md`. If that agent type is not
    available, use `general-purpose` and paste the whole of `agents/industry-expert.md` from the

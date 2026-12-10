@@ -58,6 +58,15 @@ What each defect type means and how it is measured: `references/checks.md`.
 python _tools/qa/shots.py --matrix
 ```
 
+**On autopilot (fast lane)**: the probe in section 2 already measures every page at all six
+sizes, so the eye pass covers three: `python _tools/qa/shots.py --matrix --viewports
+1366x768,1920x1080,375x812` (laptop, big monitor, phone; tablet and 1440 sit between them and the
+probe covers their geometry). Do not read the sheets yourself: start the sheet reading and the
+browser pass of section 4 together, in one message, as `demo-builder:prototype-qa` agents in the
+background (they run on Sonnet), one per size for the sheets with the "Looking at the sheets"
+list from `references/checks.md`, and fix the motion and language findings (sections 5 and 6)
+while they work. After a round of fixes, re-shoot only the pages you changed, at one size.
+
 One screenshot per page per size, then labelled contact sheets (6 per sheet) in
 `03_Prototype/qa/sheets/<size>-NN.jpg`. Roughly one second per screenshot with six running at
 once; over about 100 screenshots, start it with `run_in_background` and wait for it.

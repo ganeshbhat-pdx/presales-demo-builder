@@ -149,6 +149,13 @@ Then look at your work:
 
 Fix everything you find, rebuild, and check again before showing the user.
 
+### 6a. Fast lane (autopilot): start the briefing now
+
+When the project is on autopilot and the For PDX briefing is on, start it as a background stage
+the moment step 6 passes (`../build-demo/references/autopilot.md` section 7: `dc stage briefing
+doing --background`, then the Agent call with `demo-builder:pdx-briefing`). It needs only the
+checked script and the prototype. Then carry on here with 6b and 6c while it runs.
+
 ### 6b. Bring the Instant Expert pack in line with the script
 
 Only when `artefacts.instantExpert` is true and `04_Demo/expert/expert.json` exists. Now that

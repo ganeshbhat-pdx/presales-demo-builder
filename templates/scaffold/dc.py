@@ -163,6 +163,9 @@ def stage_label(stage_id: str) -> str:
 def next_text(data: dict, stage_id: str | None) -> str:
     if stage_id is None:
         return "Nothing left to do. Every chosen step is done."
+    if stage_id == "wait":
+        running = ", ".join(stage_label(s) for s in dcstate.background_stages(data))
+        return f"Waiting for {running} to finish in the background."
     entry = data["stages"][stage_id]
     key = stage_id
     if stage_id == "research" and not data["consents"].get("webResearch", True):
@@ -313,11 +316,35 @@ def cmd_status(root: Path, as_json: bool) -> int:
     return 0
 
 
-def cmd_stage(root: Path, stage: str, status: str, note: str | None) -> int:
-    data = dcstate.set_stage(root, stage, status, no_dashes(note) if note else None)
+def cmd_stage(root: Path, stage: str, status: str, note: str | None, background: bool = False) -> int:
+    data = dcstate.set_stage(root, stage, status, no_dashes(note) if note else None, background)
     nxt = dcstate.next_stage(data)
     out(f"{stage_label(stage)}: {status}.")
     out(f"Next stage: {nxt or 'none'}")
+    return 0
+
+
+def cmd_timings(root: Path, as_json: bool) -> int:
+    """How long each stage took (from its first doing to done), for tuning the pipeline."""
+    data = load(root)
+    rows, total = [], 0
+    for s in dcstate.STAGES:
+        e = data["stages"][s["id"]]
+        secs = e.get("seconds")
+        rows.append({"id": s["id"], "label": s["label"], "status": e.get("status"), "seconds": secs,
+                     "startedAt": e.get("startedAt"), "doneAt": e.get("updatedAt") if e.get("status") == "done" else None})
+    starts = [dcstate.parse_iso(r["startedAt"]) for r in rows if r["startedAt"]]
+    ends = [dcstate.parse_iso(r["doneAt"]) for r in rows if r["doneAt"]]
+    if starts and ends:
+        total = round((max(ends) - min(starts)).total_seconds())
+    if as_json:
+        out(json.dumps({"stages": rows, "wallSeconds": total}, indent=2))
+        return 0
+    for r in rows:
+        t = "" if r["seconds"] is None else f"{r['seconds'] // 60}m {r['seconds'] % 60:02d}s"
+        out(f"{r['label']:<12} {r['status'] or '':<8} {t}")
+    if total:
+        out(f"{'Start to end':<12} {'':<8} {total // 60}m {total % 60:02d}s (wall clock; parallel stages overlap)")
     return 0
 
 
@@ -568,6 +595,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("id", choices=dcstate.STAGE_IDS)
     p.add_argument("status", choices=dcstate.STATUSES)
     p.add_argument("--note")
+    p.add_argument("--background", action="store_true",
+                   help="autopilot fast lane: a background agent runs this stage; dc next passes over it")
+    p = sub.add_parser("timings", parents=[common], help="how long each stage took")
+    p.add_argument("--json", action="store_true")
     sub.add_parser("next", parents=[common], help="print the next stage id")
     p = sub.add_parser("feedback", parents=[common], help="record a user correction")
     p.add_argument("text", nargs="+")
@@ -588,10 +619,20 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     root = resolve_root(getattr(args, "project", None))
+    if args.cmd in ("stage", "feedback", "decide", "freeze", "set"):
+        # Stages can run in parallel (autopilot): every write holds the project lock.
+        with dcstate.ProjectLock(root):
+            return dispatch(args, root, ap)
+    return dispatch(args, root, ap)
+
+
+def dispatch(args, root: Path, ap) -> int:
     if args.cmd == "status":
         return cmd_status(root, args.json)
     if args.cmd == "stage":
-        return cmd_stage(root, args.id, args.status, args.note)
+        return cmd_stage(root, args.id, args.status, args.note, args.background)
+    if args.cmd == "timings":
+        return cmd_timings(root, args.json)
     if args.cmd == "next":
         return cmd_next(root)
     if args.cmd == "feedback":

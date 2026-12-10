@@ -132,7 +132,11 @@ changed files:
 1. Once per conversation, before the first stage you run, one line. Guided: "I'll keep going by myself
    and stop only when I need you to look or choose. Say pause at any time." Autopilot: the line in
    `references/autopilot.md` section 5.
-2. `dc next` prints a stage id, or `none` (then section 6).
+2. `dc next` prints a stage id, `wait`, or `none` (then section 6). On autopilot the fast lane
+   (`references/autopilot.md` section 7) starts some stages as background agents: start each at
+   the moment its row in that timeline says, and never invoke a stage that is running in the
+   background. `wait` means only handover is left and a background stage is still running: do
+   nothing until its agent reports back, then ask `dc next` again.
 3. Find the stage in the table below and invoke its skill with the Skill tool as
    `demo-builder:<skill>`. Follow it completely: it marks its stage `doing`, does the work, runs
    its own self-check, runs its checkpoint's refine loop, and marks the stage `done` with a note.

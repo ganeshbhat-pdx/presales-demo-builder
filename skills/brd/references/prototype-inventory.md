@@ -1,6 +1,6 @@
 # Subagent brief: screen and overlay inventory from the prototype
 
-Use when the prototype file is long. Start one Agent (general-purpose, no model override) with the
+Use when the prototype file is long. Start one Agent (general-purpose, `model: "sonnet"`) with the
 text below, filling in the two paths. Check what comes back against the screenshots in
 `05_BRD/shots/` before using it; the subagent can misread code.
 

@@ -9,6 +9,27 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.3.0] - 2026-12-10
+
+Goal: the one-click build in about a fifth of the time (about 25 minutes instead of about 2 hours
+for a vague brief), with nothing taken away from the finished pack.
+
+### Added
+- **Fast lane** (autopilot): independent stages run at the same time as background agents. The Instant Expert builds while the plan and the prototype are made. The For PDX briefing records while the pitch is made. The BRD content and the sizing workbook are prepared while the script is written, and the BRD's screenshots wait for the briefing so they match the final prototype. See `skills/build-demo/references/autopilot.md` section 7.
+- **A model per step.** Researchers, solution architects and prototype QA run on Sonnet, and the file digester on Haiku (Sonnet for screenshots, spreadsheets and long PDFs). Background stages run on Sonnet. The main session (Opus) keeps the brief readings, the plan, the prototype, the script, the pitch and every fix.
+- **Research budget.** Each researcher gets at most 6 searches and 10 page reads (4 and 6 on a second pass), and stops once the minimum of strong sources is met.
+- `dc timings` shows how long each stage took and the start-to-end time. The handover message gives the build time.
+- `dc stage <id> doing --background`: `dc next` passes over a stage a background agent is running, and says `wait` when only handover is left.
+- A project lock around every `dc` write, so parallel stages never lose each other's updates (tested with 12 concurrent writers).
+- One final cross-check at handover: the plan, the prototype opening, the script, the pitch and the BRD must tell the same story.
+
+### Changed (the redundancies removed, and why each is safe)
+- Model self-reviews only for the plan, the prototype and the pitch. Research, the Instant Expert, the blueprint, the run-sheet wording, the briefing and the BRD pass their scripted checks and then a light checkpoint. Their checks already cover facts, citations, names, dashes and layout, and the handover cross-check reads them all once.
+- No pictures, cards or Studio rebuilds after each stage on autopilot. The Studio is built at setup, after research and at handover. Research rebuilds it twice, not after every angle.
+- Research follow-ups only for the angles the demo is built on (customer, users, processes, brand), and only when an angle has fewer than 3 sources. Other angles with 3 or 4 good sources are marked thin.
+- The Instant Expert uses at most two gap researchers on autopilot.
+- Verify still measures every page at all six screen sizes. The eye-check now covers three (laptop, big monitor, phone), read by Sonnet QA agents in parallel with the browser pass. After fixes, only the changed pages are re-shot.
+
 ## [1.2.0] - 2026-12-10
 
 ### Changed

@@ -66,6 +66,11 @@ STATE_DIR = ".demo-builder"
 STATE_FILE = "project.json"
 
 
+def parse_iso(text: str):
+    from datetime import datetime
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -96,6 +101,46 @@ def require_root(start: Path | str | None = None) -> Path:
 def load(root: Path | str) -> dict:
     with open(state_path(root), encoding="utf-8") as f:
         return json.load(f)
+
+
+class ProjectLock:
+    """A cross-process lock on project.json, so stages running in parallel never lose each
+    other's writes (load, change, save happens under it). A lock older than 30 s is stale."""
+
+    def __init__(self, root: Path | str, wait: float = 20.0):
+        self.path = state_path(root).parent / ".lock"
+        self.wait = wait
+        self.held = False
+
+    def __enter__(self):
+        import time
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        deadline = time.monotonic() + self.wait
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                self.held = True
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - self.path.stat().st_mtime > 30:
+                        self.path.unlink()
+                        continue
+                except FileNotFoundError:
+                    continue
+                if time.monotonic() > deadline:
+                    return self  # never block the build: carry on unlocked, as before
+                time.sleep(0.05)
+
+    def __exit__(self, *exc):
+        if self.held:
+            try:
+                self.path.unlink()
+            except FileNotFoundError:
+                pass
+        return False
 
 
 def save(root: Path | str, data: dict) -> None:
@@ -140,13 +185,28 @@ def normalise(data: dict) -> dict:
     return data
 
 
-def set_stage(root: Path | str, stage: str, status: str, note: str | None = None) -> dict:
+def set_stage(root: Path | str, stage: str, status: str, note: str | None = None,
+              background: bool = False) -> dict:
     if stage not in STAGE_IDS:
         raise SystemExit(f"Unknown stage '{stage}'. Stages: {', '.join(STAGE_IDS)}")
     if status not in STATUSES:
         raise SystemExit(f"Unknown status '{status}'. Statuses: {', '.join(STATUSES)}")
     data = normalise(load(root))
-    entry = {"status": status, "updatedAt": now_iso()}
+    before = data["stages"].get(stage) or {}
+    stamp = now_iso()
+    entry = {"status": status, "updatedAt": stamp}
+    # Timings: when a stage started, and how long it took once done (dc timings).
+    started = stamp if status == "doing" and before.get("status") != "doing" else before.get("startedAt")
+    if started and status in ("doing", "done", "blocked"):
+        entry["startedAt"] = started
+    if status == "done" and started:
+        try:
+            entry["seconds"] = max(0, round((parse_iso(stamp) - parse_iso(started)).total_seconds()))
+        except ValueError:
+            pass
+    # A stage running in a background agent (autopilot fast lane): dc next passes over it.
+    if status == "doing" and (background or before.get("background")):
+        entry["background"] = True
     if note:
         entry["note"] = note
     data["stages"][stage] = entry
@@ -155,12 +215,27 @@ def set_stage(root: Path | str, stage: str, status: str, note: str | None = None
     return data
 
 
-def next_stage(data: dict) -> str | None:
-    """First stage that is not done or skipped."""
+def background_stages(data: dict) -> list[str]:
+    """Stages a background agent is running now (autopilot fast lane)."""
     data = normalise(data)
+    return [s["id"] for s in STAGES
+            if data["stages"][s["id"]].get("status") == "doing" and data["stages"][s["id"]].get("background")]
+
+
+def next_stage(data: dict) -> str | None:
+    """First stage that is not done or skipped, passing over stages running in the background.
+    Handover waits for them: while one runs and only handover is left, the answer is "wait"."""
+    data = normalise(data)
+    running = background_stages(data)
     for s in STAGES:
+        if s["id"] in running:
+            continue
         if data["stages"][s["id"]]["status"] not in ("done", "skipped"):
+            if s["id"] == "handover" and running:
+                return "wait"
             return s["id"]
+    if running:
+        return "wait"
     return None
 
 

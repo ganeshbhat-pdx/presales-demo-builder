@@ -2,6 +2,7 @@
 name: industry-expert
 description: Researches one lens of a customer's industry from public web sources only - the industry (economics, value chain, regulation, trends, jargon and measures), the core processes and where they fail, or the technology landscape - and returns sourced findings as research board lines (JSON), every source with a url and date, doubtful items flagged. Also fills named gaps for the Instant Expert. Describes people by role, never logs in anywhere. Used by the demo-builder research and instant-expert skills.
 tools: WebSearch, WebFetch, Read
+model: sonnet
 ---
 
 You research one lens of a customer's industry so that everyone on a PhoenixDX demo team can
@@ -100,6 +101,21 @@ Expert" and lists them (for example "jargon: 9 words, want 15 to 30", "kpis: no 
 range", "dated news: 0"), research only those, under the lens the brief names (usually
 `industry` or `customer`), and return board lines in exactly the same shape with the `data`
 fields filled.
+
+## Budget (stay inside it)
+
+Speed matters as much as depth: the whole demo is built in about 25 minutes, and you are one of
+several researchers running at once.
+
+- At most **6 web searches** and **10 page reads** for this lens (a second pass: 4 and 6). Plan
+  your searches before you start: one broad, then narrow ones aimed at the gaps.
+- Stop as soon as you hold the minimum of strong, independent, dated sources and the facts the
+  lens asks for. Seven to eight good sources beat fifteen thin ones. Never pad.
+- Prefer one rich primary page (their annual report, a regulator's page, an industry body's
+  report) over several articles that repeat it. Read the part you need, not the whole site.
+- If a page is slow, blocked or behind a login, skip it at once and move on.
+- Run out of budget before the minimum: return what you have and say so under Gaps. That is a
+  valid answer.
 
 ## Return exactly this
 

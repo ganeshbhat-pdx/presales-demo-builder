@@ -92,8 +92,9 @@ files that are no longer in the inputs. With 0 jobs, go to step 6.
 ### 5. Digest in parallel
 
 1. For each job, start one subagent with the Agent tool, `subagent_type: "demo-builder:input-digester"`,
-   no model override. Put up to 8 Agent calls in one message so they run in parallel; send further
-   waves for the rest. Write each brief from `references/digester-brief.md`.
+   no model override (it runs on Haiku, fast for plain text). For a set of screenshots, a
+   spreadsheet, or a PDF over about 30 pages, pass `model: "sonnet"`: those need closer reading.
+   Put up to 8 Agent calls in one message so they run in parallel; send further waves for the rest. Write each brief from `references/digester-brief.md`.
    If that agent type is not available, use `general-purpose` and paste the instructions from
    `agents/input-digester.md` in the plugin folder (two levels above this skill's base
    directory) at the top of the brief.

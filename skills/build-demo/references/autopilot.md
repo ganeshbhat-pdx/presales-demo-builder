@@ -27,10 +27,14 @@ roles, the hero moment, "fold in the new files now?", the BRD freeze question, a
 Multi-select questions (roles to show, hero journeys): take every option the skill would
 recommend, at most the number the skill allows.
 
-## 2. Checkpoints (refine loops) become a self-review
+## 2. Checkpoints (refine loops): one review where judgement matters, checks everywhere else
 
-When a stage reaches its checkpoint, do not open the piece beside the chat and do not end the turn.
-Instead, run one self-review round:
+Every stage already runs its own scripted self-check (research, expert, plan, blueprint, script,
+briefing, BRD). On autopilot those checks are the gate, and a model review is spent only where it
+changes the result a client sees.
+
+**Full self-review** for `plan` (with the blueprint) and `prototype`, plus the client pitch
+inside the `script` stage:
 
 1. `refine open --stage <checkpoint> --artefact <what the reference opens>`
 2. Review the piece as a demanding PhoenixDX presales lead would, against the stage's own quality
@@ -44,8 +48,15 @@ Instead, run one self-review round:
 5. `refine approve --stage <checkpoint>` and carry on with the calling skill at the step after its
    checkpoint, exactly as after "Perfect, carry on".
 
-At most two self-review rounds per checkpoint: one, plus a second only if the stage's checks still
-fail after the first. Never loop on taste.
+At most two rounds: one, plus a second only if the stage's checks still fail after the first.
+Never loop on taste.
+
+**Light checkpoint** for `research`, `expert`, `blueprint` (when its checks pass), `script` (the
+run-sheet wording), `briefing` and `brd`: once the stage's self-check passes, run
+`refine open --stage <checkpoint>` then `refine approve --stage <checkpoint> --note "Autopilot:
+checks passed"` and carry on. No review copy, no snapshot, no card. These pieces are built from the
+same research and plan that were reviewed, and their checks already cover facts, citations,
+names, dashes and layout; the final cross-check at handover (section 7) reads them all once.
 
 ## 3. What still stops autopilot
 
@@ -122,8 +133,9 @@ The one-click form leaves some answers to you. `infer` in project.json says whic
 ## 5. Talking to them on autopilot
 
 - At the start, one line: "Autopilot is on: I'll build the whole demo and show you everything at the end. Say pause at any time."
-- Each stage: one progress line, plus at most one picture per stage (`visual-moments.md`). No
-  checkpoint pictures, since no one is reviewing yet.
+- Each stage: one progress line and nothing else. No pictures, cards or Studio rebuilds per stage
+  (each costs a browser run), since no one is reviewing yet. The Studio is built three times: at
+  setup, once research is done (the research wall), and at handover.
 - At the end (the handover), add a short table of the decisions taken on autopilot, read from
   `.demo-builder/decisions.md`, newest last, and one line: "Tell me to change any of these, or say
   'review the prototype' (or the plan, the research, the BRD) to go over any piece together."
@@ -134,3 +146,60 @@ The one-click form leaves some answers to you. `infer` in project.json says whic
 - "Stop at checkpoints", "let me review as we go", "switch to guided": `dc set mode guided`, one line,
   and the next checkpoint waits as usual.
 - "Just run it", "autopilot", "do the rest yourself": `dc set mode autopilot`, one line, and carry on.
+
+## 7. The fast lane: parallel stages and the right model for each
+
+Autopilot runs independent work at the same time. Target: about 25 minutes from Build to
+handover for a vague brief with web research on. `dc timings` shows how long each stage took;
+give the total in the handover message.
+
+**Models.** The main session (Opus) keeps the work where judgement or design quality shows to the
+client: the vague-brief readings, the plan, the prototype, the demo script and the pitch, and every
+fix. The agents carry their own model in their definitions: researchers, solution architects and
+QA on Sonnet, the file digester on Haiku. Background stages below run as `general-purpose`
+agents with `model: "sonnet"`.
+
+**Starting a background stage.** One Agent call with `run_in_background: true`,
+`subagent_type: "general-purpose"`, `model: "sonnet"`, and a prompt that says: the project folder
+(absolute path), the plugin folder, "This project is on autopilot; read
+<plugin>/skills/build-demo/references/autopilot.md first", "Invoke the Skill
+`demo-builder:<skill>` (args: <args>) and follow it to the end, as a background stage: no
+messages to the salesperson, no pictures, no browser pane", and "Finish with one line: done or
+blocked, and why". Mark the stage first: `dc stage <id> doing --background`. `dc next` then passes
+over it and answers `wait` once only handover is left while it runs. When a background agent
+reports back, check `dc status`; if it says blocked, handle it as any blocked stage.
+
+**The timeline.**
+
+| when | main session (Opus) | in the background (Sonnet) |
+|---|---|---|
+| setup, intake | setup; intake (digesters on Haiku) | |
+| research | colours and logo while the eight angles run; the board; the readings (4a) | the eight angles |
+| research done | plan: brief, gap, direction decisions | **Instant Expert** (`instant-expert`) |
+| plan | write the plan; full self-review | solution architects (started as soon as the direction is decided) |
+| plan done | prototype; full self-review | |
+| verify | probe, motion and language fixes | sheet reading and browser pass (`prototype-qa`) |
+| script | write and check the script, then start the briefing; then the pitch (6c) and the Instant Expert alignment (6b) | **For PDX briefing** (`pdx-briefing`) once `04_Demo/presenter-script.json` passes its check |
+| from verify done | | **BRD then sizing** (`brd` with args `fast-lane`, see the BRD skill) |
+| all done | handover (waits for `dc next` to stop saying `wait`) | |
+
+Rules that keep the parallel run safe:
+- Every `dc` write holds the project lock, so parallel stages never lose each other's updates.
+- Only one writer per file. The prototype is changed only by the main session (verify fixes) and
+  then by the briefing's embed step. The BRD's screenshots wait for the briefing to be done
+  (its fast lane waits for that), so they always match the final prototype.
+- A background stage never asks a question: it takes the recommended answer and logs it with
+  `dc decide`, as section 1 says.
+- If the Agent tool cannot run in the background here, run the same stages in the main session in
+  the usual order. Nothing else changes.
+
+**What the fast lane removed, and why it is safe.** No per-stage pictures or Studio rebuilds (no
+one is watching; the Studio is current at handover). Model self-reviews only on the plan, the
+prototype and the pitch (the other pieces have scripted checks and are cross-checked once at
+handover). Eye-checks at three screen sizes instead of six (all six are still measured). Research
+follow-ups only for the angles the demo is built on. Each researcher has a search budget.
+
+**The final cross-check (handover).** Before the gate, read once, side by side: the plan's "what
+they most likely need", the prototype's opening page, the script's opening, the pitch's "What we
+think you need" and the BRD's objectives. They must tell the same story with the same names,
+numbers and roles. Fix any that disagree in its own stage's way, then run the gate.
