@@ -1,0 +1,1217 @@
+{
+  "title": "For PDX: running the Shorelink demo",
+  "voice": "en-AU-NatashaNeural",
+  "rate": "+6%",
+  "pronounce": {
+    "PDX": "P D X",
+    "SMS": "S M S",
+    "GP": "G P",
+    "ICT": "I C T",
+    "DNA": "D N A",
+    "AI": "A I",
+    "Shorelink": "Shore link"
+  },
+  "rehearse": "c16",
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "Welcome",
+      "say": [
+        "This is your briefing for the Coastal Community Health demo, for PhoenixDX people only.",
+        "Watch it once, and you can run the demo on your own, without the presales lead in the room.",
+        "This one is a new build: there is no old system to show, so the story is their day, today and with Shorelink.",
+        "Use the chapter list to jump around, and the For PDX button in the prototype brings you back here at the same place."
+      ],
+      "visual": {
+        "kind": "title",
+        "data": {
+          "kicker": "PhoenixDX internal briefing",
+          "heading": "Shorelink, from zero to running the demo",
+          "sub": "A new build: their day today, the day with Shorelink, and the four demo parts.",
+          "chips": [
+            "The client",
+            "Their day",
+            "Their words",
+            "The rules",
+            "The four demo parts",
+            "Traps"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c02",
+      "title": "The client",
+      "say": [
+        "Coastal Community Health runs clinics in three coastal towns, with home visits in between.",
+        "They offer physiotherapy, podiatry, dietetics, diabetes education and community nursing, mostly to clients a GP has referred.",
+        "In the room: the Chief Executive, the Director of Community Services, the intake team leader and their ICT manager.",
+        "The intake team leader will judge the booking; the Director will judge waiting times and empty chairs.",
+        "The ICT manager will ask how it sits beside their client record system, which stays."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Who they are, and who is in the room",
+          "layout": "rows",
+          "items": [
+            {
+              "label": "Who they are",
+              "text": "Community health in three coastal towns: clinics and home visits.",
+              "icon": "building",
+              "at": 0
+            },
+            {
+              "label": "Their services",
+              "text": "Physiotherapy, podiatry, dietetics, diabetes education, nursing.",
+              "icon": "users",
+              "at": 1
+            },
+            {
+              "label": "In the room",
+              "text": "Chief Executive, Director of Community Services, intake team leader, ICT manager.",
+              "icon": "chat",
+              "at": 2
+            },
+            {
+              "label": "What they judge",
+              "text": "Booking in one contact, waiting times, empty chairs.",
+              "icon": "target",
+              "at": 3
+            },
+            {
+              "label": "The ICT manager",
+              "text": "How it sits beside the client record system.",
+              "icon": "link",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c03",
+      "title": "Why this project exists",
+      "say": [
+        "They asked for one application for referrals, booking, reminders and recalls.",
+        "In their words: it takes two or three calls to book one appointment.",
+        "Their waitlist lives in four spreadsheets, and nobody trusts the numbers.",
+        "Clients forget, and an empty chair is a lost appointment for someone on the waitlist.",
+        "Keep this to yourself: the intake team leader is the person to win, because they live this every day.",
+        "What wins it: they watch their own kind of referral booked in one contact, on a client's phone."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Their words, and what wins it",
+          "layout": "rows",
+          "items": [
+            {
+              "label": "The ask",
+              "text": "One app for referrals, booking, reminders and recalls.",
+              "icon": "doc",
+              "at": 0
+            },
+            {
+              "label": "Phone tag",
+              "text": "Two or three calls to book one appointment.",
+              "icon": "phone",
+              "at": 1
+            },
+            {
+              "label": "Four spreadsheets",
+              "text": "Nobody trusts the waitlist numbers.",
+              "icon": "list",
+              "at": 2
+            },
+            {
+              "label": "Empty chairs",
+              "text": "A missed appointment is lost to the waitlist.",
+              "icon": "alert",
+              "at": 3
+            },
+            {
+              "label": "Keep to yourself",
+              "text": "Win the intake team leader.",
+              "tone": "warn",
+              "flag": "Internal",
+              "at": 4
+            },
+            {
+              "label": "What wins",
+              "text": "Their referral, booked in one contact.",
+              "tone": "hi",
+              "icon": "star",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c04",
+      "title": "The industry in five minutes",
+      "say": [
+        "Community health services deliver allied health, nursing and health programs outside hospital, in clinics and in people's homes.",
+        "Most services are funded through government health programs and grants, linked to the services delivered and the people reached.",
+        "The force pushing hardest: demand grows faster than clinician hours, and every empty chair matters more each year.",
+        "The rule that matters in the room is health privacy: say the demo uses invented data only; never claim the app makes them compliant.",
+        "Where it is heading: digital front doors, as clients book and manage appointments online while staff keep control of priority."
+      ],
+      "visual": {
+        "kind": "process",
+        "data": {
+          "heading": "Community health services, start to finish",
+          "steps": [
+            {
+              "title": "Referral",
+              "detail": "A GP, a hospital or the client asks for a service",
+              "pain": "Referrals arrive by several channels"
+            },
+            {
+              "title": "Intake and triage",
+              "detail": "The referral is checked and given a priority category",
+              "pain": "Every referral is typed in twice"
+            },
+            {
+              "title": "Waitlist",
+              "detail": "Clients wait in priority order for an appointment",
+              "pain": "Lists kept in spreadsheets drift out of date"
+            },
+            {
+              "title": "Appointment",
+              "detail": "The client is seen in a clinic or at home",
+              "pain": "A missed appointment wastes a scarce slot"
+            },
+            {
+              "title": "Review and recall",
+              "detail": "Clients with long-term conditions are invited back for regular reviews",
+              "pain": "Recalls by letter get a low response",
+              "illustrative": true
+            }
+          ],
+          "note": "Red marks are where it goes wrong. Illustrative steps are general practice, not theirs."
+        }
+      }
+    },
+    {
+      "id": "c05",
+      "title": "What the app does",
+      "say": [
+        "Shorelink is one place where a referral becomes a booked, reminded and attended appointment.",
+        "Intake works one referral queue, with a clock against each category's target.",
+        "Clients book from a text message link, and confirm their reminder with one tap.",
+        "Clinicians see their day live, home visits and safety flags included, and the manager sees waiting times and attendance.",
+        "Everything in it is new; their client record system stays as it is, and Shorelink exchanges data with it."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "One place, from referral to visit",
+          "layout": "cards",
+          "cols": 3,
+          "items": [
+            {
+              "label": "One referral queue",
+              "text": "Every channel, a clock on each target.",
+              "icon": "list",
+              "hash": "#/referrals?role=intake&scene=queue",
+              "where": "See the queue",
+              "at": 1
+            },
+            {
+              "label": "Booking on the phone",
+              "text": "A text message link, three taps.",
+              "icon": "phone",
+              "hash": "#/book?role=client&scene=offer",
+              "at": 2
+            },
+            {
+              "label": "Reminders that confirm",
+              "text": "One tap, home visits included.",
+              "icon": "bell",
+              "hash": "#/myvisits?role=client&scene=reminder",
+              "at": 2
+            },
+            {
+              "label": "The day, live",
+              "text": "Clinicians, home visits, safety flags.",
+              "icon": "calendar",
+              "hash": "#/myday?role=clinician&scene=today",
+              "at": 3
+            },
+            {
+              "label": "Waits and attendance",
+              "text": "Against the 7, 30 and 90 day targets.",
+              "icon": "chart",
+              "hash": "#/overview?role=manager&scene=waits",
+              "at": 3
+            },
+            {
+              "label": "Their records stay",
+              "text": "Shorelink exchanges data with them.",
+              "icon": "link",
+              "tone": "hi",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c06",
+      "title": "Words you will hear",
+      "say": [
+        "Six words you will hear in the room, and what each one means.",
+        "Referral means a request, usually from a GP, asking the service to see a client.",
+        "Triage category means the priority a referral is given: Category 1, 2 or 3, each with its own waiting-time target.",
+        "Waitlist means the clients waiting for a first appointment, in priority order.",
+        "DNA means did not attend: a client who missed an appointment without cancelling.",
+        "Recall means inviting a client back for a regular review, such as an annual diabetes review.",
+        "Home visit means an appointment in the client's own home rather than at a clinic."
+      ],
+      "visual": {
+        "kind": "jargon",
+        "data": {
+          "heading": "Their words, said their way",
+          "terms": [
+            {
+              "term": "Referral",
+              "means": "A request, usually from a GP, asking the service to see a client.",
+              "example": "Every referral lands in the shared intake inbox.",
+              "not": "Self-referral, where the client asks for themselves",
+              "at": 1
+            },
+            {
+              "term": "Triage category",
+              "means": "The priority a referral is given: Category 1, 2 or 3, each with its own waiting-time target.",
+              "example": "A Category 1 triage category means a time within 7 days.",
+              "not": "Emergency triage in a hospital, which is a different scale",
+              "at": 2
+            },
+            {
+              "term": "Waitlist",
+              "means": "The clients waiting for a first appointment, in priority order.",
+              "example": "The waitlist lives in four spreadsheets.",
+              "at": 3
+            },
+            {
+              "term": "DNA",
+              "means": "Did not attend: a client who missed an appointment without cancelling.",
+              "say": "D N A",
+              "example": "They want to halve the DNA rate within a year.",
+              "not": "Cancellation, where the client tells the service in time",
+              "at": 4
+            },
+            {
+              "term": "Recall",
+              "means": "Inviting a client back for a regular review, such as an annual diabetes review.",
+              "example": "The diabetes recall is a spreadsheet export and a stack of letters.",
+              "not": "A product recall",
+              "at": 5
+            },
+            {
+              "term": "Home visit",
+              "means": "An appointment in the client's own home rather than at a clinic.",
+              "example": "Home visits get no reminder today.",
+              "at": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c07",
+      "title": "Measures that matter",
+      "say": [
+        "Four numbers the room cares about.",
+        "Category 1 referrals should be offered a time within seven days; that target is theirs.",
+        "Today it takes two or three calls to book one appointment, from their own notes.",
+        "As a rule, outpatient services miss five to fifteen per cent of appointments; theirs is not stated, so never quote it as theirs.",
+        "And their waitlist lives in four spreadsheets."
+      ],
+      "visual": {
+        "kind": "kpi",
+        "data": {
+          "heading": "Four numbers to know",
+          "items": [
+            {
+              "label": "Category 1 target",
+              "value": 7,
+              "suffix": " days",
+              "source": "Discovery notes, Rule 1",
+              "icon": "clock",
+              "at": 1
+            },
+            {
+              "label": "Calls to book one visit",
+              "value": 3,
+              "prefix": "2 to ",
+              "source": "Discovery notes, Pain 1",
+              "icon": "phone",
+              "at": 2
+            },
+            {
+              "label": "Missed appointments",
+              "value": 15,
+              "prefix": "5 to ",
+              "suffix": "%",
+              "illustrative": true,
+              "note": "Outpatient services; theirs is not stated",
+              "icon": "alert",
+              "at": 3
+            },
+            {
+              "label": "Waitlist spreadsheets",
+              "value": 4,
+              "source": "Discovery notes, Pain 2",
+              "icon": "doc",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c08",
+      "title": "Their day today, and with Shorelink",
+      "say": [
+        "This is the day the opening page tells, so the room will see exactly this: one referral, today and with Shorelink.",
+        "Today it takes eight steps, three hand-offs and three waits, from a referral arriving to the first visit.",
+        "It arrives by fax, email or message, waits in a shared inbox, and is typed in again.",
+        "From what we understand, it then waits on a spreadsheet, and a day or two of phone tag follows; check this in the room.",
+        "With Shorelink it is five steps, three hand-offs and one wait.",
+        "The referral lands in one queue, triage starts the clock, and the client books from a text on their phone.",
+        "An automatic reminder confirms it, and the visit is on the clinician's day, live."
+      ],
+      "visual": {
+        "kind": "process",
+        "data": {
+          "heading": "Referral to first appointment",
+          "today": {
+            "label": "How it runs today",
+            "steps": [
+              {
+                "title": "Referral arrives by fax, email or message",
+                "who": "Referrer",
+                "handoff": true,
+                "wait": "Until the inbox is opened",
+                "waitIllustrative": true,
+                "pain": "Three channels, one inbox",
+                "at": 2
+              },
+              {
+                "title": "Typed again into the record system",
+                "who": "Intake Officer",
+                "pain": "Typed in twice",
+                "at": 2
+              },
+              {
+                "title": "Triage: Category 1, 2 or 3",
+                "who": "Intake Officer",
+                "at": 2
+              },
+              {
+                "title": "Added to a waitlist spreadsheet",
+                "who": "Intake Officer",
+                "wait": "Days to weeks",
+                "waitIllustrative": true,
+                "pain": "Four spreadsheets",
+                "at": 3
+              },
+              {
+                "title": "Phoned to offer a time",
+                "who": "Intake Officer",
+                "handoff": true,
+                "wait": "A day or two of phone tag",
+                "waitIllustrative": true,
+                "pain": "Two or three calls",
+                "at": 3
+              },
+              {
+                "title": "Booked into the clinic diary",
+                "who": "Intake Officer",
+                "at": 3
+              },
+              {
+                "title": "Reminder sent by hand",
+                "who": "Intake Officer",
+                "pain": "Home visits get none",
+                "at": 3
+              },
+              {
+                "title": "The first visit, or a missed one",
+                "who": "Clinician",
+                "handoff": true,
+                "pain": "An empty chair",
+                "at": 3
+              }
+            ]
+          },
+          "withApp": {
+            "label": "With Shorelink",
+            "steps": [
+              {
+                "title": "One queue, whatever the channel",
+                "who": "Referrer",
+                "handoff": true,
+                "hash": "#/referrals?role=intake&scene=queue",
+                "at": 5
+              },
+              {
+                "title": "Triage starts the clock; times go by text",
+                "who": "Intake Officer",
+                "handoff": true,
+                "hash": "#/referrals?role=intake&scene=triage",
+                "at": 5
+              },
+              {
+                "title": "The client books from the link",
+                "who": "Client",
+                "wait": "Until the client opens it",
+                "hash": "#/book?role=client&scene=offer",
+                "at": 5
+              },
+              {
+                "title": "A reminder, one tap to confirm",
+                "who": "Client",
+                "hash": "#/myvisits?role=client&scene=reminder",
+                "at": 6
+              },
+              {
+                "title": "On the clinician's day, live",
+                "who": "Clinician",
+                "handoff": true,
+                "hash": "#/myday?role=clinician&scene=today",
+                "at": 6
+              }
+            ]
+          },
+          "note": "The steps are theirs; the waits marked Illustrative are our understanding, to confirm in the room."
+        }
+      }
+    },
+    {
+      "id": "c09",
+      "title": "The processes that matter",
+      "say": [
+        "Annual review recall, the way it runs today, in five steps.",
+        "Export the clients due for a review: the list is a spreadsheet export, out of date the day it is made.",
+        "Mail-merge and post the letters: typically, letters take days to arrive and some go to old addresses.",
+        "The client phones to book: typically, calls arrive in a rush and wait in the phone queue.",
+        "Count the response for the month: typically, counted by hand, weeks after the letters went out.",
+        "Each red mark is where it goes wrong today; the scenes in the prototype show the other way."
+      ],
+      "visual": {
+        "kind": "process",
+        "data": {
+          "heading": "Annual review recall",
+          "steps": [
+            {
+              "title": "Export the clients due for a review",
+              "who": "Intake Officer",
+              "pain": "The list is a spreadsheet export",
+              "at": 1
+            },
+            {
+              "title": "Mail-merge and post the letters",
+              "who": "Intake Officer",
+              "pain": "Letters take days to arrive",
+              "illustrative": true,
+              "at": 2
+            },
+            {
+              "title": "The client phones to book",
+              "who": "Client",
+              "pain": "Calls arrive in a rush",
+              "illustrative": true,
+              "at": 3
+            },
+            {
+              "title": "Mark responses in the spreadsheet",
+              "who": "Intake Officer",
+              "illustrative": true
+            },
+            {
+              "title": "Count the response for the month",
+              "who": "Service Manager",
+              "pain": "Counted by hand",
+              "illustrative": true,
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c10",
+      "title": "The rules that matter",
+      "say": [
+        "Four rules the prototype enforces, and the room will test them.",
+        "Category 1 within seven days, Category 2 within thirty and Category 3 within ninety: every referral shows its clock.",
+        "Reminders and offers go only to clients who agreed, by their own channel; anyone else is skipped, with the reason.",
+        "A flagged home visit needs two staff, so booking it with one is refused.",
+        "Freed appointments go to the waitlist in triage order, and the order is explained."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Four rules it holds",
+          "layout": "cards",
+          "cols": 2,
+          "items": [
+            {
+              "label": "7, 30 and 90 days",
+              "text": "A clock on every referral.",
+              "icon": "clock",
+              "hash": "#/referrals?role=intake&scene=triage",
+              "where": "See the clock",
+              "at": 1
+            },
+            {
+              "label": "Only with consent",
+              "text": "No consent, no text: phone instead.",
+              "icon": "lock",
+              "hash": "#/myvisits?role=client&scene=reminder",
+              "where": "See it",
+              "at": 2
+            },
+            {
+              "label": "Two staff when flagged",
+              "text": "One clinician alone is refused.",
+              "icon": "shield",
+              "hash": "#/myday?role=clinician&scene=safety",
+              "where": "See it refused",
+              "at": 3
+            },
+            {
+              "label": "Triage order",
+              "text": "Freed slots by category, then days waiting.",
+              "icon": "list",
+              "hash": "#/waitlist?role=intake&scene=backfill",
+              "where": "See the order",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c11",
+      "title": "Roles and who plays them",
+      "say": [
+        "Four roles, each played by one invented person; signing in as a person lands you as them.",
+        "The client books, confirms and reschedules only their own appointments.",
+        "The intake officer triages, offers and books, and runs the waitlist and recalls.",
+        "The clinician sees their own day, home visits and safety flags.",
+        "The service manager sees waiting times, attendance and outreach, and cannot book anything."
+      ],
+      "visual": {
+        "kind": "roles",
+        "data": {
+          "heading": "Four people, four views",
+          "cols": 2,
+          "roles": [
+            {
+              "id": "client",
+              "name": "Client",
+              "does": "Books, confirms and reschedules their own visits.",
+              "can": [
+                "Book",
+                "Confirm"
+              ],
+              "at": 1
+            },
+            {
+              "id": "intake",
+              "name": "Intake Officer",
+              "does": "Triages, offers and books; runs the waitlist.",
+              "can": [
+                "Triage",
+                "Book",
+                "Recalls"
+              ],
+              "at": 2
+            },
+            {
+              "id": "clinician",
+              "name": "Clinician",
+              "does": "Their own day, home visits and safety flags.",
+              "can": [
+                "My day",
+                "Diary"
+              ],
+              "at": 3
+            },
+            {
+              "id": "manager",
+              "name": "Service Manager",
+              "does": "Waiting times, attendance and outreach.",
+              "can": [
+                "Reports only"
+              ],
+              "at": 4
+            }
+          ],
+          "note": "Roles come from their notes. The people are invented."
+        }
+      }
+    },
+    {
+      "id": "c12",
+      "title": "What we were given",
+      "say": [
+        "They gave us their discovery workshop notes and a request for proposal, and we turned them into seventeen requirements.",
+        "Every one of them is new, because this is a new build.",
+        "Their day today takes eight steps; with Shorelink, the same referral takes five.",
+        "Three of the new requirements are later options, and they show only as marked chips.",
+        "Three decisions are still open, so ask about them in the room and write the answers down."
+      ],
+      "visual": {
+        "kind": "kpi",
+        "data": {
+          "heading": "From their notes to a register",
+          "items": [
+            {
+              "count": "requirements",
+              "label": "Requirements",
+              "note": "Each traced to their notes",
+              "icon": "doc",
+              "tone": "hi",
+              "at": 0
+            },
+            {
+              "count": "requirements.class=new",
+              "of": "requirements",
+              "label": "All new",
+              "note": "A new build",
+              "icon": "star",
+              "at": 1
+            },
+            {
+              "count": "day.today.steps",
+              "label": "Steps today",
+              "note": "Referral to first visit",
+              "icon": "clock",
+              "at": 2
+            },
+            {
+              "count": "day.app.steps",
+              "label": "With Shorelink",
+              "note": "The same referral",
+              "icon": "trend",
+              "at": 2
+            },
+            {
+              "count": "decisions.answer=null",
+              "label": "Open decisions",
+              "note": "Ask in the room",
+              "icon": "chat",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c13",
+      "title": "How the prototype works",
+      "say": [
+        "The prototype is one file that opens offline, with invented data that resets when you reload.",
+        "It opens on their story in three beats: what they told us, their day today, and their day with Shorelink.",
+        "Step inside as any of the four people; switching person is top right, and each lands on their own screen.",
+        "Telehealth and an AI flag show as later options, marked as such.",
+        "Everything is new, so there are no old screens: never redraw one or promise one."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "One file, their story, four people",
+          "layout": "checks",
+          "items": [
+            {
+              "label": "One offline file",
+              "text": "Invented data that resets on reload.",
+              "icon": "doc",
+              "at": 0
+            },
+            {
+              "label": "Their story first",
+              "text": "What they told us, their day today, their day with Shorelink.",
+              "icon": "flag",
+              "at": 1
+            },
+            {
+              "label": "Four people",
+              "text": "Switch top right; each lands on their own screen.",
+              "icon": "users",
+              "at": 2
+            },
+            {
+              "label": "Later options",
+              "text": "Telehealth and an AI flag, marked as later.",
+              "icon": "bolt",
+              "at": 3
+            },
+            {
+              "label": "No old screens",
+              "text": "A new build: nothing to redraw.",
+              "icon": "info",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c14",
+      "title": "Before the meeting",
+      "say": [
+        "Before the meeting, five minutes on your own laptop.",
+        "Open the prototype on the shared screen, full screen, with every other tab closed.",
+        "Keep the run-sheet on your own laptop only, with mirroring off.",
+        "Sign in once as each person, so the first click in the room is instant.",
+        "And take the Instant Expert quiz; aim for eighty per cent."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Five minutes before",
+          "layout": "checks",
+          "items": [
+            {
+              "text": "Prototype full screen, other tabs closed",
+              "at": 1
+            },
+            {
+              "text": "Run-sheet on your own laptop, mirroring off",
+              "at": 2
+            },
+            {
+              "text": "Sign in once as each person",
+              "at": 3
+            },
+            {
+              "text": "Instant Expert quiz: aim for 80 per cent",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c15",
+      "title": "Twenty eight minutes, four parts",
+      "say": [
+        "The run takes twenty eight minutes in four parts, then questions.",
+        "Four minutes on why we are here, then twelve on one referral, from the queue to the clinician's day.",
+        "Six minutes on an empty chair filled from the waitlist.",
+        "And six on a recall that books itself, ending with the manager's waiting times."
+      ],
+      "visual": {
+        "kind": "timeline",
+        "data": {
+          "heading": "The run, minute by minute",
+          "items": [
+            {
+              "time": "0:00",
+              "title": "Why we are here",
+              "detail": "Their story, three beats. 4 min",
+              "hash": "#/welcome",
+              "at": 1
+            },
+            {
+              "time": "4:00",
+              "title": "Referral to first visit",
+              "detail": "Queue, triage, the client books, the clinician's day. 12 min",
+              "hash": "#/referrals?role=intake&scene=queue",
+              "at": 1
+            },
+            {
+              "time": "16:00",
+              "title": "An empty chair filled",
+              "detail": "The waitlist, in triage order. 6 min",
+              "hash": "#/waitlist?role=intake&scene=backfill",
+              "at": 2
+            },
+            {
+              "time": "22:00",
+              "title": "A recall that books itself",
+              "detail": "The cohort, the response, the waits. 6 min",
+              "hash": "#/outreach?role=intake&scene=recall",
+              "at": 3
+            }
+          ],
+          "note": "Same order, minutes and links as the run-sheet."
+        }
+      }
+    },
+    {
+      "id": "c16",
+      "title": "Part 1: why we are here",
+      "part": "p1",
+      "say": [
+        "Part one is four minutes on their story, before anyone signs in.",
+        "Play the story on the opening page, and let it run: what they told us, their day today, and their day with Shorelink.",
+        "Then say the line that frames the demo: you told us booking one client takes two or three calls.",
+        "Pause on the counts, eight steps against five, then step inside as the intake officer."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "Their story, in three beats",
+          "items": [
+            {
+              "title": "Their story",
+              "do": "Play the story on the opening page",
+              "say": "You told us booking one client takes two or three calls.",
+              "hash": "#/welcome",
+              "at": 1,
+              "until": 2
+            },
+            {
+              "title": "Eight steps against five",
+              "do": "Point at the counts, then step inside as intake",
+              "say": "Here is one referral, start to finish, in one contact.",
+              "hash": "#/referrals?role=intake&scene=queue",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c17",
+      "title": "Part 2: referral to first visit",
+      "part": "p2",
+      "say": [
+        "Part two is the heart of the demo: twelve minutes, one referral, from the queue to the clinician's day.",
+        "Open the referral queue, and sweep across it: fax, email and secure message in one list.",
+        "Open the faxed Category 1 referral at day six of seven; it is due today, so it sits on top.",
+        "Switch to Noeline, the client, at phone size, and book from the text message in three taps.",
+        "Show the reminder, and tap Confirm; one tap, and intake sees it.",
+        "Then switch to Tom, the clinician: the visit is already on today's list, live."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "One referral, one contact",
+          "items": [
+            {
+              "title": "One queue",
+              "do": "Open the referral queue and sweep across it",
+              "say": "Every referral, whatever the channel, in one list.",
+              "hash": "#/referrals?role=intake&scene=queue",
+              "at": 1
+            },
+            {
+              "title": "Triage and the clock",
+              "do": "Open the faxed Category 1 referral",
+              "say": "Category 1, day 6 of 7: due today, on top.",
+              "hash": "#/referrals?role=intake&scene=triage",
+              "at": 2
+            },
+            {
+              "title": "The client books",
+              "do": "Switch to the client, phone size, book in three taps",
+              "say": "Three taps on her phone, from the text.",
+              "hash": "#/book?role=client&scene=offer",
+              "at": 3
+            },
+            {
+              "title": "The reminder",
+              "do": "Show the reminder and tap Confirm",
+              "say": "One tap confirms it.",
+              "hash": "#/myvisits?role=client&scene=reminder",
+              "at": 4
+            },
+            {
+              "title": "The clinician's day",
+              "do": "Switch to the clinician",
+              "say": "Already on today's list, live.",
+              "hash": "#/myday?role=clinician&scene=today",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c18",
+      "title": "Part 3: an empty chair filled",
+      "part": "p3",
+      "say": [
+        "Part three is six minutes on the pain they feel most: an empty chair.",
+        "Open the cancelled Thursday ten o'clock physiotherapy slot at Saltbush Bay; three clients are waiting for it.",
+        "Show that the offer goes in triage order, and read the reason for the order out loud.",
+        "Then open the week: the freed slot stands out, and then the new booking fills it."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "A freed slot, filled in order",
+          "items": [
+            {
+              "title": "A freed slot",
+              "do": "Open the cancelled Thursday 10:00 slot",
+              "say": "The waitlist is offered it in triage order.",
+              "hash": "#/waitlist?role=intake&scene=backfill",
+              "at": 1,
+              "until": 2
+            },
+            {
+              "title": "The diary",
+              "do": "Open the week and point at the freed slot",
+              "say": "The freed slot, then the new booking.",
+              "hash": "#/diary?role=intake&scene=week",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c19",
+      "title": "Part 4: a recall that books itself",
+      "part": "p4",
+      "say": [
+        "Part four is six minutes on recalls, and it ends with the manager.",
+        "Choose the clients due for an annual diabetes review, and point at how many will be invited before anything is sent.",
+        "Switch to Leanne, the service manager, and show the response counted as it happens.",
+        "Finish on waiting times against the seven, thirty and ninety day targets.",
+        "If the room is quiet, ask the open question: should freed slots be offered straight away, or approved by intake?"
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "A recall, and the week in numbers",
+          "items": [
+            {
+              "title": "Choose the cohort",
+              "do": "Choose clients due for a diabetes review",
+              "say": "How many will be invited, before anything is sent.",
+              "hash": "#/outreach?role=intake&scene=recall",
+              "at": 1
+            },
+            {
+              "title": "The response",
+              "do": "Switch to the service manager",
+              "say": "Counted as it happens.",
+              "hash": "#/outreach?role=manager&scene=response",
+              "at": 2
+            },
+            {
+              "title": "Waiting times",
+              "do": "Open the service overview",
+              "say": "Against the 7, 30 and 90 day targets.",
+              "hash": "#/overview?role=manager&scene=waits",
+              "at": 3,
+              "until": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c20",
+      "title": "If time is short",
+      "say": [
+        "If you only have fifteen minutes, keep two parts.",
+        "Keep part one, cut to two minutes: play the story, and say the line.",
+        "Keep part two, all of it: the queue, the clock, the client's three taps and the clinician's day.",
+        "Leave out the empty chair and the recall, and offer them as a follow up."
+      ],
+      "visual": {
+        "kind": "timeline",
+        "data": {
+          "heading": "Fifteen minutes",
+          "items": [
+            {
+              "time": "0:00",
+              "title": "Why we are here",
+              "detail": "Story and the line. 2 min",
+              "hash": "#/welcome",
+              "at": 1
+            },
+            {
+              "time": "2:00",
+              "title": "Referral to first visit",
+              "detail": "All of it. 12 min",
+              "hash": "#/referrals?role=intake&scene=queue",
+              "at": 2
+            }
+          ],
+          "note": "Left out: the empty chair and the recall. Offer them as a follow up."
+        }
+      }
+    },
+    {
+      "id": "c21",
+      "title": "Traps and recovery",
+      "say": [
+        "A few things go wrong in every demo; here is how to recover calmly.",
+        "If the queue looks empty, you are signed in as the wrong person; switch to the intake officer.",
+        "If the booking page looks cramped, turn the browser to phone size first: Control, Shift and M.",
+        "If someone asks about a real client, say every name is invented and the data resets on reload.",
+        "If anything looks wrong, press F5: you stay the same person, on the same screen."
+      ],
+      "visual": {
+        "kind": "traps",
+        "data": {
+          "heading": "If this, then that",
+          "items": [
+            {
+              "if": "The queue looks empty",
+              "then": "Wrong person: switch to the intake officer.",
+              "at": 1
+            },
+            {
+              "if": "The booking page is cramped",
+              "then": "Phone size first: Ctrl+Shift+M.",
+              "at": 2
+            },
+            {
+              "if": "They ask about a real client",
+              "then": "Every name is invented; it resets on reload.",
+              "at": 3
+            },
+            {
+              "if": "Anything looks wrong",
+              "then": "Press F5: same person, same screen.",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c22",
+      "title": "Stay credible",
+      "say": [
+        "Six rules keep you credible in the room.",
+        "The data is invented; say so before anyone asks.",
+        "Later options, telehealth and the AI flag, are options, not promises.",
+        "No estimates, prices or timeframes in the room; the requirements document sizes it.",
+        "Never say it was built on any platform, and never call a requirement kept or fixed: everything here is new.",
+        "Say today about their way of working, never about their software.",
+        "And treat the illustrative steps as our understanding, to confirm with them."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Six rules for the room",
+          "layout": "rows",
+          "items": [
+            {
+              "label": "Invented data",
+              "text": "Say so before anyone asks.",
+              "icon": "info",
+              "at": 1
+            },
+            {
+              "label": "Later options",
+              "text": "Options, not promises.",
+              "icon": "bolt",
+              "at": 2
+            },
+            {
+              "label": "No estimates",
+              "text": "No prices or timeframes in the room.",
+              "tone": "warn",
+              "flag": "Never in the room",
+              "at": 3
+            },
+            {
+              "label": "All new",
+              "text": "No platform claims; nothing is called old.",
+              "icon": "star",
+              "at": 4
+            },
+            {
+              "label": "Today means their work",
+              "text": "Not their software.",
+              "icon": "users",
+              "at": 5
+            },
+            {
+              "label": "Illustrative",
+              "text": "Our understanding, to confirm.",
+              "tone": "hi",
+              "at": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "title": "Questions you will get",
+      "say": [
+        "These are the questions you will get, with the answers the presales lead would give.",
+        "Is this our data? No; every client, referral and appointment is invented.",
+        "Is this the real system? No; it is a clickable prototype of how the work would run.",
+        "How long will it take? The requirements document sizes it, so say that, and give no estimate in the room.",
+        "What happens to the client record system? It stays the record, and Shorelink exchanges data with it.",
+        "Can clients cancel online? That is an open decision; ask what they would like, and write it down."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Answers to have ready",
+          "layout": "rows",
+          "items": [
+            {
+              "label": "Is this our data?",
+              "text": "No. Every client and appointment is invented.",
+              "at": 1
+            },
+            {
+              "label": "Is this the real system?",
+              "text": "No. A clickable prototype of how it would run.",
+              "at": 2
+            },
+            {
+              "label": "How long will it take?",
+              "text": "The requirements document sizes it. No estimates.",
+              "tone": "warn",
+              "at": 3
+            },
+            {
+              "label": "Their record system?",
+              "text": "It stays; Shorelink exchanges data with it.",
+              "tone": "hi",
+              "at": 4
+            },
+            {
+              "label": "Cancel online?",
+              "text": "An open decision: ask, and write it down.",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c24",
+      "title": "You are ready",
+      "say": [
+        "That is everything you need.",
+        "Watch the four demo chapters once more just before the meeting, then run the prototype once on your own.",
+        "Good luck; you know this one now."
+      ],
+      "visual": {
+        "kind": "title",
+        "data": {
+          "kicker": "You are ready",
+          "heading": "Rehearse the four parts once, then go.",
+          "sub": "The demo chapters are 16 to 19. The For PDX button brings this back at the same place.",
+          "chips": [
+            "Their day, not old screens",
+            "Switch person top right",
+            "No estimates in the room"
+          ]
+        }
+      }
+    }
+  ]
+}

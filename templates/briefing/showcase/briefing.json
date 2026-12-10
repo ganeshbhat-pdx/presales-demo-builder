@@ -1,0 +1,1227 @@
+{
+  "title": "For PDX: running the Dispatch Hub demo",
+  "voice": "en-AU-NatashaNeural",
+  "rate": "+6%",
+  "pronounce": {
+    "PDX": "P D X",
+    "POD": "P O D",
+    "DG": "D G",
+    "DIFOT": "diff ot",
+    "Harbourline": "Harbour line",
+    "DispatchPro": "Dispatch Pro",
+    "HF-24120": "H F two four one two oh",
+    "HF-24121": "H F two four one two one",
+    "HF-24122": "H F two four one two two",
+    "HF-24123": "H F two four one two three",
+    "HF-24111": "H F two four one one one",
+    "HF-24101": "H F two four one oh one",
+    "HF-24102": "H F two four one oh two",
+    "SMS": "S M S",
+    "AI": "A I",
+    "F5": "F five"
+  },
+  "voiceAsked": "2026-10-08",
+  "rehearse": "c15",
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "Welcome",
+      "say": [
+        "This is your briefing for the Harbourline Freight demo, for PhoenixDX people only.",
+        "Watch it once, and you can run the demo on your own, without the presales lead in the room.",
+        "First the client and their world, then the prototype, then the demo itself, part by part, with what to click and what to say.",
+        "Use the chapter list to jump around, and the For PDX button in the prototype brings you back here at the same place."
+      ],
+      "visual": {
+        "kind": "title",
+        "data": {
+          "kicker": "PhoenixDX internal briefing",
+          "heading": "Dispatch Hub, from zero to running the demo",
+          "sub": "The client, their world, the prototype and the five demo parts, in the order you need them.",
+          "chips": [
+            "The client",
+            "Their words",
+            "The rules",
+            "The roles",
+            "The five demo parts",
+            "If time is short",
+            "Traps"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c02",
+      "title": "The client",
+      "say": [
+        "Harbourline Freight is a regional road freight carrier, and their dispatchers still plan every pickup and delivery by hand.",
+        "In the room you will have the Head of Operations, two dispatch team leads and their IT manager.",
+        "The Head of Operations owns the outcome, so talk about the day being planned faster, with fewer phone calls.",
+        "The team leads know every rule and will test the board line by line, so let their questions steer you.",
+        "Expect the IT manager to ask about the finance system and the vehicle tracking feed; both answers are in the questions chapter."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Who you are talking to",
+          "items": [
+            {
+              "label": "Harbourline Freight",
+              "text": "Regional road freight. Every day is planned by hand.",
+              "icon": "truck",
+              "at": 0
+            },
+            {
+              "label": "Head of Operations",
+              "text": "Owns the outcome. Talk about a faster, quieter day.",
+              "icon": "target",
+              "tone": "hi",
+              "at": 2
+            },
+            {
+              "label": "Dispatch team leads",
+              "text": "Two of them. They know every rule and will test it.",
+              "icon": "users",
+              "at": 3
+            },
+            {
+              "label": "IT manager",
+              "text": "Will ask about finance and the vehicle tracking feed.",
+              "icon": "link",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c03",
+      "title": "Why this project exists",
+      "say": [
+        "Today dispatch runs on DispatchPro, a desktop app from 2011, with a shared roster spreadsheet beside it.",
+        "When two dispatchers edit that roster at once, the same driver gets booked twice.",
+        "Proof of delivery is paper, scanned at the end of the day, so customers phone to ask where their freight is.",
+        "Their own measure of success is to plan tomorrow in under fifteen minutes, with zero double bookings.",
+        "Keep this to yourself: the spreadsheet is what we are really replacing, and people in the room built it.",
+        "So never criticise it; show what replaces it, and let them draw the comparison themselves."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "The pain, and what winning looks like",
+          "items": [
+            {
+              "label": "Today",
+              "text": "DispatchPro from 2011, and a shared roster spreadsheet.",
+              "at": 0
+            },
+            {
+              "label": "Double bookings",
+              "text": "Two dispatchers, one roster, the same driver twice.",
+              "at": 1
+            },
+            {
+              "label": "Paper proof",
+              "text": "Scanned at day end, so customers phone to ask.",
+              "at": 2
+            },
+            {
+              "label": "Success",
+              "text": "Tomorrow planned in under 15 minutes. Zero double bookings.",
+              "tone": "hi",
+              "at": 3
+            },
+            {
+              "label": "Keep to yourself",
+              "text": "Never criticise the spreadsheet. Show what replaces it.",
+              "tone": "warn",
+              "flag": "Internal",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c04",
+      "title": "The industry in five minutes",
+      "say": [
+        "Road freight earns its money when every truck runs full and on time, with the paperwork done.",
+        "A customer books a pickup, and a dispatcher plans it onto a driver and a truck.",
+        "The driver collects the freight and delivers it, usually into a tight time window.",
+        "Proof of delivery closes the job, and only then can finance invoice it.",
+        "Most of the pain sits in planning and in proof, which is exactly where the prototype puts its weight."
+      ],
+      "visual": {
+        "kind": "process",
+        "data": {
+          "heading": "How a carrier makes money",
+          "steps": [
+            {
+              "title": "Booking",
+              "detail": "Customer books a pickup",
+              "who": "Customer",
+              "at": 1
+            },
+            {
+              "title": "Planning",
+              "detail": "Job onto a driver and truck",
+              "who": "Dispatcher",
+              "pain": "Double bookings",
+              "hash": "#/board?role=dispatcher&scene=today",
+              "at": 1
+            },
+            {
+              "title": "Pickup",
+              "detail": "Freight collected",
+              "who": "Driver",
+              "icon": "truck",
+              "at": 2
+            },
+            {
+              "title": "Delivery",
+              "detail": "Into the customer's window",
+              "who": "Driver",
+              "icon": "truck",
+              "at": 2
+            },
+            {
+              "title": "Proof",
+              "detail": "Signature or photo",
+              "who": "Driver",
+              "pain": "Paper, scanned late",
+              "hash": "#/myjobs?role=driver&scene=pod",
+              "at": 3
+            },
+            {
+              "title": "Invoice",
+              "detail": "Completed jobs billed",
+              "who": "Finance",
+              "at": 3
+            }
+          ],
+          "note": "Red marks are where Harbourline hurts today. Each one has a scene in the prototype."
+        }
+      }
+    },
+    {
+      "id": "c05",
+      "title": "What the app does",
+      "say": [
+        "Dispatch Hub does one job: it gets each day's freight onto the right drivers, and tells everyone what happened.",
+        "Dispatchers plan the day on one board by dragging jobs onto drivers, and the board refuses anything that breaks a rule.",
+        "Drivers work from their phone, and a photo at the door is the proof of delivery.",
+        "Customers hear automatically when their freight arrives, and the Operations Manager reads the week from the same records.",
+        "It is a modernisation: the jobs, the rules and the words stay theirs, and only the way of working changes."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "One board, one phone, one set of records",
+          "layout": "cards",
+          "cols": 3,
+          "items": [
+            {
+              "label": "One board",
+              "text": "Today's jobs, drivers and vehicles together. Drag to assign.",
+              "icon": "monitor",
+              "tone": "hi",
+              "at": 1
+            },
+            {
+              "label": "Rules built in",
+              "text": "Overlaps, the ten hour limit and dangerous goods, checked on every drop.",
+              "icon": "shield",
+              "at": 1
+            },
+            {
+              "label": "Proof on the phone",
+              "text": "Drivers confirm pickup and deliver with a photo.",
+              "icon": "camera",
+              "at": 2
+            },
+            {
+              "label": "Customers told",
+              "text": "A notification goes the moment the photo is taken.",
+              "icon": "bell",
+              "at": 3
+            },
+            {
+              "label": "The week, counted",
+              "text": "On time, by driver, double bookings, from the same jobs.",
+              "icon": "chart",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c06",
+      "title": "Words you will hear",
+      "say": [
+        "Use their words, and you will sound like you have worked a dispatch desk.",
+        "A consignment is the freight on one booking, and a run is one driver's day of jobs, in order.",
+        "POD means proof of delivery: a signature or, in the prototype, a photo.",
+        "DG means dangerous goods, and only drivers with a current DG licence may carry them.",
+        "Telematics is the feed that says where each truck is, every sixty seconds in their case.",
+        "And DIFOT, delivered in full and on time, is the number their own customers judge them on."
+      ],
+      "visual": {
+        "kind": "jargon",
+        "data": {
+          "heading": "Say it the way they do",
+          "terms": [
+            {
+              "term": "Consignment",
+              "say": "kon SINE ment",
+              "means": "The freight on one booking.",
+              "example": "Two pallets on one consignment.",
+              "at": 1
+            },
+            {
+              "term": "Run",
+              "means": "One driver's day of jobs, in order.",
+              "example": "Sam's run starts at Port Botany.",
+              "at": 1
+            },
+            {
+              "term": "POD",
+              "means": "Proof of delivery: a signature or a photo.",
+              "example": "The POD is on the job before the truck leaves.",
+              "not": "A shipping container.",
+              "at": 2
+            },
+            {
+              "term": "DG",
+              "means": "Dangerous goods. Needs a licensed driver.",
+              "example": "That job is DG, so only three drivers can take it.",
+              "at": 3
+            },
+            {
+              "term": "Telematics",
+              "say": "tele MAT iks",
+              "means": "The live vehicle location feed.",
+              "example": "Telematics updates every 60 seconds.",
+              "at": 4
+            },
+            {
+              "term": "DIFOT",
+              "means": "Delivered in full, on time: the share of jobs that arrive complete and inside their window.",
+              "example": "Customers ask for DIFOT every month.",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c07",
+      "title": "Measures that matter",
+      "say": [
+        "Four measures matter to this room.",
+        "DIFOT is the headline for any carrier; the figure here is illustrative, a common target rather than theirs.",
+        "Planning time is their own measure: tomorrow planned in under fifteen minutes.",
+        "Double bookings: their target is zero, and the board refuses every overlap outright.",
+        "And the vehicle feed updates every sixty seconds, which is why the board can show where each truck is right now."
+      ],
+      "visual": {
+        "kind": "kpi",
+        "data": {
+          "heading": "The numbers they care about",
+          "items": [
+            {
+              "value": 95,
+              "suffix": "%",
+              "label": "Delivered in full, on time",
+              "note": "A common target for regional carriers",
+              "illustrative": true,
+              "bar": 0.95,
+              "icon": "target",
+              "at": 1
+            },
+            {
+              "value": 15,
+              "prefix": "< ",
+              "suffix": " min",
+              "label": "To plan tomorrow",
+              "note": "Their own success measure",
+              "source": "Discovery notes",
+              "tone": "hi",
+              "icon": "clock",
+              "at": 2
+            },
+            {
+              "value": 0,
+              "label": "Double bookings",
+              "note": "The board blocks every overlap",
+              "source": "Discovery notes",
+              "icon": "shield",
+              "at": 3
+            },
+            {
+              "value": 60,
+              "suffix": " s",
+              "label": "Vehicle position updates",
+              "note": "Telematics feed interval",
+              "source": "Discovery notes",
+              "icon": "pin",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c08",
+      "title": "How a job moves",
+      "say": [
+        "Inside Dispatch Hub a job moves through five states, and the demo walks every one of them.",
+        "It arrives unassigned on the board, and a dispatcher drags it onto a driver.",
+        "If that would push the driver past ten hours, it waits for the Team Lead instead of being assigned.",
+        "The driver picks it up and delivers it with a photo from their phone.",
+        "The customer is told automatically, and the notification shows on the job's own timeline."
+      ],
+      "visual": {
+        "kind": "process",
+        "data": {
+          "heading": "The life of one job",
+          "steps": [
+            {
+              "title": "Unassigned",
+              "detail": "On the board, waiting",
+              "who": "Dispatcher",
+              "at": 1
+            },
+            {
+              "title": "Assigned",
+              "detail": "Dragged onto a driver",
+              "who": "Dispatcher",
+              "hash": "#/board?role=dispatcher&scene=assign",
+              "at": 1
+            },
+            {
+              "title": "Picked up",
+              "detail": "Confirmed on the phone",
+              "who": "Driver",
+              "at": 3
+            },
+            {
+              "title": "Delivered",
+              "detail": "Photo proof attached",
+              "who": "Driver",
+              "hash": "#/myjobs?role=driver&scene=pod",
+              "at": 3
+            },
+            {
+              "title": "Notified",
+              "detail": "Customer told automatically",
+              "who": "System",
+              "tone": "hi",
+              "hash": "#/job?role=dispatcher&scene=notified",
+              "at": 4
+            }
+          ],
+          "branch": {
+            "from": 1,
+            "title": "Needs approval",
+            "detail": "Over 10 hours goes to the Team Lead",
+            "who": "Team Lead",
+            "hash": "#/approvals?role=lead&scene=overtime",
+            "at": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "c09",
+      "title": "The rules that matter",
+      "say": [
+        "Three rules carry the demo, and each one has a scene you can open from here.",
+        "No double bookings: a job that overlaps another is refused, with the reason in one sentence.",
+        "Ten hours a day: anything over needs the Team Lead's approval, and the job is held until they decide.",
+        "Dangerous goods only go to drivers with a current DG licence; the rest are greyed out, with the reason.",
+        "These rules came from their own discovery notes, so when they ask, say: this is your rule, enforced."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Three rules the demo proves",
+          "layout": "cards",
+          "cols": 3,
+          "items": [
+            {
+              "label": "No double bookings",
+              "text": "Overlaps are refused, with the reason.",
+              "tone": "hi",
+              "icon": "shield",
+              "hash": "#/board?role=dispatcher&scene=conflict",
+              "where": "See it refused",
+              "at": 1
+            },
+            {
+              "label": "Ten hours a day",
+              "text": "Over the limit needs Team Lead approval.",
+              "icon": "clock",
+              "hash": "#/board?role=dispatcher&scene=overtime",
+              "where": "See the request",
+              "at": 2
+            },
+            {
+              "label": "DG licence",
+              "text": "Dangerous goods only go to licensed drivers.",
+              "icon": "alert",
+              "hash": "#/board?role=dispatcher&scene=dg",
+              "where": "See who can take it",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c10",
+      "title": "Roles and who plays them",
+      "say": [
+        "There are four roles, each from the discovery notes, and each played by one fictional person.",
+        "Mia is the dispatcher: she plans and assigns, and asks when a rule needs a decision.",
+        "Owen is the Team Lead: he approves overtime, and can give a job to a driver with room instead.",
+        "Sam drives, from a phone, and Priya, the Operations Manager, reads the reports and changes nothing.",
+        "Every deep link signs in as the right person, and you can switch person from the top right at any time."
+      ],
+      "visual": {
+        "kind": "roles",
+        "data": {
+          "heading": "Four roles, four views",
+          "columns": [
+            "Assign",
+            "Approve",
+            "Deliver",
+            "Reports"
+          ],
+          "roles": [
+            {
+              "id": "dispatcher",
+              "name": "Dispatcher",
+              "marks": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "at": 1
+            },
+            {
+              "id": "lead",
+              "name": "Team Lead",
+              "marks": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "at": 2
+            },
+            {
+              "id": "driver",
+              "name": "Driver",
+              "marks": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "at": 3
+            },
+            {
+              "id": "ops",
+              "name": "Operations Manager",
+              "marks": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "at": 3
+            }
+          ],
+          "note": "Switch person from the top right. Every deep link signs in as the right persona."
+        }
+      }
+    },
+    {
+      "id": "c11",
+      "title": "What we were given",
+      "say": [
+        "They gave us one set of discovery notes, and we turned them into eleven requirements.",
+        "Two are kept as they work today, two are fixed, and seven are new.",
+        "Two of the new ones are later phase options, route optimisation and late delivery prediction, and they only show as marked chips.",
+        "Two decisions are still open, so ask about them in the room and write the answers down."
+      ],
+      "visual": {
+        "kind": "kpi",
+        "data": {
+          "heading": "From their notes to a register",
+          "items": [
+            {
+              "count": "requirements",
+              "label": "Requirements",
+              "note": "Each traced to the discovery notes",
+              "tone": "hi",
+              "icon": "doc",
+              "at": 0
+            },
+            {
+              "count": "requirements.class=kept",
+              "of": "requirements",
+              "label": "Kept",
+              "note": "Works today, carried across",
+              "at": 1,
+              "icon": "check"
+            },
+            {
+              "count": "requirements.class=fixed",
+              "of": "requirements",
+              "label": "Fixed",
+              "note": "Works today, but not well",
+              "at": 1,
+              "icon": "cog"
+            },
+            {
+              "count": "requirements.class=new",
+              "of": "requirements",
+              "label": "New",
+              "note": "Later phase ones are chips",
+              "at": 2,
+              "icon": "star"
+            },
+            {
+              "count": "decisions.answer=null",
+              "label": "Open decisions",
+              "note": "Ask about these in the room",
+              "icon": "chat",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c12",
+      "title": "How the prototype works",
+      "say": [
+        "The prototype is one offline file, with invented data that resets every time you reload.",
+        "It opens on their story: what they gave us, what they told us, and their board rebuilt from it.",
+        "The before and after slider is the moment to pause on; let them drag it themselves if they ask.",
+        "The band at the foot says what changed, and every number in the prototype is counted from its own data.",
+        "Press Step inside the prototype, and you are signed in as Mia, on today's board."
+      ],
+      "visual": {
+        "kind": "screen",
+        "data": {
+          "heading": "The opening page",
+          "hash": "#/welcome",
+          "image": "auto",
+          "caption": "Their story first, then step inside as the dispatcher.",
+          "pins": [
+            {
+              "selector": ".op-h1",
+              "label": "Their story",
+              "at": 1
+            },
+            {
+              "selector": ".ba",
+              "label": "Before and after",
+              "at": 2
+            },
+            {
+              "selector": ".op-stats",
+              "label": "Counted from the data",
+              "at": 3
+            },
+            {
+              "selector": ".op-ctas .btn.primary",
+              "label": "Step inside",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c13",
+      "title": "Before the meeting",
+      "say": [
+        "Ten minutes before they arrive, open the prototype on the shared screen, full screen, with every other tab closed.",
+        "Keep this briefing and the run sheet on your own laptop, with mirroring off.",
+        "Turn on Do not disturb, so no chat or email pops up over the demo.",
+        "Sign in once as each person, so the first click in the room is instant.",
+        "And agree with the account lead who answers pricing questions; it is not you."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Ten minutes before",
+          "layout": "checks",
+          "items": [
+            {
+              "text": "Prototype full screen (F11), every other tab closed",
+              "at": 0
+            },
+            {
+              "text": "Briefing and run sheet on your own laptop, mirroring off",
+              "at": 1
+            },
+            {
+              "text": "Do not disturb on for chat and email",
+              "at": 2
+            },
+            {
+              "text": "Sign in once as each person",
+              "at": 3
+            },
+            {
+              "text": "Pricing questions go to the account lead",
+              "icon": "lock",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c14",
+      "title": "Thirty five minutes, five parts",
+      "say": [
+        "The demo runs thirty five minutes, in five parts, always in this order.",
+        "Four minutes on why we are here, then twelve with Mia planning the day, including the Team Lead's approval.",
+        "Seven minutes on the road with Sam, five on the customer hearing first, and seven on the week with Priya.",
+        "The run sheet has every step with its link, and the next six chapters walk each part, click by click."
+      ],
+      "visual": {
+        "kind": "timeline",
+        "data": {
+          "heading": "The run",
+          "items": [
+            {
+              "time": "0:00",
+              "title": "Why we are here",
+              "detail": "Their story, then step inside. 4 min",
+              "hash": "#/welcome",
+              "at": 1
+            },
+            {
+              "time": "4:00",
+              "title": "A dispatcher plans the day",
+              "detail": "Drag, a refusal, the Team Lead says yes. 12 min",
+              "hash": "#/board?role=dispatcher&scene=today",
+              "at": 1
+            },
+            {
+              "time": "16:00",
+              "title": "On the road",
+              "detail": "The driver's day on a phone, photo proof. 7 min",
+              "hash": "#/myjobs?role=driver&scene=today",
+              "at": 2
+            },
+            {
+              "time": "23:00",
+              "title": "The customer hears first",
+              "detail": "The notification, then a look ahead. 5 min",
+              "hash": "#/job?role=dispatcher&scene=notified",
+              "at": 2
+            },
+            {
+              "time": "28:00",
+              "title": "The week, and what we need from you",
+              "detail": "Counted from the data, then two decisions. 7 min",
+              "hash": "#/dashboard?role=ops&scene=week",
+              "at": 2
+            }
+          ],
+          "note": "Same order, minutes and links as the run sheet. If the two disagree, the run sheet wins."
+        }
+      }
+    },
+    {
+      "id": "c15",
+      "title": "Part 1: why we are here",
+      "part": "p1",
+      "say": [
+        "Part one is four minutes, and it is theirs, not ours: their story before any screens.",
+        "Open with thanks, then let the opening play; it lands what they gave us and what they told us in under a minute.",
+        "Pause on the before and after, and name the two things they repeated in discovery: double bookings, and customers phoning.",
+        "Then say the data is invented but the rules are theirs, and click Step inside the prototype.",
+        "If anyone asks whether this is the real system: it is a prototype, and nothing is connected."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "Their story, then step inside",
+          "items": [
+            {
+              "title": "What you told us",
+              "do": "Let the opening play to the end, then pause on kept, fixed and new",
+              "say": "Before any screens, here is what you gave us and what you told us in discovery.",
+              "hash": "#/welcome?story=1",
+              "image": "auto",
+              "at": 1
+            },
+            {
+              "title": "Two things, again and again",
+              "do": "Pause on the before and after slider",
+              "say": "Jobs double booked when two people edit the roster, and customers phoning to ask.",
+              "hash": "#/welcome",
+              "image": "auto",
+              "pin": ".ba",
+              "at": 2
+            },
+            {
+              "title": "Step inside",
+              "do": "Click Step inside the prototype",
+              "say": "Everything you will see uses invented data, built around your own rules.",
+              "hash": "#/welcome",
+              "image": "auto",
+              "pin": ".op-ctas .btn.primary",
+              "at": 3,
+              "until": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c16",
+      "title": "Part 2: Mia plans the day",
+      "part": "p2",
+      "say": [
+        "Part two is the heart of the demo: twelve minutes with Mia, the dispatcher, so go slowly; this is where the team leads decide whether they trust the board.",
+        "Start on today's board and sweep the pointer across jobs, drivers and vehicles; there is no spreadsheet on the side.",
+        "Drag HF-24120 onto Ruby Chen; it lands, and the undo appears, so say Mia can always change her mind.",
+        "Now the one they care about: drop HF-24122 on Tom Vu, and read the refusal out loud; it names the job it overlaps.",
+        "Then pause, and say it plainly: two dispatchers can work at once, and this still cannot happen.",
+        "Last, select HF-24121, which is dangerous goods, and hover Lena Brooks; the reason sits beside every greyed out name."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "One board, and the rules on it",
+          "items": [
+            {
+              "title": "One board for the day",
+              "do": "Sweep the pointer across jobs, then drivers, then vehicles",
+              "say": "Today's jobs, drivers and vehicles on one board, with no spreadsheet on the side.",
+              "hash": "#/board?role=dispatcher&scene=today",
+              "image": "auto",
+              "pin": ".pool-list",
+              "at": 1
+            },
+            {
+              "title": "Drag to assign",
+              "do": "Drag HF-24120 onto Ruby Chen, then point at Undo",
+              "say": "Assigning is a drag. HF-24120 onto Ruby Chen, done.",
+              "hash": "#/board?role=dispatcher&scene=assign",
+              "image": "auto",
+              "pin": "[data-k=\"blk:HF-24120\"]",
+              "at": 2
+            },
+            {
+              "title": "A double booking refused",
+              "do": "Drop HF-24122 on Tom Vu and read the refusal aloud",
+              "say": "HF-24122 overlaps a job Tom Vu already has, so the board refuses it and says why.",
+              "hash": "#/board?role=dispatcher&scene=conflict",
+              "image": "auto",
+              "pin": ".notice",
+              "at": 3,
+              "until": 4
+            },
+            {
+              "title": "Dangerous goods",
+              "do": "Select HF-24121, then hover Lena Brooks, greyed out",
+              "say": "Drivers without a DG licence are greyed out, with the reason beside each name.",
+              "hash": "#/board?role=dispatcher&scene=dg",
+              "image": "auto",
+              "pin": ".lane[data-k=\"lane:D2\"]",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c17",
+      "title": "Part 2: the Team Lead says yes",
+      "part": "p2",
+      "say": [
+        "Still in part two, the rule that needs a person: the ten hour limit.",
+        "Drop HF-24123 on Lena Brooks; it would take her to eleven hours, so the board offers to ask the Team Lead instead.",
+        "Click Ask the Team Lead, then follow the link that signs in as Owen, and say out loud that you have changed person.",
+        "Owen sees the hours before and after, the job and the reason; click Approve, and it is decided in one click.",
+        "If they ask what else he could do, open the alternative: he gives the job to a driver with room, and nobody works overtime."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "Over the limit, decided in one click",
+          "items": [
+            {
+              "title": "Over the hours limit",
+              "do": "Drop HF-24123 on Lena Brooks, then click Ask the Team Lead",
+              "say": "Mia cannot just do it: the board asks the Team Lead.",
+              "hash": "#/board?role=dispatcher&scene=overtime",
+              "image": "auto",
+              "pin": ".dlg",
+              "at": 1,
+              "until": 2
+            },
+            {
+              "title": "The Team Lead says yes",
+              "do": "Follow the link that signs in as Owen, click Approve",
+              "say": "The request arrives with the hours, the job and the reason, and he approves it in one click.",
+              "hash": "#/approvals?role=lead&scene=overtime",
+              "image": "auto",
+              "pin": ".decide",
+              "at": 3
+            },
+            {
+              "title": "If they ask: a driver with room",
+              "do": "Open the alternative, where HF-24123 goes to a driver with room",
+              "say": "Or he gives the job to a driver with room, and nobody works overtime.",
+              "hash": "#/approvals?role=lead&scene=alternative",
+              "image": "auto",
+              "pin": ".outcome",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c18",
+      "title": "Part 3: on the road",
+      "part": "p3",
+      "say": [
+        "Part three is seven minutes on the road with Sam, the driver, and it only works at phone size.",
+        "Before you click, turn the browser to phone size with Control, Shift and M; if it is too small for the room, press Control and plus twice.",
+        "Open Sam's day: jobs in order, with the next stop at the top and directions one tap away.",
+        "Open HF-24102 and deliver it; the photo and the time are the proof, with no paper and no scanning at the end of the shift.",
+        "Then say the line that lands: the customer was told automatically, so nobody had to phone."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "The day on a phone, proof at the door",
+          "device": "phone",
+          "items": [
+            {
+              "title": "The day on a phone",
+              "do": "Phone size first (Ctrl+Shift+M), then open Sam's day",
+              "say": "Sam's day on a phone. Jobs in order, the next stop at the top.",
+              "hash": "#/myjobs?role=driver&scene=today",
+              "image": "auto",
+              "pin": ".stop.next",
+              "at": 2
+            },
+            {
+              "title": "Photo proof of delivery",
+              "do": "Open HF-24102 and show the photo and the time",
+              "say": "Delivered, photo taken, time stamped. No paper and no scanning.",
+              "hash": "#/myjobs?role=driver&scene=pod",
+              "image": "auto",
+              "pin": ".pod",
+              "at": 3,
+              "until": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c19",
+      "title": "Part 4: the customer hears first",
+      "part": "p4",
+      "say": [
+        "Part four is five minutes back with Mia, and it closes the loop they complained about: customers phoning.",
+        "Open HF-24101 and scroll its timeline to the notification; it shows when the customer was told, and how.",
+        "Say it simply: the phone calls stop because the customer hears first.",
+        "Then turn on the AI chip on the board; late delivery prediction appears, marked as a phase two option, with three plain signals.",
+        "Never commit to dates or accuracy for phase two; it is there so they can judge whether it is worth doing."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "The notification, then a look ahead",
+          "items": [
+            {
+              "title": "The notification on the job",
+              "do": "Scroll the HF-24101 timeline to the notification",
+              "say": "The job timeline shows exactly when the customer was notified, and by which channel.",
+              "hash": "#/job?role=dispatcher&scene=notified",
+              "image": "auto",
+              "pin": ".int",
+              "at": 1,
+              "until": 2
+            },
+            {
+              "title": "A look ahead",
+              "do": "Turn on the AI chip, point at the three signals",
+              "say": "Predicting late deliveries is shown as a phase two option, clearly marked, not a promise.",
+              "hash": "#/board?role=dispatcher&scene=ai",
+              "image": "auto",
+              "pin": ".ai-panel",
+              "at": 3,
+              "until": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c20",
+      "title": "Part 5: the week, and two decisions",
+      "part": "p5",
+      "say": [
+        "Part five is seven minutes with Priya, the Operations Manager, who reads the week and changes nothing.",
+        "Open the week, then hover the double bookings tile, which reads zero.",
+        "Say that every figure is counted from the same jobs they just watched move; it is true, and it lands.",
+        "Then ask the two open decisions: does the ten hour limit include breaks, and should customers hear by email, SMS or both?",
+        "Write their answers down exactly, and close on their own words: tomorrow planned in under fifteen minutes, with zero double bookings."
+      ],
+      "visual": {
+        "kind": "steps",
+        "data": {
+          "heading": "Counted from the data, then their call",
+          "hash": "#/dashboard?role=ops&scene=week",
+          "image": "auto",
+          "items": [
+            {
+              "title": "The operations week",
+              "do": "Hover the double bookings tile, which reads zero",
+              "say": "Every figure here is counted from the same jobs you just watched move.",
+              "hash": "#/dashboard?role=ops&scene=week",
+              "pin": ".card.kpi:has([data-count-key=\"k-dbl\"])",
+              "at": 1,
+              "until": 2
+            },
+            {
+              "title": "Two decisions",
+              "do": "Point at Overtime approved, then ask the room",
+              "say": "Does the ten hour limit include breaks? And should customers hear by email, SMS or both?",
+              "at": 3,
+              "pin": ".card.kpi:has([data-count-key=\"k-ot\"])",
+              "until": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c21",
+      "title": "If time is short",
+      "say": [
+        "If you only get fifteen minutes, keep three parts and leave the rest.",
+        "Part one still runs four minutes; it is their story, and it earns everything after it.",
+        "Part two shrinks to six: the board, one drag, the refused double booking, then straight to Owen's approval.",
+        "Part five shrinks to five: the week, then the two decisions.",
+        "Leave out the driver and the customer parts, and say the prototype is theirs to try afterwards."
+      ],
+      "visual": {
+        "kind": "timeline",
+        "data": {
+          "heading": "The fifteen minute cut",
+          "items": [
+            {
+              "time": "0:00",
+              "title": "Why we are here",
+              "detail": "Unchanged. 4 min",
+              "hash": "#/welcome",
+              "at": 1
+            },
+            {
+              "time": "4:00",
+              "title": "A dispatcher plans the day",
+              "detail": "Board, one drag, the refusal, the approval. 6 min",
+              "hash": "#/board?role=dispatcher&scene=conflict",
+              "at": 2
+            },
+            {
+              "time": "10:00",
+              "title": "The week, and two decisions",
+              "detail": "Then ask, and write it down. 5 min",
+              "hash": "#/dashboard?role=ops&scene=week",
+              "at": 3
+            }
+          ],
+          "note": "Left out: on the road, and the customer hears first. Both stay in the prototype for afterwards."
+        }
+      }
+    },
+    {
+      "id": "c22",
+      "title": "Traps and recovery",
+      "say": [
+        "Every trap has a quick way out, and none of them needs an apology.",
+        "If the prototype goes blank, press F5; you come back to the same screen as the same person.",
+        "If a drag does not drop, click that step's link on the run sheet again, and the board resets to the start of the step.",
+        "If you are signed in as the wrong person, click the step's link again; it signs in as the right one.",
+        "If the phone view is too small to read, press Control and plus twice, or skip to the photo proof."
+      ],
+      "visual": {
+        "kind": "traps",
+        "data": {
+          "heading": "If this, then that",
+          "items": [
+            {
+              "if": "The prototype goes blank",
+              "then": "Press F5. Same screen, same person.",
+              "at": 1
+            },
+            {
+              "if": "A drag does not drop",
+              "then": "Click the step's link again. The board resets.",
+              "at": 2
+            },
+            {
+              "if": "Signed in as the wrong person",
+              "then": "Click the step's link again. It signs in for you.",
+              "at": 3
+            },
+            {
+              "if": "The phone view is too small",
+              "then": "Ctrl and + twice, or skip to the photo proof.",
+              "at": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "title": "Stay credible",
+      "say": [
+        "A few habits keep you credible, and they matter more than any feature.",
+        "The data is invented, every screen says so, and you should say so too if anyone looks closely at a name.",
+        "Phase two and AI items are options, shown as marked chips; describe them, never promise them.",
+        "No estimates, prices or dates in the room; the requirements document sizes the work once the decisions are in.",
+        "Never say what the prototype is built on; it shows the app we would build, and that is all it claims.",
+        "And never criticise DispatchPro or the spreadsheet; the people who built them may be in the room."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "What keeps you credible",
+          "items": [
+            {
+              "label": "Invented data",
+              "text": "Every screen says so. Say it too.",
+              "icon": "info",
+              "at": 1
+            },
+            {
+              "label": "Coming later",
+              "text": "Phase two and AI are marked options. Never promises.",
+              "icon": "flag",
+              "at": 2
+            },
+            {
+              "label": "No estimates",
+              "text": "No days, prices or dates. The requirements document sizes it.",
+              "icon": "lock",
+              "tone": "warn",
+              "flag": "Never in the room",
+              "at": 3
+            },
+            {
+              "label": "No platform talk",
+              "text": "It shows the app we would build. Nothing more.",
+              "icon": "monitor",
+              "tone": "warn",
+              "at": 4
+            },
+            {
+              "label": "Their tools",
+              "text": "Never criticise DispatchPro or the spreadsheet.",
+              "icon": "users",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c24",
+      "title": "Questions you will get",
+      "say": [
+        "These are the questions you will get, with the answers the presales lead would give.",
+        "Is this our data? No; every name and number is invented, and it all resets when you reload the page.",
+        "Is this the real system? No; it is a clickable prototype of the direction we agreed, made for this meeting.",
+        "How long will it take? The requirements document sizes it, so say that, and give no estimate in the room.",
+        "Does this replace DispatchPro on day one? No; phase one runs beside it, and teams move across one depot at a time.",
+        "Can drivers use their own phones? Yes; the driver view is a web page on any recent phone, with nothing to install.",
+        "And who can approve overtime? Team Leads only; dispatchers can ask, but never approve their own requests."
+      ],
+      "visual": {
+        "kind": "bullets",
+        "data": {
+          "heading": "Answers to have ready",
+          "items": [
+            {
+              "label": "Is this our data?",
+              "text": "No. Every name and number is invented; it resets on reload.",
+              "at": 1
+            },
+            {
+              "label": "Is this the real system?",
+              "text": "No. A clickable prototype of the direction we agreed.",
+              "at": 2
+            },
+            {
+              "label": "How long will it take?",
+              "text": "The requirements document sizes it. No estimates.",
+              "tone": "warn",
+              "at": 3
+            },
+            {
+              "label": "Replaces DispatchPro?",
+              "text": "Runs beside DispatchPro. One depot at a time.",
+              "at": 4
+            },
+            {
+              "label": "Own phones?",
+              "text": "Yes. A web page on any recent phone.",
+              "at": 5
+            },
+            {
+              "label": "Who approves?",
+              "text": "Team Leads only. Never their own request.",
+              "tone": "hi",
+              "at": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c25",
+      "title": "You are ready",
+      "say": [
+        "That is everything you need.",
+        "Watch the five demo chapters once more just before the meeting, then run the prototype once on your own.",
+        "Good luck; you know this one now."
+      ],
+      "visual": {
+        "kind": "title",
+        "data": {
+          "kicker": "You are ready",
+          "heading": "Rehearse the five parts once, then go.",
+          "sub": "The demo chapters are 15 to 20. The For PDX button brings this back at the same place.",
+          "chips": [
+            "F5 resets, same person",
+            "Switch person top right",
+            "No estimates in the room"
+          ]
+        }
+      }
+    }
+  ]
+}

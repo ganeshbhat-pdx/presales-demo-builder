@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-bp-ready="0" data-bp-errors="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23051327'/%3E%3Cpath d='M8 9h7v14H8zM17 9h7v6h-7zM17 17h7v6h-7z' fill='%23fff'/%3E%3Ccircle cx='26' cy='6' r='4' fill='%23D81F26'/%3E%3C/svg%3E">
+<!--
+  Solution Blueprint: PhoenixDX internal, not for the customer.
+  Built by _tools/blueprint/build_blueprint.py from 02_Requirements/blueprint.json. Edit the JSON and
+  rebuild; never edit this file by hand. The first style block is the prototype's own CSS, scoped
+  under .dcp and trimmed to the classes the live component gallery uses.
+-->
+<style id="bp-proto-css">{{PROTO_CSS}}</style>
+<style id="bp-css">{{CSS}}</style>
+</head>
+<body class="bp">
+<a class="bp-skip" href="#main">Skip to the blueprint</a>
+<header class="bp-bar">
+  <div class="bp-bar-in">
+    {{LOGO}}
+    <span class="bp-bdiv" aria-hidden="true"></span>
+    <div class="bp-title"><b>Solution Blueprint</b><span>{{APP}}</span></div>
+    <details class="bp-jump"><summary>Sections</summary><ol>{{NAV}}</ol></details>
+    <span class="bp-internal"><i aria-hidden="true"></i>Internal: solution design</span>
+  </div>
+</header>
+{{HERO}}
+<div class="bp-wrap">
+  <nav class="bp-side" aria-label="Sections">
+    <ol>{{NAV}}</ol>
+    <p class="bp-side-f">Prepared {{PREPARED}}<br>Research: {{RESEARCH}}<br><b>Not for the customer</b></p>
+  </nav>
+  <main id="main" class="bp-main" tabindex="-1">
+{{BODY}}
+    <footer class="bp-foot">
+      <p><b>Prepared by PhoenixDX.</b> Internal: solution design. Not for the customer and never shown on a shared screen.</p>
+      <p>Built {{BUILT}}. The prototype is a clickable HTML mock-up; this page maps it to the platform we would build it on.</p>
+    </footer>
+  </main>
+</div>
+<div class="bp-modal" hidden>
+  <div class="bp-modal-in" role="dialog" aria-modal="true" aria-label="Larger view">
+    <div class="bp-modal-h"><b class="bp-modal-t"></b><button type="button" class="bp-btn" data-act="close">Close</button></div>
+    <div class="bp-modal-b"></div>
+  </div>
+</div>
+<script>{{JS}}</script>
+</body>
+</html>

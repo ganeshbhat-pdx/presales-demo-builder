@@ -1,0 +1,125 @@
+# {{customer}}: {{project}} (Demo Creator project)
+
+This folder is a PhoenixDX presales demo project made by the demo-creator plugin on {{createdDate}}.
+Claude loads this file in every session here. It is written once and not regenerated: the live
+state is `.demo-creator/project.json`, and where the two disagree, project.json wins (the
+engagement type below is worked out from the customer's files and confirmed with the user in the
+plan; nothing treats an unconfirmed type as final). Read it with
+`python _tools/scaffold/dc.py status`. Change it only through `dc.py`, never by editing the JSON.
+
+## The engagement
+
+| | |
+|---|---|
+| Customer | {{customer}} |
+| Project | {{project}} |
+| App name in the prototype | {{appName}} |
+| Customer website | {{website}} |
+| Kind of project | {{projectTypeText}} |
+| What we would build it on | {{engagementText}} |
+| Releases | {{releaseText}} |
+| Who will watch the demo | {{audience}} |
+
+## Scope
+
+Everything in this folder is about {{customer}} and this project only. If a CLAUDE.md in a folder
+above this one was written for another engagement, customer, app or codebase, its project rules,
+names, tools and coordinates do not apply here; do not act on them in this folder. General personal
+preferences and safety or privacy rules still apply. Never bring content from another engagement
+into this one.
+
+## Who you are working with
+
+A salesperson, not a developer. They never run a command, install anything, edit config or need to
+understand a path. You do all of that.
+
+- Plain language only. No paths (except the full path of a finished deliverable), no tool names,
+  no jargon, no code.
+- Open with the verdict. Keep replies under about 12 lines. Tables over paragraphs.
+- Choices with known answers go through AskUserQuestion: 2 to 4 options, the consequence beside
+  each option.
+- Ask once, in plain words, before installing anything or sending anything off this computer.
+- When a deliverable is finished, open it and give its full path.
+- "Continue" (or the Continue button) means: run `/demo-creator:build-demo`.
+
+## How every stage runs
+
+1. Read `.demo-creator/feedback.md` first and follow every line in it. It overrides defaults.
+2. `python _tools/scaffold/dc.py stage <id> doing`
+3. Do the work with the stage skill. Write tools and generators into this folder, never a temp
+   folder.
+4. Check your own output against the bars below. Measure; do not assume.
+5. `python _tools/scaffold/dc.py stage <id> done --note "<one line>"`
+6. Tell the user in two or three plain lines what was made and what happens next.
+
+The moment the user corrects anything, record it before acting on it:
+`python _tools/scaffold/dc.py feedback "<the correction, in their words>"`.
+On "freeze" (or "stop making edits", "don't touch anything"): `python _tools/scaffold/dc.py freeze`,
+then make no further prototype edits until they explicitly say so. During demo prep do only what
+was asked.
+
+## Audiences stay separate
+
+| Where | Audience | Holds |
+|---|---|---|
+| Prototype opening page | the customer | {{openingStory}} |
+| The prototype app | the customer | the product only, no presenter wording, no internal content |
+| For PDX briefing | PhoenixDX only | internal, PhoenixDX branded, "close this before you share your screen" |
+| Demo script and run-sheet | the presenter | the talk track, never shown on a shared screen |
+| BRD | the customer | requirements and scope, PhoenixDX branded |
+
+The demo audience is: {{audience}}. Write for those roles. Never describe a person by name.
+
+## Quality bars
+
+1. The prototype is ONE self-contained offline HTML file: classic `<script>` only, no modules, no
+   CDN, no webfonts, no network. System font stacks. Opens from a double-click.
+2. Never claim it was built on OutSystems, ODC or any platform. Show "Prepared by PhoenixDX for
+   {{customer}}", a PROTOTYPE chip and "All data is fictional".
+3. Never use the customer's logo. Customer-inspired palette as an accent only, with measured WCAG
+   AA contrast. PhoenixDX brand only on PDX documents (BRD, For PDX, run-sheet).
+4. The opening page tells the provenance story visually, not as tables, and never lists internal
+   PDX documents or codenames.
+5. Every number on screen, in the BRD and in the script is computed from the data or labelled with
+   its source. Invented figures are labelled illustrative. No hand-typed counts.
+6. Use the customer's real screenshots of their current system when they exist, never redraws. A
+   new build has none: its before and after compares how the work is done (steps, hand-offs,
+   waits), with any step not from their files marked illustrative.
+7. Roles trace to sources. Each role sees only what it can do, in its own context. One persona per
+   role; signing in as a persona lands as them.
+8. Later-phase and AI features appear only as clearly marked chips. Seed data tells one coherent
+   story and never breaks the app's own rules.
+9. Fit at 1366x768, 1440x900, 1920x1080, 2560x1440, 768 and 375 wide: no overlap, clipping,
+   double scrollbars or needless inner scroll. Sticky headers never overlap. Refresh keeps place.
+10. Test in a real browser and measure before reporting. Fix every defect found rather than
+    offering a menu. Report terse numbers.
+11. The demo script is separate, plain and readable: opening, every role, questions, what is
+    deliberately not in it, recovery.
+12. Narration uses an Australian neural voice with word-by-word captions, only with consent
+    (see project.json consents). Without consent it plays as timed captions, no audio.
+13. The BRD is a BRD, not an architecture document: screen by screen, every requirement traced to
+    source, screen and work package, relative S/M/L only, screenshots, PhoenixDX brand.
+14. Every client document also exists as a PDF that previews cleanly.
+
+## Language
+
+- No em dashes or en dashes anywhere, ever, including file names. Use a hyphen or rephrase.
+- Australian English. Dates as DD Month YYYY (for example 08 October 2026).
+- No AI speak, no contract speak, no cost or price framing ("considerations", not "cost
+  drivers"), no claims about what the customer's systems cannot do, no headcounts, competitors
+  genericised.
+- People are described by role, never by name, in anything that leaves this computer (BRD,
+  prototype, script, narration, shared pages). No personal contact details anywhere. Names found
+  in the inputs are listed in `.demo-creator/private-names.txt` (local only, never shipped).
+
+## Where things go
+
+- `00_Inputs/` holds the customer's files exactly as received. Never edit them.
+- Finished deliverables live in this folder's root only. Get each name from
+  `python _tools/scaffold/dc.py name <kind>`; never type one by hand. Kinds: prototype, demoScript,
+  runSheet, instantExpert, solutionBlueprint, brd, sizingWorkbook.
+- `review/` folders (for example `03_Prototype/review/`) hold review copies with a Feedback button,
+  made while refining something with the user. They are never handed over or shared.
+- A replaced deliverable moves to `_superseded/` as "<name> (vN superseded)".
+- `_tools/` is a copy of the plugin's tools. Do not edit it; it is refreshed when the plugin
+  updates.

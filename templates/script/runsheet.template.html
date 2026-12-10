@@ -1,0 +1,2539 @@
+<!doctype html>
+<!--
+  Presenter run-sheet template (Demo Creator, stage "script").
+  Do not open or edit this file by hand. build_runsheet.py fills the marked slots (title,
+  two fingerprints and the data block) from 04_Demo/presenter-script.json, the running
+  prototype and 02_Requirements/reqs.json, and writes
+  "<Customer> <App> - Presenter Run-Sheet.html" at the project root.
+  One offline file: classic script, no CDN, no webfonts, Arial, PhoenixDX brand.
+
+  Two views of the same script:
+    Stage  the presenter's second screen: one step at a time, SAY large, DO as a card, the
+           screen it lands on, a clock with pace against plan, next and previous on one key.
+    Sheet  every step on one page, for rehearsal, and the page that prints.
+-->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="Demo Creator build_runsheet.py">
+<meta name="dc-prototype-sha256" content="__DC_PROTO_SHA__">
+<meta name="dc-script-sha256" content="__DC_SCRIPT_SHA__">
+<title>__DC_TITLE__</title>
+<link rel="icon" href="data:,">
+<style>
+/* PhoenixDX brand: navy leads, red is the one sparing accent (part labels, the DO tag, behind),
+   light blue marks where you are. The stage is dark so it reads at arm's length in a dim room
+   and never glares beside the shared screen; the sheet is paper. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#051327; --navy2:#0A1A33; --navy3:#11264A; --line-d:#22375C; --muted-d:#AEB9CB; --soft-d:#D5DDE8;
+  --lblue:#8CC6ED; --lblue2:#C7E4F8; --red:#D81F26; --red-d:#FF8086; --amber:#F2C14E;
+  --paper:#FFFFFF; --card:#F4F6F8; --ink:#051327; --body:#34445C; --hair:#D7DEE7; --cap:#56647C; --link:#2357B8;
+  --rail-w:288px; --aside-w:clamp(330px,28vw,520px); --top-h:124px; --dock-h:78px; --fs:16px; --fs-n:16px; --r:12px;
+  /* the shared motion tokens (DESIGN 16.4), so the run-sheet moves like every other PDX page */
+  --dur-micro:160ms; --dur-ui:240ms; --dur-move:420ms; --ease-in:cubic-bezier(.2,.7,.2,1); --ease-move:cubic-bezier(.4,0,.2,1);
+}
+html{font-size:var(--fs);scroll-padding-top:calc(var(--top-h) + 16px)}
+html.big{--fs:19px}
+/* Big type (B) is for what you read on the step; the top bar and the dock keep the normal size so
+   nothing in them is cut or squeezed. Their sizes are in em of --fs-n, the normal size. */
+body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;line-height:1.45;color:var(--body);background:var(--paper);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;min-height:100vh;color-scheme:light}
+body.view-stage{background:var(--navy);color:var(--soft-d);color-scheme:dark}
+strong,b{font-weight:700}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit}
+kbd{font-family:inherit;font-size:max(.78em,12px);font-weight:700;line-height:1;border:1px solid currentColor;border-bottom-width:2px;
+  border-radius:5px;padding:.18em .4em;white-space:nowrap;opacity:.85}
+:focus-visible{outline:3px solid var(--lblue);outline-offset:2px;border-radius:6px}
+.sheet :focus-visible{outline-color:var(--link)}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#live{position:fixed!important;top:0;left:0}
+svg.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--navy);font-weight:700;padding:10px 14px;border-radius:8px}
+.skip:focus{top:12px}
+
+/* ================= top: brand bar + clock bar (sticky) ================= */
+.top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;box-shadow:0 1px 0 var(--line-d);font-size:var(--fs-n)}
+.hdr{display:flex;align-items:center;gap:10px 14px;padding:10px 20px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 300px}
+.brand img{display:block;height:22px;width:auto}
+.brand .wordmark{font-weight:700;font-size:1.05em;color:#fff;white-space:nowrap}
+.brand .vr{width:1px;height:28px;background:var(--line-d);flex:none}
+.brand .ttl{min-width:0;line-height:1.2}
+.brand .ttl b{display:block;color:#fff;font-size:1.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .ttl > span{display:flex;font-size:.78em;color:var(--muted-d);white-space:nowrap;min-width:0}
+.brand .ttl .cu{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.brand .ttl .dd{flex:none}
+.tag-int{font-size:.75em;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--lblue);border:1px solid var(--line-d);
+  border-radius:99px;padding:3px 9px;white-space:nowrap}
+.hdr-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--navy2);border:1px solid var(--line-d);border-radius:10px;padding:3px;gap:2px}
+.seg button{min-height:38px;padding:0 13px;border-radius:7px;font-size:.84em;font-weight:700;color:var(--muted-d);white-space:nowrap}
+.seg button small{font-weight:400;font-size:.893em;margin-left:5px;opacity:.85}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.seg button:hover:not([aria-pressed=true]){color:#fff}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line-d);
+  color:#fff;font-size:.86em;font-weight:700;text-decoration:none;white-space:nowrap}
+.hbtn:hover{border-color:var(--muted-d)}
+.hbtn kbd{font-size:.872em;opacity:.7}
+.hbtn.primary{background:#fff;color:var(--navy);border-color:#fff}
+.hbtn.primary:hover{background:var(--lblue2)}
+.hbtn.rec{border-color:rgba(255,128,134,.55)}
+
+.clk{display:flex;align-items:center;gap:14px;padding:8px 20px 10px;background:var(--navy2);border-top:1px solid var(--line-d)}
+.cbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;
+  background:var(--lblue);color:var(--navy);font-weight:700;font-size:.88em;white-space:nowrap}
+.cbtn:hover{background:var(--lblue2)}
+.cbtn.running{background:transparent;color:#fff;border:1px solid var(--line-d)}
+.el{white-space:nowrap;line-height:1}
+.el b{font-size:1.75em;color:#fff;letter-spacing:-.5px}
+.el small{font-size:.82em;color:var(--muted-d);margin-left:6px}
+.ribbon-wrap{flex:1 1 auto;min-width:160px;position:relative}
+.ribbon{position:relative;display:flex;flex-direction:column;gap:3px}
+/* part labels: the number, then the title on up to two lines; the full title shows on hover and focus */
+.rsegs{display:flex;min-height:34px;border-radius:7px;background:var(--navy3)}
+.rseg{position:relative;flex:1 1 0;min-width:0;background:var(--navy3);color:var(--muted-d);font-size:.75em;font-weight:700;line-height:1.15;
+  display:flex;align-items:center;gap:6px;padding:3px 8px;box-shadow:inset -2px 0 0 var(--navy2)}
+.rseg:first-child{border-radius:7px 0 0 7px}
+.rseg:last-child{box-shadow:none;border-radius:0 7px 7px 0}
+.rseg:only-child{border-radius:7px}
+.rseg:hover{color:#fff;background:#172F58}
+.rseg.done{background:#18345F;color:var(--soft-d)}
+.rseg.cur{color:#fff;background:#1B3C6E}
+.rseg .rs-n{flex:none;display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border-radius:5px;background:rgba(255,255,255,.08);font-size:1em}
+.rseg.cur .rs-n{background:var(--lblue);color:var(--navy)}
+.rseg .rs-t{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.rseg .rs-tip{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:max-content;max-width:300px;padding:7px 10px;border-radius:8px;background:#fff;color:var(--navy);
+  font-size:1.093em;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none}
+.rseg.end .rs-tip,.rseg.late .rs-tip{left:auto;right:0}
+.rseg:hover .rs-tip,.rseg:focus-visible .rs-tip{display:block}
+.rseg.num .rs-t{display:none}
+/* the track under the labels: step ticks, where you are, the gap to the clock and the clock itself */
+.rtrack{position:relative;height:8px;border-radius:4px;background:var(--navy3);pointer-events:none}
+.rk{position:absolute;top:1px;bottom:1px;width:1px;background:rgba(174,185,203,.45)}
+.rk.pb{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--navy2)}
+.ryou{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--lblue);transition:left var(--dur-move) var(--ease-move),width var(--dur-move) var(--ease-move)}
+/* a new step settles in: each block rises a few pixels, one after another (never with reduced motion) */
+@keyframes stin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.st-main.enter > *,.st-aside.enter > *{animation:stin var(--dur-move) var(--ease-in) both}
+.st-main.enter > :nth-child(2){animation-delay:.03s}.st-main.enter > :nth-child(3){animation-delay:.06s}
+.st-main.enter > :nth-child(4){animation-delay:.09s}.st-main.enter > :nth-child(5){animation-delay:.12s}
+.st-main.enter > :nth-child(n+6){animation-delay:.15s}.st-aside.enter > *{animation-delay:.08s}
+.rgap{position:absolute;top:0;bottom:0;border-radius:3px}
+.rgap.behind{background:repeating-linear-gradient(135deg,#FF8086 0 4px,#D81F26 4px 8px)}
+.rgap.ahead{background:rgba(140,198,237,.45)}
+.rnow{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px var(--navy2)}
+.rlegend{display:flex;justify-content:space-between;font-size:.78em;color:var(--muted-d);margin-top:3px;white-space:nowrap;gap:12px;overflow:hidden}
+.rlegend > span{display:inline-flex;align-items:center;gap:5px}
+.rlegend i{display:inline-block;width:12px;height:8px;border-radius:2px}
+.rlegend .lg-gap{background:repeating-linear-gradient(135deg,#FF8086 0 3px,#D81F26 3px 6px)}
+.rlegend .lg-end{margin-left:auto}
+.pace{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;min-width:150px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border-radius:99px;font-size:.88em;font-weight:700;
+  background:var(--navy3);color:var(--soft-d)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.on,.pill.ahead{background:rgba(140,198,237,.16);color:var(--lblue)}
+.pill.behind{background:rgba(255,128,134,.16);color:var(--red-d)}
+.pill.idle::before{background:var(--muted-d)}
+.budget{font-size:.78em;color:var(--muted-d)}
+.pshort{display:none;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:.78em}
+.pshort:hover{background:var(--lblue2)}
+.nudge{display:none;align-items:center;gap:10px;padding:8px 20px;background:#3A1420;color:#FFD9DB;font-size:.9em;border-top:1px solid #5C2331}
+.nudge.show{display:flex}
+.multi{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#33290C;color:#FBE3A6;font-size:.9em;border-top:1px solid #5C4A14}
+.multi b{color:#fff}
+.multi button{margin-left:auto;min-height:38px;padding:0 12px;border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:.933em;white-space:nowrap}
+.multi button:hover{background:var(--lblue2)}
+.nudge button{margin-left:auto;min-height:38px;padding:0 12px;border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:.933em;white-space:nowrap}
+
+/* ================= shell: rail + main ================= */
+.shell{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);min-height:calc(100vh - var(--top-h))}
+.rail{position:sticky;top:var(--top-h);align-self:start;height:calc(100vh - var(--top-h));overflow-y:auto;background:var(--navy2);color:var(--soft-d);
+  border-right:1px solid var(--line-d);padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;
+  scrollbar-color:var(--line-d) transparent}
+.view-stage .shell{min-height:calc(100vh - var(--top-h) - var(--dock-h))}
+.view-stage .shell > .rail{height:calc(100vh - var(--top-h) - var(--dock-h))}
+.rl-h{font-size:.75rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);font-weight:700;padding:8px 8px 2px}
+.rl-ph{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 10px;align-items:start;width:100%;padding:7px 8px;border-radius:10px;color:#fff}
+.rl-ph .av{margin-top:1px}
+.rl-ph:hover{background:var(--navy3)}
+.rl-ph .rl-pm{grid-column:3;grid-row:1;padding-top:1px;font-size:.78rem;line-height:1.35;color:var(--muted-d);text-align:right}
+.rl-pt small{display:block;margin-top:2px;font-size:.78rem;line-height:1.35;color:var(--muted-d);font-weight:400}
+.nw{white-space:nowrap}
+/* a phone step: the word, not only a shape, so it never reads as a missing glyph */
+.rl-step .ph-i,.rl-pt .ph-i{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px 0 4px;border:1px solid rgba(140,198,237,.5);border-radius:99px;
+  color:var(--lblue);font-size:.75rem;font-weight:700;line-height:1.35;vertical-align:1px;white-space:nowrap}
+.rl-step .ph-i svg,.rl-pt .ph-i svg{display:block;width:.7rem;height:.95rem}
+.rl-pt .ph-i{margin-left:3px}
+.rl-step[aria-current=step] .ph-i{color:var(--link);border-color:rgba(18,94,168,.45)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:var(--navy3);
+  color:var(--lblue);border:1px solid var(--line-d);flex:none}
+.av.none{color:var(--muted-d)}
+.rl-pt{min-width:0;line-height:1.2}
+.rl-pt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9rem;line-height:1.25}
+.rl-pm{white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+.rl-pm .pact{order:2;color:var(--lblue);font-weight:700}
+.rl-pm .pact:empty{display:none}
+.rl-pm .pact.over{color:var(--red-d)}
+.rl-part.cur .rl-ph{background:rgba(140,198,237,.10)}
+.rl-steps{list-style:none;margin:1px 0 5px 24px;border-left:1px solid var(--line-d);padding-left:6px}
+.rl-step{display:grid;grid-template-columns:2.5em minmax(0,1fr) 14px;gap:6px;align-items:center;width:100%;min-height:31px;padding:4px 8px;border-radius:8px;
+  font-size:.82rem;line-height:1.3;color:var(--muted-d);position:relative}
+.rl-step:hover{color:#fff;background:var(--navy3)}
+.rl-step .rl-n{font-weight:700}
+.rl-step .rl-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.big .rl-step .rl-t,html.big .rl-pt b{-webkit-line-clamp:3}
+.rl-step.cut{opacity:.5;cursor:default}
+.rl-step.cut .rl-t{text-decoration:line-through;text-decoration-color:var(--line-d)}
+.rl-step.cut:hover{background:none;color:var(--muted-d)}
+.rl-step .xmark{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:5px;vertical-align:1px}
+.rl-step.past .rl-x{display:block;border:solid var(--lblue);border-width:0 2px 2px 0;width:6px;height:11px;transform:rotate(45deg);margin:0 0 3px 4px}
+.rl-step[aria-current=step]{background:#fff;color:var(--navy);font-weight:700}
+.rl-step[aria-current=step] .rl-n{color:var(--red)}
+.rl-step[aria-current=step]::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--lblue)}
+.rl-pre{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 8px;border-radius:10px;color:#fff;font-size:.9rem;font-weight:700}
+.rl-pre:hover{background:var(--navy3)}
+.rl-pre[aria-current=step]{background:#fff;color:var(--navy)}
+.rl-pre small{font-size:.78rem;color:var(--muted-d);font-weight:400}
+.rl-pre[aria-current=step] small{color:var(--cap)}
+.rl-foot{margin-top:auto;display:flex;gap:6px;padding:10px 0 0;border-top:1px solid var(--line-d)}
+.rl-foot button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border-radius:9px;border:1px solid var(--line-d);font-size:.78rem;color:var(--soft-d);white-space:nowrap}
+.rl-foot button:hover{color:#fff;border-color:var(--muted-d)}
+.drail{display:flex;flex-direction:column;gap:4px}
+
+/* ================= stage ================= */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) var(--aside-w);min-height:calc(100vh - var(--top-h) - var(--dock-h))}
+.st-main{padding:32px clamp(24px,3.4vw,64px) 40px;min-width:0}
+.st-aside{padding:26px clamp(18px,2vw,32px) 32px;background:var(--navy2);border-left:1px solid var(--line-d);display:flex;flex-direction:column;gap:18px;min-width:0}
+/* the step's place: wraps rather than cutting anything; the part name shows only when the rail
+   (which names it) is hidden */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.86rem;color:var(--muted-d);margin-bottom:12px;min-width:0}
+.crumbs > *{flex:none;white-space:nowrap}
+.crumbs .k{font-size:.78rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--red-d)}
+.crumbs .k.close{color:var(--amber)}
+.crumbs .cp{flex:0 1 auto;min-width:0;white-space:normal}
+.crumbs .who{flex:0 1 auto;min-width:0}
+.crumbs .who .wt{min-width:0;white-space:normal}
+.who{display:inline-flex;align-items:center;gap:8px;color:var(--soft-d);font-weight:700}
+.who .av{width:28px;height:28px;font-size:.75rem}
+.who.xr{color:var(--amber)}
+.who.xr .av{border-color:var(--amber);color:var(--amber)}
+.who em{font-style:normal;font-weight:400;color:var(--muted-d)}
+.cutnote{font-size:.78rem;font-weight:700;color:var(--amber);border:1px solid rgba(242,193,78,.45);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.crumbs .of{margin-left:auto;white-space:nowrap}
+.signin{display:flex;gap:12px;align-items:center;background:rgba(140,198,237,.10);border:1px solid rgba(140,198,237,.35);color:var(--lblue2);
+  border-radius:10px;padding:10px 14px;font-size:.92rem;margin-bottom:16px;max-width:52em}
+.signin .av{width:34px;height:34px}
+.signin b{color:#fff}
+.signin.xr{background:rgba(242,193,78,.10);border-color:rgba(242,193,78,.5);color:#FBE3A6}
+.signin.xr .av{border-color:var(--amber);color:var(--amber)}
+.st-title{display:flex;gap:16px;align-items:baseline;color:#fff;font-size:clamp(1.5rem,2.1vw,2.3rem);line-height:1.15;letter-spacing:-.4px;
+  font-weight:700;margin-bottom:20px;text-wrap:balance}
+.st-title .num{color:var(--red-d);font-size:.62em;letter-spacing:0;flex:none}
+.docard{display:flex;gap:16px;align-items:flex-start;background:#fff;color:var(--navy);border-radius:var(--r);padding:16px 20px;margin-bottom:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:52em}
+.say{margin-top:22px}
+.dotag{flex:none;background:var(--red);color:#fff;font-weight:700;font-size:.8rem;letter-spacing:1.4px;border-radius:7px;padding:6px 10px;margin-top:2px}
+.docard p{font-size:clamp(1.12rem,1.35vw,1.5rem);line-height:1.35;font-weight:700}
+.docard strong{color:var(--red)}
+.docard kbd{color:var(--navy)}
+.docard .dobody{min-width:0;flex:1}
+.docard .live{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:.84rem;font-weight:400;color:var(--cap)}
+.docard .live b{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#7A5A00;background:#FFF4D6;border-radius:6px;padding:2px 7px}
+.docard .live b::before{content:"";width:7px;height:7px;border-radius:50%;background:#D99A00}
+.docard .live kbd{font-size:.75rem}
+.say{position:relative;padding-left:clamp(30px,2.6vw,48px)}
+.say::before{content:"\201C";position:absolute;left:0;top:.3em;font-size:clamp(3.2rem,4.4vw,5rem);line-height:1;color:var(--lblue);font-family:Georgia,"Times New Roman",serif}
+.say .lbl{display:block;font-size:.75rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--lblue);margin-bottom:8px}
+.say p{color:#fff;max-width:32em;margin-bottom:.7em;text-wrap:pretty}
+.say p:last-child{margin-bottom:0}
+.say.xl p{font-size:clamp(1.6rem,2.45vw,2.85rem);line-height:1.3;letter-spacing:-.3px}
+.say.l p{font-size:clamp(1.4rem,2.05vw,2.35rem);line-height:1.32;letter-spacing:-.2px}
+.say.m p{font-size:clamp(1.22rem,1.65vw,1.9rem);line-height:1.36}
+.say.s p{font-size:clamp(1.12rem,1.4vw,1.6rem);line-height:1.38}
+.say.xs p{font-size:clamp(1.02rem,1.2vw,1.4rem);line-height:1.4;margin-bottom:.5em}
+.say strong{color:var(--lblue2)}
+.say.empty p{color:var(--muted-d);font-style:italic}
+.note{display:flex;gap:12px;margin-top:24px;padding:12px 16px;border-radius:10px;background:var(--navy2);border:1px dashed var(--line-d);color:var(--soft-d);font-size:.98rem;max-width:52em}
+.note b{color:var(--amber);white-space:nowrap}
+.ask{margin-top:14px;padding:12px 16px;border-radius:10px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.4);color:#FBE3A6;font-size:.98rem;max-width:52em}
+.ask b{color:var(--amber)}
+/* what the room should notice on screen (from the scene, or the step's own "look") */
+.look{display:flex;gap:12px;align-items:baseline;max-width:52em;margin:0 0 6px;padding:9px 14px;border-left:4px solid var(--lblue);border-radius:0 10px 10px 0;
+  background:rgba(140,198,237,.09);color:var(--lblue2);font-size:1rem;line-height:1.4}
+.look b{flex:none;font-size:.75rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--lblue)}
+/* the last part: how to close */
+.closer{max-width:52em;margin:16px 0 0;border:1px solid rgba(242,193,78,.5);border-radius:12px;background:linear-gradient(180deg,rgba(242,193,78,.10),rgba(242,193,78,.03));padding:12px 16px}
+.closer-h{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.closer-h b{font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--amber)}
+.closer-h span{margin-left:auto;font-size:.9rem;color:var(--soft-d);white-space:nowrap}
+.closer-h span strong{color:#fff}
+/* the four close moves: one-line chips you tick as you go */
+.moves{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.moves label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.92rem;color:#fff;line-height:1.25;min-width:0;
+  border:1px solid rgba(242,193,78,.35);border-radius:99px;padding:5px 12px 5px 7px;background:rgba(5,19,39,.35)}
+.moves label:hover{border-color:var(--amber)}
+.moves label span{min-width:0}
+.moves input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--amber)}
+.moves input:checked + span{color:var(--muted-d);text-decoration:line-through;text-decoration-color:var(--line-d)}
+.moves label:has(input:focus-visible){outline:3px solid var(--lblue);outline-offset:2px}
+.lands{margin:0}
+.a-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:.75rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);margin-bottom:8px}
+/* the note beside a heading moves under it whole rather than breaking a date in two */
+.a-h em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;font-weight:400;text-align:right}
+.thumb{display:block;position:relative;width:100%;padding:0;border-radius:10px;overflow:hidden;border:1px solid var(--line-d);background:var(--navy3);aspect-ratio:16/10;
+  box-shadow:0 12px 32px rgba(0,0,0,.35)}
+button.thumb{cursor:zoom-in}
+button.thumb:hover{border-color:var(--lblue)}
+.zoomhint{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(5,19,39,.88);color:#fff;font-size:.78rem;font-weight:700;
+  padding:5px 9px;border-radius:7px;opacity:0;transition:opacity var(--dur-micro)}
+button.thumb:hover .zoomhint,button.thumb:focus-visible .zoomhint{opacity:1}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.thumb.carried img{filter:saturate(.5) brightness(.75)}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;padding:16px;color:var(--muted-d);font-size:.92rem}
+.thumb .ph svg{width:28px;height:28px}
+.thumb.noimg{aspect-ratio:auto}
+.thumb.noimg .ph{position:static;padding:18px 16px}
+.stay{position:absolute;left:10px;top:10px;background:rgba(5,19,39,.9);color:#fff;font-size:.78rem;font-weight:700;padding:5px 9px;border-radius:7px}
+/* a phone screen is shown as a phone: portrait, in a bezel, on a soft stage */
+.pf{display:block;height:100%;aspect-ratio:390/844;padding:5px;border-radius:20px;background:#0B1424;box-shadow:0 0 0 1px #2A3D60,0 14px 30px rgba(0,0,0,.45)}
+.pf img{display:block;width:100%;height:100%;border-radius:15px;object-fit:cover;object-position:top center;background:#fff}
+.thumb.phone{aspect-ratio:auto;height:clamp(240px,46vh,640px);display:flex;justify-content:center;align-items:stretch;padding:12px 0;
+  background:radial-gradient(120% 90% at 50% 30%,#1B3260,var(--navy3))}
+.thumb.phone .pf{height:auto;width:auto;min-height:0}
+.thumb.phone .ph-l{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:700;color:var(--soft-d);background:rgba(5,19,39,.8);padding:4px 8px;border-radius:6px}
+.lands figcaption{margin-top:9px;font-size:.95rem;color:#fff;font-weight:700;line-height:1.3}
+.lands figcaption small{display:block;font-weight:400;color:var(--muted-d);font-size:.78rem;margin-top:3px;overflow-wrap:anywhere}
+.openbtn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;margin-top:12px;border-radius:10px;border:1px solid var(--lblue);
+  color:var(--lblue);font-weight:700;font-size:.94rem;text-decoration:none}
+.openbtn:hover{background:rgba(140,198,237,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.rq{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;border:1px solid var(--line-d);border-radius:8px;padding:5px 9px;color:var(--soft-d);line-height:1.25}
+.rq b{color:#fff;white-space:nowrap}
+.rq i{font-style:normal;font-size:.75rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:5px;padding:2px 5px}
+.c-new{background:rgba(140,198,237,.2);color:var(--lblue2)}
+.c-fixed{background:rgba(255,128,134,.18);color:#FFC2C5}
+.c-kept{background:rgba(255,255,255,.12);color:var(--soft-d)}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm div{background:var(--navy3);border-radius:10px;padding:10px 12px}
+.tm span{display:block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted-d)}
+.tm b{font-size:1.12rem;color:#fff}
+.tm b.over{color:var(--red-d)}
+/* the fit pass adds these when the step would otherwise run under the dock */
+.st-main.tight{padding-top:16px;padding-bottom:16px}
+.st-main.tight .crumbs{margin-bottom:8px}
+.st-main.tight .signin{margin-bottom:10px;padding:7px 12px}
+.st-main.tight .st-title{margin-bottom:12px}
+.st-main.tight .docard{padding:11px 16px;margin-bottom:8px}
+.st-main.tight .look{padding:7px 12px}
+.st-main.tight .say{margin-top:14px}
+.st-main.tight .note{margin-top:14px;padding:8px 12px}
+.st-main.tight .ask{margin-top:8px;padding:8px 12px}
+.st-main.tight .closer{margin-top:10px;padding:9px 12px}
+.st-aside.tight{gap:12px;padding-top:16px;padding-bottom:16px}
+.st-aside.tight .lands figcaption{margin-top:6px}
+.st-aside.tight .lands figcaption small{display:none}
+.st-aside.tight .openbtn{min-height:40px;margin-top:8px}
+.st-aside.tight .tm div{padding:7px 10px}
+.st-aside.nothumb .thumb{display:none}
+.st-aside.tight .stat{padding:7px 10px}
+.st-aside.tight .stat b{font-size:1.15rem}
+.st-aside.tight .dcard{padding:9px 12px}
+.st-aside.tight .dcard .dk{display:none}
+.st-aside.nolands .lands{display:none}
+.dmore{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1px dashed rgba(242,193,78,.55);color:#FBE3A6;font-size:.86rem;font-weight:700}
+.dmore:hover{border-color:var(--amber);color:#fff}
+.st-main.tight .pre .kick{margin-bottom:0}
+.st-main.tight .pre h1{font-size:1.75rem;margin:2px 0 4px}
+.st-main.tight .fin-h{margin-top:8px}
+.st-main.tight .dgrid .dcard{padding:9px 12px}
+.st-main.tight .dgrid .dk{display:none}
+.st-main.tight .dcard button.opt{min-height:32px}
+.st-main.tight .dtext{margin-top:6px}
+.st-main.tight .dtext input{min-height:36px;padding:6px 10px}
+.st-main.tight .notes{margin-top:8px}
+.st-main.tight .notes textarea{min-height:52px}
+.st-main.tight .pre .sub{margin-bottom:4px}
+.st-main.tight .fin-act{margin-top:10px}
+.st-main.tight .fin-act .go{min-height:46px}
+.st-main.tight .pre .sub{margin-bottom:10px}
+.st-main.tight .check label{padding:6px 12px}
+.st-main.tight .go{margin-top:10px}
+/* tighter: the close chips and the "look for" go compact before anything is hidden */
+.st-main.tighter .closer{padding:7px 10px}
+.st-main.tighter .closer-h{margin-bottom:5px}
+.st-main.tighter .moves label{padding:3px 10px 3px 6px;font-size:.86rem}
+.st-main.tighter .look{padding:5px 10px;font-size:.94rem}
+.st-main.tighter .note{padding:6px 10px;font-size:.92rem;margin-top:10px}
+.st-main.tighter .docard p{font-size:1.08rem}
+.st-main.tighter .st-title{font-size:clamp(1.35rem,1.8vw,2rem);margin-bottom:8px}
+.st-main.tighter .signin{padding:5px 10px;font-size:.88rem}
+.st-main.tighter .crumbs{margin-bottom:6px}
+.st-main.tightest .moves{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st-main.tightest .moves label{font-size:.8rem}
+.st-main.tightest .say{margin-top:8px}
+.st-main.tightest .docard{padding:8px 12px;gap:10px}
+.st-main.tightest .docard .live{margin-top:3px}
+.st-main.tightest .look b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st-main.tighter .pre h1{font-size:1.5rem;margin:0 0 2px}
+.st-main.tighter .pre .sub{font-size:.94rem;margin-bottom:2px}
+.st-main.tighter .fin-h{margin:8px 0 3px}
+.st-main.tighter .agree input{min-height:36px;padding:5px 10px}
+.st-main.tighter .dgrid{gap:6px}
+.st-main.tighter .dgrid .dtext{display:none}
+.st-main.tighter .notes textarea{min-height:40px}
+.st-main.tightest .agree label > span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st-main.tightest .pre .kick{display:none}
+.st-main.tightest .dgrid{grid-template-columns:minmax(0,1fr);gap:5px}
+.st-main.tightest .dgrid .dcard{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 10px}
+.st-main.tightest .dgrid .dcard b{flex:1 1 16em;font-size:.88rem;line-height:1.3}
+.st-main.tightest .dgrid .opts{margin-top:0;gap:4px}
+.st-main.tightest .dgrid button.opt{min-height:30px;padding:0 9px;font-size:.8rem}
+.st-main.tightest .notes > span{margin-bottom:3px}
+.st-main.tightest .fin-act small{display:none}
+.st-aside.dsmall .dlist{gap:6px}
+.st-aside.dsmall .dcard{padding:7px 10px}
+.st-aside.dsmall .dcard .dk{display:none}
+.st-aside.dsmall .dcard b{font-size:.9rem;line-height:1.3}
+.st-aside.dsmall .dcard .opts{margin-top:5px;gap:4px}
+.st-aside.dsmall .dcard button.opt{min-height:30px;padding:0 9px;font-size:.8rem}
+.st-aside.nocap .lands figcaption{display:none}
+.st-aside.nocap .a-h em{display:none}
+.st-aside.noshows .shows{display:none}
+/* the picture as a small thumbnail beside its button, before it is given up */
+.st-aside.mini .lands{display:grid;grid-template-columns:44% minmax(0,1fr);gap:0 10px;align-items:center}
+.st-aside.mini .lands .a-h{grid-column:1/-1}
+.st-aside.mini .lands .thumb{height:auto!important;aspect-ratio:16/10!important;padding:0}
+.st-aside.mini .lands .thumb.phone{padding:4px 0;height:110px!important;aspect-ratio:auto!important}
+.st-aside.mini .lands .zoomhint{display:none}
+.st-aside.mini .lands .openbtn{margin-top:0;min-height:40px;padding:0 8px;font-size:.86rem}
+.st-aside.mini .lands .openbtn kbd{display:none}
+.st-main .story.mid .sb{grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:8px}
+.st-main .story.compact .sb{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+/* brief and compact: the step number only (its title is in the tooltip and the name), a part's
+   start as its number */
+.st-main .story.brief .sbt .tt,.st-main .story.brief .sbp i .pkw{display:none}
+.st-main .story.brief .sbp i{left:3px;top:3px;padding:0 5px}
+.st-main .story.off{display:none}
+.pstrip{margin-top:28px;max-width:72em}
+.pstrip.off{display:none}
+.ps{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,12.5rem);gap:10px}
+.psc.cur .sbp{border:2px solid var(--lblue);box-shadow:0 0 0 3px rgba(140,198,237,.18)}
+.psc.cur .sbt{color:#fff}
+.psc.done .sbp img{opacity:.5}
+.sbc .sbp i.now{background:var(--lblue);color:var(--navy)}
+/* before you start, and the finish */
+.pre .kick{font-size:.76rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--lblue)}
+.pre h1{color:#fff;font-size:clamp(2rem,3vw,3.2rem);line-height:1.08;letter-spacing:-1px;margin:6px 0 8px}
+.pre .sub{font-size:1.02rem;color:var(--soft-d);margin-bottom:16px;max-width:52em}
+.check{list-style:none;display:grid;gap:6px;max-width:52em}
+.check label{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:1rem;color:#fff;background:var(--navy2);border:1px solid var(--line-d);
+  border-radius:10px;padding:9px 14px}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--lblue)}
+.check input:checked + span{color:var(--muted-d);text-decoration:line-through;text-decoration-color:var(--line-d)}
+.check kbd{color:inherit}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;margin-top:16px;border-radius:12px;background:var(--lblue);color:var(--navy);font-weight:700;font-size:1.05rem}
+.go:hover{background:var(--lblue2)}
+.go-hint{margin-left:14px;color:var(--muted-d);font-size:.92rem}
+/* before you start, side column: the demo at a glance as small pictures, then who you sign in as */
+.film .fl{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.flc{position:relative;display:block;width:100%;padding:0;border-radius:7px;color:var(--soft-d)}
+.flc .flp{display:block;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:1px solid var(--line-d);background:var(--navy3)}
+.flc .flp img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.flc .flp.phone{display:flex;justify-content:center;align-items:stretch;padding:3px 0;background:radial-gradient(120% 90% at 50% 30%,#1B3260,var(--navy3))}
+.flc .flp.phone .pf{height:auto;width:auto;padding:1px;border-radius:4px;box-shadow:0 0 0 1px #2A3D60}
+.flc .flp.phone .pf img{border-radius:3px}
+.flc .flp.carried img{filter:saturate(.5) brightness(.7)}
+.flc i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:.75rem;font-weight:700;line-height:1;color:#fff;background:rgba(5,19,39,.9);padding:3px 5px;border-radius:4px}
+.flc.pk i{background:var(--red)}
+.flc:hover .flp{border-color:var(--lblue)}
+.film.off{display:none}
+.cl{list-style:none;display:grid;gap:8px}
+.cl li{display:flex;gap:10px;align-items:center;min-width:0}
+.cl .av{width:30px;height:30px}
+.cl .av.xr{border-color:var(--amber);color:var(--amber)}
+.cl .ct{min-width:0;line-height:1.25}
+.cl .ct b{display:block;color:#fff;font-size:.9rem}
+.cl .ct small{display:block;color:var(--muted-d);font-size:.78rem}
+.st-aside.castmini .cl{gap:4px}
+.st-aside.castmini .cl .av{width:24px;height:24px}
+.st-aside.castmini .cl .ct{display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline}
+.st-aside.nocast .cast,.st-aside.nofilm .film{display:none}
+.st-aside.statmini .stat{padding:6px 10px}
+.st-aside.statmini .stat b{font-size:1.05rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--navy3);border-radius:10px;padding:10px 12px;line-height:1.25}
+.stat b{display:block;font-size:1.4rem;color:#fff}
+.stat span{font-size:.78rem;color:var(--muted-d)}
+.stat.warn{box-shadow:inset 3px 0 0 var(--amber)}
+.stat.warn b{color:var(--amber)}
+.fin-table{width:100%;border-collapse:collapse;margin-top:18px;max-width:46em}
+.fin-table th,.fin-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-d);font-size:.98rem}
+.fin-table th{font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted-d)}
+.fin-table td{color:#fff}
+.fin-table td.over{color:var(--red-d);font-weight:700}
+.fin-table td.under{color:var(--lblue);font-weight:700}
+.dlist{display:grid;gap:10px}
+/* before you start: every step's screen in run order, the whole demo at a glance */
+.story{margin-top:26px;max-width:72em}
+.sb{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px 10px}
+.sbc{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;border-radius:9px;padding:0;color:var(--soft-d)}
+.sbc .sbp{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:7px;overflow:hidden;border:1px solid var(--line-d);background:var(--navy3)}
+.sbc .sbp img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.sbc .sbp.phone{display:flex;justify-content:center;align-items:stretch;padding:5px 0;background:radial-gradient(120% 90% at 50% 30%,#1B3260,var(--navy3))}
+.sbc .sbp.phone .pf{height:auto;width:auto;padding:2px;border-radius:7px;box-shadow:0 0 0 1px #2A3D60}
+.sbc .sbp.phone .pf img{border-radius:5px}
+.sbc .sbp.carried img{filter:saturate(.5) brightness(.7)}
+.sbc .sbp i{position:absolute;left:5px;top:5px;font-style:normal;font-size:.75rem;font-weight:700;color:#fff;background:rgba(5,19,39,.88);padding:1px 6px;border-radius:5px}
+.sbc .sbp i.pk{background:var(--red)}
+.sbc .sbt{display:block;font-size:.78rem;line-height:1.3;overflow-wrap:break-word}
+.sbc .sbt b{color:#fff;margin-right:4px}
+.sbc:hover .sbp{border-color:var(--lblue)}
+.sbc:hover .sbt{color:#fff}
+/* the finish: plan against actual, drawn like the ribbon */
+.tpb{list-style:none;display:grid;gap:12px}
+.tpb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.tpb .tn{min-width:0;color:#fff;font-weight:700;font-size:.9rem;line-height:1.3}
+.tpb .tn small{display:block;font-weight:400;font-size:.78rem;color:var(--muted-d)}
+.tpb li.xtra .tn{color:var(--soft-d)}
+.tpb .tn i{font-style:normal;color:var(--lblue);margin-right:6px}
+.tpb .tv{font-size:.86rem;color:var(--soft-d);white-space:nowrap}
+.tpb .tv.over{color:var(--red-d);font-weight:700}
+.tpb .tv.under{color:var(--lblue);font-weight:700}
+.tpb .tv.idle{color:var(--muted-d)}
+.tpb .tb{position:relative;height:12px;border-radius:4px;background:var(--navy3);align-self:center}
+.tpb .tq{font-size:.82rem;color:var(--muted-d);white-space:nowrap;text-align:right;min-width:7.6em}
+.tpb .tb .pl{position:absolute;left:0;top:0;bottom:0;border-radius:4px;border:1px solid var(--line-d);background:rgba(255,255,255,.04)}
+.tpb .tb .ac{position:absolute;left:0;top:2px;bottom:2px;border-radius:3px;background:var(--lblue)}
+.tpb .tb .ov{position:absolute;top:2px;bottom:2px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(135deg,#FF8086 0 4px,#D81F26 4px 8px)}
+.tpb .tb .mk{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;border-radius:1px}
+.tpb .tb.nt{opacity:.55}
+.tpb li.tot{padding-top:10px;border-top:1px solid var(--line-d)}
+.tpb-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:.78rem;color:var(--muted-d)}
+.tpb-key span{display:inline-flex;align-items:center;gap:6px}
+.tpb-key i{display:inline-block;width:14px;height:8px;border-radius:2px}
+.tpb-note{margin-top:14px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:rgba(242,193,78,.08);color:var(--soft-d);font-size:.84rem;line-height:1.4}
+.agree{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px;max-width:52em;margin-top:6px}
+.agree label{display:block}
+.agree label > span{display:block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted-d);margin-bottom:4px}
+.agree input{width:100%;min-height:42px;padding:8px 11px;border-radius:9px;border:1px solid var(--line-d);background:var(--navy);color:#fff;font:inherit;font-size:.96rem}
+.agree input::placeholder{color:var(--muted-d)}
+.agree input:focus{outline:3px solid var(--lblue);outline-offset:1px}
+
+/* ================= dock (stage only) ================= */
+.dock{position:sticky;bottom:0;z-index:25;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;
+  padding:10px 20px;background:var(--navy2);border-top:1px solid var(--line-d);min-height:78px;font-size:var(--fs-n)}
+.view-sheet .dock{display:none}
+.dock-l,.dock-r{display:flex;align-items:center;gap:8px}
+.nb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;min-width:54px;padding:0 20px;border-radius:12px;font-weight:700;font-size:1em;
+  border:1px solid var(--line-d);color:#fff;white-space:nowrap}
+.nb:hover:not(:disabled){border-color:var(--muted-d)}
+.nb:disabled{opacity:.4;cursor:default}
+.nb.next{background:#fff;color:var(--navy);border-color:#fff;padding:0 26px}
+.nb.next:hover:not(:disabled){background:var(--lblue2)}
+.nb kbd{opacity:.6}
+.nb.steps{display:none}
+.dpace{display:none}
+.upnext{display:flex;align-items:center;gap:14px;min-width:0;padding:4px 8px;border-radius:10px;text-align:left;justify-self:start;max-width:100%}
+.upnext:hover{background:var(--navy3)}
+.upnext .mini{flex:none;width:96px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:1px solid var(--line-d);background:var(--navy3)}
+.upnext .mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.upnext .mini.phone{display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 30%,#1B3260,var(--navy3))}
+.upnext .mini.phone .pf{height:52px;padding:2px;border-radius:6px;box-shadow:0 0 0 1px #2A3D60}
+.upnext .mini.phone .pf img{border-radius:4px}
+.upnext .ut{min-width:0;line-height:1.3}
+.upnext .ut .uk{display:block;font-size:.75em;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);white-space:nowrap;overflow:hidden}
+.upnext .ut .uk.two{white-space:normal}
+.upnext .ut b{display:block;color:#fff;font-size:1em;white-space:nowrap;overflow:hidden}
+.upnext .ut b.two{white-space:normal;line-height:1.2}
+.upnext .ut em{display:block;font-style:normal;color:var(--muted-d);font-size:.86em;white-space:nowrap;overflow:hidden}
+.drive{display:inline-flex;align-items:center;gap:8px;font-size:.8em;color:var(--muted-d);min-height:44px;padding:0 8px;border-radius:10px;white-space:nowrap}
+.drive:hover{color:#fff}
+.drive .sw{width:34px;height:20px;border-radius:99px;background:var(--navy3);border:1px solid var(--line-d);position:relative;flex:none}
+.drive .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted-d)}
+.drive[aria-pressed=true]{color:#fff}
+.drive[aria-pressed=true] .sw{background:var(--lblue);border-color:var(--lblue)}
+.drive[aria-pressed=true] .sw::after{left:16px;background:var(--navy)}
+
+/* ================= sheet (paper) ================= */
+.sheet{background:var(--paper);color:var(--body);min-width:0}
+.sh-in{max-width:1120px;margin:0 auto;padding:32px clamp(18px,3vw,44px) 120px}
+.print-band{display:none}
+.sh-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy);background:var(--card);border-radius:99px;padding:4px 10px}
+.sheet h1{font-size:clamp(1.9rem,2.6vw,2.6rem);line-height:1.1;letter-spacing:-.6px;color:var(--ink);margin:10px 0 10px}
+.sh-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font-size:.8rem;font-weight:700;color:var(--navy);border:1px solid var(--hair);border-radius:99px;padding:4px 11px;background:#fff;white-space:nowrap}
+.cred{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.cred div{background:var(--card);border-radius:var(--r);padding:12px 14px;line-height:1.3}
+.cred b{display:block;font-size:1.5rem;color:var(--ink)}
+.cred span{font-size:.82rem;color:var(--cap)}
+.warn{margin-top:10px;font-size:.92rem;color:var(--navy);background:#FFF4D6;border-radius:10px;padding:10px 14px}
+.sec{margin-top:36px}
+.sec-h{font-size:1.4rem;color:var(--ink);margin-bottom:12px;letter-spacing:-.3px}
+.sec-h3{font-size:1.1rem;color:var(--ink);margin:22px 0 10px}
+.sheet .check label{background:var(--card);border-color:transparent;color:var(--ink);font-size:1rem}
+.sheet .check input{accent-color:var(--navy)}
+.sheet .check input:checked + span{color:var(--cap);text-decoration-color:var(--hair)}
+.sp{margin-top:44px}
+.sp-head{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end}
+.sp-k{font-size:.75rem;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--red)}
+.sp-head h2{font-size:1.65rem;line-height:1.15;color:var(--ink);letter-spacing:-.4px}
+.sp-who{grid-column:1/-1;font-size:.94rem;color:var(--body)}
+.sp-who b{color:var(--ink)}
+.sp-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip.cut{background:#EAF5FD;border-color:#BFE0F6}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:18px 24px;padding:18px 20px;margin-top:10px;border:1px solid var(--hair);border-radius:var(--r);
+  background:#fff;cursor:pointer;scroll-margin-top:calc(var(--top-h) + 20px)}
+.sc:hover{border-color:#9AA8BB}
+.sc.cur{border:2px solid var(--navy);padding:17px 19px;box-shadow:0 6px 18px rgba(5,19,39,.10)}
+.sc-head{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.sc-n{font-weight:700;color:var(--red);min-width:2.4em}
+.sc-head h3{font-size:1.12rem;color:var(--ink);line-height:1.25;flex:1}
+.sc-time{font-size:.8rem;color:var(--cap);white-space:nowrap}
+.sc-do{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-left:4px solid var(--red);border-radius:6px;padding:9px 12px;margin-bottom:12px;color:var(--ink);font-weight:700}
+.sc-do .t{font-size:.75rem;letter-spacing:1.2px;color:var(--red);padding-top:3px}
+.sc-say p{font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:8px;max-width:60ch}
+.sc-say p::before{content:"\201C";color:#8C9AAE;margin-right:2px}
+.sc-say p::after{content:"\201D";color:#8C9AAE;margin-left:1px}
+.sc-note{font-size:.92rem;color:var(--cap);font-style:italic;margin-top:6px}
+.sc-look{font-size:.94rem;color:var(--ink);margin:0 0 10px;padding:6px 10px;border-left:3px solid #5BA4D9;background:#F1F8FD;border-radius:0 6px 6px 0}
+.sc-look b{font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#174F78;margin-right:6px}
+.sc-x{font-size:.92rem;color:#6B4E00;background:#FFF8E6;border:1px solid #F1D48A;border-radius:8px;padding:6px 10px;margin:0 0 10px}
+.sc-x b{color:var(--ink)}
+.chip.skip{background:#FFF8E6;border-color:#F1D48A;color:#6B4E00}
+.sc.cut{opacity:.55;cursor:default}
+.sc.cut .sc-say p{text-decoration:line-through;text-decoration-color:#C3CBD6}
+.sc-ask{font-size:.92rem;color:#6B4E00;margin-top:6px}
+.sc-live{display:block;font-style:normal;font-weight:400;font-size:.86rem;color:#6B4E00;margin-top:3px}
+.sc-reqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sheet .rq{border-color:var(--hair);color:var(--body)}
+.sheet .rq b{color:var(--ink)}
+.sheet .c-new{background:#E4F2FC;color:#174F78}
+.sheet .c-fixed{background:#FDE4E5;color:#8E1419}
+.sheet .c-kept{background:#ECEFF3;color:#3F4F67}
+.sc-fig{margin:0}
+.sc-fig > a,.sc-fig > button{display:block;width:100%;padding:0;border-radius:8px;overflow:hidden;border:1px solid var(--hair);aspect-ratio:16/10;background:var(--card);position:relative}
+.sc-fig > button{cursor:zoom-in}
+.sc-fig > button:hover{border-color:#9AA8BB}
+.sc-fig img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.sc-fig .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--cap);font-size:.86rem;padding:10px;text-align:center}
+.sc-fig figcaption{font-size:.82rem;color:var(--cap);margin-top:6px;line-height:1.3}
+.sc-fig figcaption b{color:var(--ink)}
+.sc-fig figcaption a{color:var(--link);font-weight:700;white-space:nowrap}
+.sc-fig .stay{left:8px;top:8px;font-size:.75rem;padding:3px 7px}
+.sc-fig.phone > button,.sc-fig.phone > a{aspect-ratio:auto;height:300px;display:flex;justify-content:center;align-items:stretch;padding:10px 0;background:#E9EEF5}
+.sc-fig.phone .pf{height:auto;width:auto;box-shadow:0 0 0 1px #2A3D60,0 8px 18px rgba(5,19,39,.25)}
+.chip.ph,.chip.lv{font-size:.75rem;padding:2px 8px;margin-left:6px}
+.chip.lv{background:#FFF4D6;border-color:#F1D48A;color:#6B4E00}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}
+.qa > div{background:#fff;border:1px solid var(--hair);border-radius:var(--r);padding:14px 16px}
+.qa dt{font-weight:700;color:var(--ink);margin-bottom:5px}
+.dec{display:grid;gap:10px}
+.dec > div{background:#FFF8E6;border:1px solid #F1D48A;border-radius:var(--r);padding:14px 16px}
+.dec b{color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dec .opt{font-size:.8rem;border:1px solid #E5C976;border-radius:99px;padding:3px 10px;background:#fff;color:var(--ink)}
+.dec .opt.sug{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dec .ans{display:block;margin-top:8px;font-size:.94rem;color:var(--ink)}
+table.rec{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--hair);border-radius:var(--r);overflow:hidden}
+table.rec th{background:var(--navy);color:#fff;text-align:left;font-size:.78rem;letter-spacing:.5px;padding:10px 14px}
+table.rec td{padding:11px 14px;border-top:1px solid var(--hair);vertical-align:top;color:var(--ink)}
+table.rec td:first-child{font-weight:700;width:40%}
+.foot{margin-top:40px;font-size:.86rem;color:var(--cap);max-width:80ch}
+
+/* ================= drawers ================= */
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(2,8,18,.62);display:flex;justify-content:flex-end;color-scheme:dark}
+.dr{width:min(560px,100%);height:100%;background:var(--navy2);color:var(--soft-d);display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.4);
+  animation:drin var(--dur-ui) var(--ease-in)}
+@keyframes drin{from{transform:translateX(28px)}to{transform:none}}
+.dr-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line-d)}
+.dr-h h2{font-size:1.2rem;color:#fff;flex:1}
+.dr-h .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--navy3);color:var(--lblue);flex:none}
+.dr-h .ico.r{color:var(--red-d)}
+.x{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line-d);color:#fff;flex:none}
+.x:hover{border-color:var(--muted-d)}
+.dr-b{padding:16px 18px 28px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.dr-b > *{flex-shrink:0}
+.dr-sub{font-size:.75rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);margin-top:8px}
+.ctx{font-size:.95rem;color:var(--soft-d)}
+.ctx b{color:#fff}
+.act{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border-radius:12px;background:var(--navy3);
+  border:1px solid var(--line-d);color:#fff;text-align:left}
+.act:hover{border-color:var(--lblue)}
+.act .ai{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(140,198,237,.14);color:var(--lblue)}
+.act b{display:block;font-size:1rem}
+.act small{display:block;color:var(--muted-d);font-size:.84rem;margin-top:2px}
+.act kbd{color:var(--muted-d)}
+.fix{border:1px solid var(--line-d);border-radius:12px;overflow:hidden}
+.fix .if{padding:11px 14px;background:var(--navy3);color:#fff;font-weight:700;font-size:.96rem}
+.fix .then{padding:11px 14px;font-size:.96rem}
+.fix .then strong{color:#fff}
+.find{display:flex;align-items:center;gap:8px;background:var(--navy3);border:1px solid var(--line-d);border-radius:10px;padding:0 12px}
+.find input{flex:1;min-height:44px;background:transparent;border:0;color:#fff;font:inherit;font-size:.96rem;min-width:0}
+.find input::placeholder{color:var(--muted-d)}
+.find input:focus{outline:none}
+.find:focus-within{outline:3px solid var(--lblue);outline-offset:2px}
+.qcard{border:1px solid var(--line-d);border-radius:12px;padding:12px 14px}
+.qcard dt{color:#fff;font-weight:700;margin-bottom:4px}
+.qcard dd{font-size:.96rem}
+.dcard{border:1px solid rgba(242,193,78,.45);background:rgba(242,193,78,.08);border-radius:12px;padding:12px 14px}
+.dcard b{color:#fff}
+.dcard .opt{font-size:.8rem;border:1px solid var(--line-d);border-radius:99px;padding:3px 10px}
+.dcard .opt.sug{background:var(--amber);color:var(--navy);border-color:var(--amber);font-weight:700}
+.dcard .dk{display:block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--amber);margin-bottom:3px}
+.dcard button.opt{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;font-size:.88rem;color:var(--soft-d);background:transparent;font-weight:400}
+.dcard button.opt:hover{border-color:var(--amber);color:#fff}
+.dcard button.opt .sg{font-size:.78rem;color:var(--amber)}
+.dcard button.opt[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
+.dcard button.opt[aria-pressed=true] .sg{color:var(--navy)}
+.dcard button.opt[aria-pressed=true]::before{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 2px 0 0}
+.dtext{display:block;margin-top:8px}
+.dtext input,.notes textarea{width:100%;min-height:40px;padding:8px 11px;border-radius:9px;border:1px solid var(--line-d);background:var(--navy);color:#fff;font:inherit;font-size:.94rem}
+.dtext input::placeholder,.notes textarea::placeholder{color:var(--muted-d)}
+.dtext input:focus,.notes textarea:focus{outline:3px solid var(--lblue);outline-offset:1px}
+.notes{display:block;margin-top:16px;max-width:52em}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;max-width:52em;margin-top:6px}
+.fin-h{font-size:.75rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);margin:14px 0 4px}
+.tpp{list-style:none;display:grid;gap:6px}
+.tpp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;background:var(--navy3);border-radius:10px;padding:8px 12px}
+.tpp li b{color:#fff;font-size:.94rem;min-width:0}
+.tpp li span{font-size:.94rem;color:var(--soft-d);white-space:nowrap}
+.tpp li small{grid-column:1/-1;font-size:.82rem;color:var(--muted-d)}
+.tpp li small.over{color:var(--red-d);font-weight:700}
+.tpp li small.under{color:var(--lblue);font-weight:700}
+.tpp li.tot{background:transparent;border:1px solid var(--line-d)}
+.notes > span{display:block;font-size:.75rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted-d);margin-bottom:6px}
+.notes textarea{min-height:96px;resize:vertical;line-height:1.45}
+.fin-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.fin-act .go{margin-top:0}
+.fin-act small{color:var(--muted-d);font-size:.86rem}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:.96rem;align-items:center}
+.keys dt{white-space:nowrap;color:#fff}
+.empty-note{color:var(--muted-d);font-size:.94rem}
+.drawer .seg{align-self:flex-start}
+.lightbox{position:fixed;inset:0;z-index:65;background:rgba(2,8,18,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;color-scheme:dark}
+.lb{display:flex;flex-direction:column;gap:10px;width:min(1600px,100%,calc((100vh - 110px) * 1.6));max-height:100%;min-height:0}
+#lbWrap{display:contents}
+.lb.phone #lbWrap{display:block}
+.lb.phone{width:min(720px,100%)}
+.lb.phone .pf{height:calc(100vh - 120px);max-height:1688px;align-self:center;padding:8px;border-radius:34px}
+.lb.phone .pf img{border-radius:26px;border:0;box-shadow:none;width:100%;height:100%;max-height:none}
+.lb-h{display:flex;align-items:center;gap:12px;color:#fff}
+.lb-h h2{font-size:1.1rem;flex:1;min-width:0;line-height:1.25}
+.lb-h h2 small{display:block;font-size:.84rem;font-weight:400;color:var(--muted-d)}
+.lb-h .openbtn{margin-top:0;padding:0 14px;min-height:44px;white-space:nowrap}
+.lb img{display:block;max-width:100%;max-height:calc(100vh - 110px);width:min(1600px,100%,calc((100vh - 110px) * 1.6));height:auto;border-radius:10px;border:1px solid var(--line-d);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff;object-fit:contain;align-self:center}
+.toast{position:fixed;left:50%;bottom:calc(var(--dock-h) + 16px);transform:translateX(-50%);z-index:70;background:#fff;color:var(--navy);font-weight:700;
+  padding:11px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:.92rem;max-width:calc(100vw - 32px)}
+
+/* ================= fit ================= */
+@media (max-width:1279px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .shell > .rail{display:none}
+  .nb.steps{display:inline-flex}
+}
+@media (max-width:1120px){
+  .hdr-ctl .hbtn kbd,.tag-int{display:none}
+  .ribbon .rs-t{display:none}
+  .rlegend .lg-end{display:none}
+}
+@media (max-width:900px){
+  .rlegend{display:none}
+}
+/* below 1440 the version buttons drop their minutes (the clock shows the plan), so the customer
+   and the demo date in the header stay whole */
+@media (max-width:1439px){
+  .seg button small{display:none}
+}
+@media (max-width:1180px){
+  .hbtn:not(.primary) .hl{display:none}
+  .hbtn:not(.primary){padding:0 12px}
+}
+@media (max-width:980px){
+  :root{--aside-w:300px}
+  .tm b{font-size:1rem}
+  .upnext .mini,.upnext .mini.phone,.drive .dl{display:none}
+  #prevBtn .nl,.nb kbd{display:none}
+  #prevBtn{padding:0 16px}
+  .cred{grid-template-columns:1fr 1fr}
+  .sc{grid-template-columns:minmax(0,1fr) 200px}
+}
+@media (max-width:760px){
+  .hdr{padding:8px 12px;gap:8px}
+  .brand{flex:1 1 0;gap:10px}
+  .brand img{height:18px}
+  .brand .vr{display:none}
+  .brand .ttl b{white-space:normal;line-height:1.15}
+  .hdr-ctl{gap:6px}
+  .hdr-ctl .seg,.hdr-ctl .hbtn .hl{display:none}
+  .hdr-ctl .hbtn{padding:0 11px}
+  .clk{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .el b{font-size:1.4em}
+  .ribbon-wrap{order:5;flex:1 1 100%}
+  .rlegend{display:none}
+  .pace{margin-left:auto;min-width:0}
+  .budget{display:none}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .st-main{padding:18px 16px 20px}
+  .st-aside{border-left:0;border-top:1px solid var(--line-d);padding:16px 16px 24px}
+  .crumbs .of{margin-left:0}
+  .st-title{gap:12px;margin-bottom:14px}
+  .docard{padding:12px 14px;gap:12px;margin-bottom:18px}
+  .say{padding-left:28px}
+  .say::before{font-size:2.8rem}
+  .say.xl p{font-size:1.5rem}.say.l p{font-size:1.32rem}.say.m p{font-size:1.18rem}
+  .top{position:relative}
+  html{scroll-padding-top:16px}
+  .dock{display:flex;padding:8px 10px;gap:8px;min-height:72px}
+  .upnext,.dock-r .drive{display:none}
+  .nb{padding:0 14px}
+  .nb:not(.next) .nl,.nb.next kbd{display:none}
+  .nb.next{min-width:112px}
+  .dpace{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;line-height:1.2;text-align:center}
+  .dpace b{color:#fff;font-size:1.05em}
+  .dpace span{font-size:.75em;font-weight:700;line-height:1.15}
+  .dpace .behind{color:var(--red-d)}.dpace .on,.dpace .ahead{color:var(--lblue)}.dpace .idle{color:var(--muted-d)}
+  .nudge{padding:8px 12px;font-size:.84em}
+  .multi{padding:8px 12px;font-size:.84em}
+  .nudge .nl{display:none}
+  .sc{grid-template-columns:minmax(0,1fr)}
+  .sc-fig{max-width:360px}
+  .sp-head{grid-template-columns:1fr}
+  .sp-chips{justify-content:flex-start}
+  .qa{grid-template-columns:1fr}
+  .go-hint{display:block;margin:10px 0 0}
+  .toast{bottom:88px}
+  .moves{grid-template-columns:1fr}
+  .look{font-size:.96rem;flex-direction:column;gap:2px}
+  .lb-h{flex-wrap:wrap}
+  .crumbs{flex-wrap:wrap}
+  .crumbs > *{white-space:normal}
+  .story,.pstrip{display:none}
+  .agree{grid-template-columns:1fr}
+  .thumb.phone{height:min(70vh,520px)}
+  .sc-fig.phone{max-width:none}
+  .sc-head{flex-wrap:wrap}
+  .sc-time{white-space:normal;text-align:right;margin-left:auto}
+}
+@media (max-width:420px){
+  .cred b{font-size:1.25rem}
+  .brand .ttl span{display:none}
+}
+/* a short screen: the late nudge folds into the pace pill instead of taking a band */
+@media (max-height:820px) and (min-width:761px){
+  .rlegend{display:none}
+  .hdr{padding-top:6px;padding-bottom:6px}
+  .clk{padding-top:7px;padding-bottom:8px}
+  .nudge.show{display:none}
+  .pace.nudging .pshort{display:inline-flex}
+  .pace.nudging .budget{display:none}
+  .st-main{padding-top:22px}
+  .st-title{margin-bottom:14px}
+  .docard{margin-bottom:18px}
+  .st-aside{gap:14px;padding-top:20px}
+  .pre .sub{margin-bottom:12px}
+  .pre h1{font-size:2.3rem}
+  .check label{padding:7px 12px;font-size:.96rem}
+  .go{margin-top:12px}
+}
+@media (min-width:1280px){.crumbs .cp{display:none}}
+@media (min-width:1440px){:root{--rail-w:312px}}
+/* a big, tall screen: a bigger picture of the screen */
+@media (min-width:1700px) and (min-height:1000px){:root{--aside-w:clamp(330px,32vw,46rem)}}
+/* big screens: the whole page scales with the width above 1920, so the bars' text never sits at
+   13 px on a 2560 screen, and the picture of the screen grows with it. --fs-n (the top bar and the
+   dock, which big type leaves alone) scales the same way. */
+@media (min-width:1921px){
+  :root{--fs:clamp(16px,calc(16px + (100vw - 1920px) * .0094),22px);--fs-n:clamp(16px,calc(16px + (100vw - 1920px) * .0094),22px);--rail-w:20rem;--aside-w:clamp(330px,30vw,52rem)}
+  html.big{--fs:clamp(19px,calc(19px + (100vw - 1920px) * .011),26px)}
+  .rsegs{min-height:2.2em}
+  .av{width:2rem;height:2rem}
+  .rl-ph,.rl-pre{grid-template-columns:2rem minmax(0,1fr) auto}
+  .upnext .mini{width:7.5em}
+  .upnext .mini.phone .pf{height:4.1em}
+  .story .sb{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
+}
+/* no keyboard to speak of: hide the key hints (the keys still work) */
+@media (max-width:760px),(pointer:coarse){
+  .hbtn kbd,.nb kbd,.cbtn kbd,.openbtn kbd,.act kbd,.go-hint kbd,.rl-foot [data-open=dK]{display:none}
+}
+@media (min-width:761px){html.fitted{overflow-y:hidden}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ================= print: the sheet on A4 ================= */
+@page{size:A4;margin:13mm 13mm 15mm 13mm;
+  @bottom-left{content:"Presenter run-sheet. Internal: not for the shared screen.";font-family:Arial,sans-serif;font-size:7.5pt;color:#8A94A6}
+  @bottom-right{content:"PhoenixDX  " counter(page) " / " counter(pages);font-family:Arial,sans-serif;font-size:7.5pt;color:#8A94A6}}
+@media print{
+  html{font-size:10pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body,body.view-stage{background:#fff;color:var(--body);min-height:0}
+  .top,.rail,.dock,.drawer,.lightbox,.toast,.skip,#stage{display:none!important}
+  .shell{display:block;min-height:0}
+  #sheet{display:block!important}
+  .sh-in{max-width:none;padding:0}
+  .print-band{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+  .print-band img{height:16px;width:auto}
+  .print-band span{font-size:7.5pt;letter-spacing:1px;text-transform:uppercase;color:var(--lblue);font-weight:700}
+  .sheet h1{font-size:19pt}
+  .cred div{padding:7pt 9pt}
+  .cred b{font-size:13pt}
+  .sec,.sp{margin-top:14pt}
+  .sp-head{break-after:avoid;page-break-after:avoid}
+  /* a part heading never ends a page alone: it travels with its first step */
+  .sp-lead{break-inside:avoid;page-break-inside:avoid}
+  .sp-head h2{font-size:14pt}
+  .sc-fig.phone > button,.sc-fig.phone > a{height:62mm;padding:4pt 0}
+  .sc{grid-template-columns:minmax(0,1fr) 46mm;gap:6pt 12pt;padding:9pt 11pt!important;border:1px solid var(--hair)!important;box-shadow:none!important;
+    break-inside:avoid;page-break-inside:avoid;margin-top:6pt}
+  .sc-say p{font-size:11pt;margin-bottom:4pt}
+  .sc-do{padding:5pt 8pt;margin-bottom:6pt}
+  .sc-look,.sc-x{padding:3pt 7pt;margin-bottom:5pt;font-size:9pt}
+  .sc.cut{opacity:.6}
+  .sc-fig figcaption a{display:none}
+  .check label{padding:5pt 8pt}
+  .check input:checked + span{text-decoration:none;color:var(--ink)}
+  .check input{appearance:none;-webkit-appearance:none;width:12pt;height:12pt;border:1.2pt solid var(--ink);border-radius:2pt;background:#fff}
+  .qa{grid-template-columns:1fr 1fr}
+  .qa > div,.dec > div{break-inside:avoid}
+  table.rec tr{break-inside:avoid}
+  #recovery,#before{break-inside:avoid}
+}
+</style>
+</head>
+<body class="view-stage">
+<a class="skip" href="#main">Skip to the current step</a>
+<div id="app">
+  <div class="top" id="top">
+    <header class="hdr">
+      <div class="brand">
+        <span id="brandMark"></span><span class="vr" aria-hidden="true"></span>
+        <div class="ttl"><b id="hTitle"></b><span id="hSub"></span></div>
+        <span class="tag-int" title="Keep this on your own screen. Never share it.">Internal</span>
+      </div>
+      <div class="hdr-ctl">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="stage" title="One step at a time (V)">Stage</button>
+          <button type="button" data-view="sheet" title="Every step on one page (V)">Sheet</button>
+        </div>
+        <div class="seg" role="group" aria-label="Version" id="modeSeg"></div>
+        <button type="button" class="hbtn" data-open="dQ" aria-haspopup="dialog" aria-label="Likely questions (Q)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6"/><path d="M12 17h.01"/></svg><span class="hl">Questions</span> <kbd aria-hidden="true">Q</kbd></button>
+        <button type="button" class="hbtn rec" data-open="dR" aria-haspopup="dialog" aria-label="Recover: something went wrong (R)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg><span class="hl">Recover</span> <kbd aria-hidden="true">R</kbd></button>
+        <a class="hbtn primary" id="openProto" target="dc-demo" data-openlink="1" aria-label="Open the prototype in its own window"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="hl">Open the prototype</span></a>
+      </div>
+    </header>
+    <div class="clk" role="group" aria-label="Clock and pace">
+      <button type="button" class="cbtn" id="clockBtn"></button>
+      <div class="el"><b id="elapsed">00:00</b><small id="plan">of 00:00</small></div>
+      <div class="ribbon-wrap">
+        <div class="ribbon" id="ribbon"></div>
+        <div class="rlegend" aria-hidden="true"><span><i style="background:var(--lblue)"></i>Where you are</span><span><i style="background:#fff;width:3px;height:12px"></i>The clock</span><span><i class="lg-gap"></i>Behind</span><span class="lg-end" id="rEnd"></span></div>
+      </div>
+      <div class="pace" id="paceBox"><span class="pill idle" id="pace">Clock not started</span><span class="budget" id="budget"></span><button type="button" class="pshort" id="paceShort">Switch to the short version</button></div>
+    </div>
+    <div class="nudge" id="nudge"><span id="nudgeTxt"></span><button type="button" id="nudgeBtn"><span class="nl">Switch to the </span>short version</button></div>
+    <div class="multi" id="multi" role="status" hidden><span><b>This run-sheet is open in another tab.</b> That tab keeps the clock and your notes; this one follows it and changes nothing.</span><button type="button" id="takeOver">Use this tab instead</button></div>
+  </div>
+
+  <div class="shell">
+    <nav class="rail" id="rail" aria-label="Run order"></nav>
+    <main id="main" tabindex="-1">
+      <section id="stage" class="stage" aria-label="Current step">
+        <div class="st-main" id="stMain"></div>
+        <aside class="st-aside" id="stAside" aria-label="Where this step lands"></aside>
+      </section>
+      <section id="sheet" class="sheet" aria-label="The whole run-sheet" hidden>
+        <div class="sh-in" id="shIn"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="dock" aria-label="Step controls">
+    <div class="dock-l"><button type="button" class="nb steps" data-open="dS" aria-haspopup="dialog" aria-label="Run order and settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="nl">Steps</span></button>
+      <button type="button" class="nb" id="prevBtn" aria-label="Previous step"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="nl">Previous</span> <kbd class="nl" aria-hidden="true">&larr;</kbd></button></div>
+    <button type="button" class="upnext" id="upNext"></button>
+    <span class="dpace" id="dpace" aria-hidden="true"></span>
+    <div class="dock-r">
+      <button type="button" class="drive" id="driveBtn" aria-pressed="false" aria-label="Next also moves the prototype" title="When on, Next also moves the prototype to that step (D)"><span class="sw" aria-hidden="true"></span><span class="dl" aria-hidden="true">Next also moves the prototype</span></button>
+      <button type="button" class="nb next" id="nextBtn" aria-label="Next step"><span class="nl">Next</span> <kbd class="nl" aria-hidden="true">&rarr;</kbd><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<div class="drawer" id="dR" role="dialog" aria-modal="true" aria-labelledby="dRH" hidden>
+  <div class="dr"><div class="dr-h"><span class="ico r"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></span><h2 id="dRH">Something went wrong?</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-b" id="dRB"></div></div>
+</div>
+<div class="drawer" id="dQ" role="dialog" aria-modal="true" aria-labelledby="dQH" hidden>
+  <div class="dr"><div class="dr-h"><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6"/><path d="M12 17h.01"/></svg></span><h2 id="dQH">Questions you will get</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-b" id="dQB"></div></div>
+</div>
+<div class="drawer" id="dS" role="dialog" aria-modal="true" aria-labelledby="dSH" hidden>
+  <div class="dr"><div class="dr-h"><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><h2 id="dSH">Run order</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-b" id="dSB"></div></div>
+</div>
+<div class="drawer" id="dK" role="dialog" aria-modal="true" aria-labelledby="dKH" hidden>
+  <div class="dr"><div class="dr-h"><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><h2 id="dKH">Keys</h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dr-b">
+    <p class="ctx">One hand on the keyboard, or a presentation clicker: its page buttons move the steps.</p>
+    <dl class="keys">
+      <dt><kbd>&rarr;</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd></dt><dd>Next step</dd>
+      <dt><kbd>&larr;</kbd> <kbd>PgUp</kbd></dt><dd>Previous step</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Open this step in the prototype (it replays the screen from the start)</dd>
+      <dt><kbd>F</kbd></dt><dd>Do it for me: on a live step, show the result when the live move fails</dd>
+      <dt><kbd>Z</kbd></dt><dd>The picture of this screen, full size</dd>
+      <dt><kbd>T</kbd></dt><dd>Start or pause the clock</dd>
+      <dt><kbd>S</kbd></dt><dd>Full or short version</dd>
+      <dt><kbd>D</kbd></dt><dd>Next also moves the prototype, on or off</dd>
+      <dt><kbd>R</kbd></dt><dd>Something went wrong</dd>
+      <dt><kbd>Q</kbd></dt><dd>Likely questions</dd>
+      <dt><kbd>V</kbd></dt><dd>Stage or sheet</dd>
+      <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Jump to that part</dd>
+      <dt><kbd>0</kbd></dt><dd>Before you start</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last step</dd>
+      <dt><kbd>B</kbd></dt><dd>Bigger type</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close this panel</dd>
+    </dl>
+  </div></div>
+</div>
+<div class="lightbox" id="dL" role="dialog" aria-modal="true" aria-labelledby="dLH" hidden>
+  <div class="lb"><div class="lb-h"><h2 id="dLH"></h2><a class="openbtn" id="lbOpen" target="dc-demo" data-openlink="1"></a><button type="button" class="x" data-close aria-label="Close the picture"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <span id="lbWrap"><img id="lbImg" alt=""></span></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script type="application/json" id="dc-runsheet-data">/*__DC_DATA__*/</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('dc-runsheet-data').textContent);
+  var KEY = 'dc-runsheet2:' + D.key;
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (sel, fn, root) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), fn); };
+  var IC = {
+    open: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    play: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
+    pause: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+    redo: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+    back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13a5 5 0 0 1 0 10h-3"/><path d="M8 7l-5 5 5 5"/></svg>',
+    cut: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    flag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+    keys: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+    print: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+    reset: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.9-8.3L4 10"/></svg>',
+    screen: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    zoom: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>',
+    /* a phone: body, a lit screen, the speaker slot and the home bar, so it reads at 1x */
+    phone: '<svg viewBox="0 0 12 18" aria-hidden="true"><rect x="1" y="1" width="10" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.9" y="3.9" width="6.2" height="9.2" rx=".6" fill="currentColor" opacity=".55"/><path d="M4.7 2.5h2.6M4.4 15.2h3.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>',
+    copy: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+    hand: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.2L4.2 15a1.6 1.6 0 0 1 2.4-2.1L8 14.5"/></svg>'
+  };
+  /* A phone, or a screen with no keyboard to speak of: say "tap", never name a key. */
+  var touchMQ = window.matchMedia ? matchMedia('(max-width:760px),(pointer:coarse)') : null;
+  function touch() { return !!(touchMQ && touchMQ.matches); }
+  function narrow() { return window.innerWidth <= 760; }
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  (D.decisions || []).forEach(function (d, i) { d.key = d.id || ('d' + (i + 1)); });
+  D.decisions = D.decisions || [];
+  var BY_KEY = {};
+  D.parts.forEach(function (p) { p.steps.forEach(function (s, i) { s.key = s.key || (p.id + ':' + i); BY_KEY[s.key] = s; }); });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  /* The only markup the script may carry: **bold** and `key`. */
+  function fmt(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<kbd>$1</kbd>'); }
+  function plain(s) { return String(s || '').replace(/\*\*|`/g, ''); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  /* Time. Every figure on the page is whole seconds, floored once, so the clock, the pace, the
+     finish and the follow-up note always agree: 12:26 of 12:00 is 0:26 over, never 0:27. */
+  function secs(ms) { return Math.max(0, Math.floor(ms / 1000)); }
+  function mmssS(s) { return two(Math.floor(s / 60)) + ':' + two(s % 60); }
+  function durS(s) { s = Math.abs(s); return Math.floor(s / 60) + ':' + two(s % 60); }
+  function clock(ms) { return mmssS(secs(ms)); }
+  function mmss(ms) { return mmssS(secs(ms)); }
+  function diffS(a, b) { return secs(a) - secs(b); }
+  /* whole and half minutes as written in the script; a re-planned part to the second, so the parts
+     still add up to the total ("17 min 22 s", never "17.4 min") */
+  function mins(m) {
+    if (Math.abs(m * 2 - Math.round(m * 2)) < 1 / 120) { return (Math.round(m * 2) / 2) + ' min'; }
+    var t = Math.round(m * 60), mm = Math.floor(t / 60), ss = t % 60;
+    return (mm ? mm + ' min' + (ss ? ' ' : '') : '') + (ss ? ss + ' s' : '');
+  }
+  function hrefFor(at) { return D.prototype.href + (at || '#/'); }
+  function initials(name) { return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
+  function words(arr) { return (arr || []).join(' ').split(/\s+/).filter(Boolean).length; }
+  function partById(id) { for (var i = 0; i < D.parts.length; i++) { if (D.parts[i].id === id) { return D.parts[i]; } } return null; }
+  function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function countTicks() { var n = 0; D.before.forEach(function (b, i) { if (S.ticks[i]) { n++; } }); return n; }
+  function today() { var d = new Date(); return two(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function isPhone(s) { return !!s && s.viewport === 'phone'; }
+
+  /* ---------- state (per viewer, survives a refresh) ---------- */
+  function fresh() {
+    return { v: 2, mode: 'full', view: 'stage', pos: 'pre', part: D.parts[0].id, step: 0, run: false, t0: 0, acc: 0,
+      pAcc: {}, pT0: 0, ticks: {}, big: false, seen: {}, drive: false, answers: {}, notes: '', moves: {},
+      base: null, sb: null, agreed: { what: '', owner: '', when: '' }, rq: '', rn: 0 };
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (v && v.v === 2 && partById(v.part)) { return v; }
+    } catch (e) { /* storage blocked: start fresh */ }
+    return null;
+  }
+  /* Only the tab that leads writes: a second tab of the same run-sheet follows it and saves
+     nothing, so the clock and the part times are never counted twice. */
+  var follower = false;
+  function save() { if (follower) { return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+  function tidy() {
+    if (!D.cut) { S.mode = 'full'; S.base = null; S.sb = null; }
+    ['pAcc', 'ticks', 'seen', 'answers', 'moves'].forEach(function (k) { S[k] = S[k] || {}; });
+    S.notes = S.notes || '';
+    S.agreed = S.agreed || { what: '', owner: '', when: '' };
+    if (S.pos === 'step') {
+      var sp = partById(S.part);
+      if (!sp || !inMode(sp) || S.step >= sp.steps.length) { S.pos = 'pre'; } else { snap(); }
+    }
+  }
+  var S = load() || fresh();
+  tidy();
+  /* One live tab. The leading tab writes a heartbeat every second; a tab opened while another
+     is live follows it: it shows the same place and clock, refreshes when the other one saves,
+     and writes nothing until it is asked to lead or the other tab closes. */
+  var TAB = Math.random().toString(36).slice(2, 10) + Date.now().toString(36), LIVE = KEY + ':live', mySince = 0;
+  function readLive() { try { return JSON.parse(localStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } }
+  function writeLive() { try { localStorage.setItem(LIVE, JSON.stringify({ id: TAB, at: Date.now(), since: mySince })); } catch (e) { /* storage blocked */ } }
+  (function () {
+    var l = readLive();
+    if (l && l.id !== TAB && Date.now() - l.at < 4000) { follower = true; } else { mySince = Date.now(); writeLive(); }
+  }());
+
+  function inMode(p) { return S.mode === 'full' || !D.cut || p.inCut; }
+  /* a step marked "short": false is left out of the short version */
+  function stepOn(s) { return !(S.mode === 'short' && D.cut && s.skipShort); }
+  function vparts() { return D.parts.filter(inMode); }
+  function ord(p, i) { return D.parts.indexOf(p) * 1000 + i; }
+  /* after the version changes, stay on this step or move to the next one that is still in */
+  function snap() {
+    if (S.pos !== 'step') { return; }
+    var q = seq(), cur = ord(partById(S.part), S.step);
+    for (var k = 0; k < q.length; k++) { if (ord(q[k].p, q[k].i) >= cur) { S.part = q[k].p.id; S.step = q[k].i; return; } }
+    if (q.length) { S.part = q[q.length - 1].p.id; S.step = q[q.length - 1].i; }
+  }
+  function isClose(p) { var v = vparts(); return v.length > 1 && v[v.length - 1].id === p.id; }
+  function firstOf(q, k) { return k <= 0 || q[k - 1].p.id !== q[k].p.id; }
+  /* Who is signed in on step k: the latest link in this part up to k decides; a link that signs in
+     as someone other than the part's own person is a change of person for that step. */
+  function who(q, k) {
+    var p = q[k].p;
+    for (var j = k; j >= 0 && q[j].p.id === p.id; j--) {
+      var s = q[j].s;
+      if (s.at) { if (s.role) { return { role: s.role, persona: s.persona, roleName: s.roleName, cross: true }; } break; }
+    }
+    return { role: p.role, persona: p.persona, roleName: p.roleName, cross: false };
+  }
+  function whoText(w) { return w.persona ? w.persona + (w.roleName ? ', ' + w.roleName : '') : (w.roleName ? 'the ' + w.roleName + ' role' : 'nobody'); }
+  function nominal() { return S.mode === 'short' && D.cut ? D.cut.minutes : D.minutes; }
+  /* The run order with a planned start and end per step, in whole seconds. A part's minutes are
+     shared across its steps by how much there is to say and do, and the last step takes what is
+     left, so every part adds up exactly. When the short version is chosen part-way through, the
+     plan is redrawn from the clock: a part finished before the switch is planned at what it
+     really took, the part in progress takes the rest of the time already used, and every step
+     still to come keeps its short-version length from the switch. One plan, so the part plans
+     always add up to the total. */
+  function seqFor(mode, base) {
+    var out = [], t = 0, short = mode === 'short' && !!D.cut;
+    D.parts.forEach(function (p) {
+      if (short && !p.inCut) { return; }
+      var pm = Math.round((short ? p.cutMinutes : p.minutes) * 60), sw = 0, on = [], used = 0;
+      p.steps.forEach(function (s, i) { if (!(short && s.skipShort)) { on.push(i); sw += s.w || 1; } });
+      on.forEach(function (i, j) {
+        var s = p.steps[i], d = j === on.length - 1 ? pm - used : Math.round(pm * (s.w || 1) / sw);
+        out.push({ p: p, i: i, s: s, start: t * 1000, end: (t + d) * 1000 });
+        t += d; used += d;
+      });
+    });
+    if (base && base.mode === mode && out.length) {
+      var b = -1;
+      for (var k = 0; k < out.length; k++) { if (out[k].p.id === base.part && out[k].i === base.step) { b = k; break; } }
+      if (b >= 0) {
+        var at = Math.floor(base.at / 1000) * 1000, s0 = out[b].start, cur = out[b].p, used0 = base.used || {};
+        for (k = b; k < out.length; k++) { out[k].start += at - s0; out[k].end += at - s0; }
+        /* the steps before the switch, part by part */
+        var groups = [], done = 0, other = 0;
+        for (k = 0; k < b; k++) {
+          var g = groups[groups.length - 1];
+          if (!g || g.p !== out[k].p) { g = { p: out[k].p, ks: [], len: 0 }; groups.push(g); }
+          g.ks.push(k); g.len += out[k].end - out[k].start;
+        }
+        groups.forEach(function (g) { g.fill = g.p === cur ? 0 : Math.min(Math.max(0, used0[g.p.id] || 0), Math.max(0, at - done)); done += g.fill; });
+        /* time used outside these parts (a part this version leaves out, or before the first step)
+           is held by the part in progress, or by the last part before it */
+        Object.keys(used0).forEach(function (id) { var inSeq = false; groups.forEach(function (g) { if (g.p.id === id) { inSeq = true; } }); if (!inSeq && id !== cur.id) { other += used0[id] || 0; } });
+        var rest = Math.max(0, at - done), cg = null;
+        groups.forEach(function (g) { if (g.p === cur) { cg = g; } });
+        var holder = cg || groups[groups.length - 1] || null;
+        if (holder) { holder.fill += rest; }
+        out.holder = holder ? holder.p.id : cur.id;
+        t = 0;
+        groups.forEach(function (g) {
+          var left = g.fill;
+          g.ks.forEach(function (kk, j) {
+            var x = out[kk], d = j === g.ks.length - 1 ? left : Math.min(left, Math.round(g.fill * (x.end - x.start) / Math.max(1, g.len) / 1000) * 1000);
+            x.start = t; x.end = t + d; t += d; left -= d;
+          });
+        });
+        out.replanned = true;
+        out.base = { part: base.part, step: base.step, at: at, used: used0, fromN: base.fromN || null };
+      }
+    }
+    return out;
+  }
+  function seq() { return seqFor(S.mode, S.base); }
+  function planEnd(q) { q = q || seq(); return q.length ? q[q.length - 1].end : nominal() * 60000; }
+  /* Each part's plan in ms, from the same run order as the total, so the parts always add up to
+     it. After a re-plan a part this version leaves out but which was timed before the switch
+     keeps what it took, and so does the time before the first step. */
+  function plans(q) {
+    q = q || seq();
+    var m = {};
+    q.forEach(function (x) { m[x.p.id] = (m[x.p.id] || 0) + (x.end - x.start); });
+    if (q.replanned) {
+      var u = q.base.used || {}, sum = 0;
+      Object.keys(u).forEach(function (id) { if (!(id in m) && u[id] > 0) { m[id] = u[id]; } });
+      Object.keys(m).forEach(function (id) { sum += m[id]; });
+      /* whatever is left of the time used before the switch belongs to the part that held it */
+      var diff = planEnd(q) - sum;
+      if (diff) { m[q.holder] = Math.max(0, (m[q.holder] || 0) + diff); }
+    }
+    return m;
+  }
+  function planned(p, m) { m = m || plans(); return (m[p.id] || 0) / 60000; }
+  /* Did this part finish before the re-plan, so its plan is what it took? */
+  function doneBefore(q, id) {
+    if (!q.replanned || id === q.base.part) { return false; }
+    var last = null;
+    q.forEach(function (x) { if (x.p.id === id) { last = x; } });
+    return last ? last.end <= q.base.at : (q.base.used[id] || 0) > 0;
+  }
+  function curIdx(q) {
+    q = q || seq();
+    if (S.pos === 'pre') { return -1; }
+    if (S.pos === 'end') { return q.length; }
+    for (var k = 0; k < q.length; k++) { if (q[k].p.id === S.part && q[k].i === S.step) { return k; } }
+    return 0;
+  }
+  /* Where the prototype is on a step: its own link, or the last link before it in this run order. */
+  function landing(q, k) {
+    for (var j = Math.min(k, q.length - 1); j >= 0; j--) { if (q[j].s.at) { return { s: q[j].s, carried: j !== k }; } }
+    return null;
+  }
+  /* What switching to the short version now would do: the steps it skips from here, and when the
+     demo would finish, so the nudge states the outcome before the click. */
+  /* The re-plan a switch to the short version would make now. Switching back and forth on the
+     same step within a minute keeps the first re-plan, so the promised finish never creeps. */
+  function shortBase() {
+    var e = secs(elapsed()) * 1000, sb = S.sb;
+    if (sb && sb.fromPart === S.part && sb.fromStep === S.step && e >= sb.at && e - sb.at <= 60000) { return sb; }
+    var used = {};
+    D.parts.map(function (p) { return p.id; }).concat(['_pre']).forEach(function (id) { var v = secs(partElapsed(id)) * 1000; if (v > 0) { used[id] = v; } });
+    return { mode: 'short', at: e, used: used, fromPart: S.part, fromStep: S.step };
+  }
+  function shortPreview() {
+    var full = seqFor('full', null), k = Math.max(0, curIdx(full)), sh = seqFor('short', null), e = shortBase().at;
+    var kept = {}, from = k < full.length ? ord(full[k].p, full[k].i) : Infinity, t = -1;
+    sh.forEach(function (x, j) { kept[x.s.key] = 1; if (t < 0 && ord(x.p, x.i) >= from) { t = j; } });
+    var steps = [], parts = [];
+    for (var j = k; j < full.length; j++) {
+      var x = full[j];
+      if (kept[x.s.key]) { continue; }
+      if (!x.p.inCut) { if (parts.indexOf(x.p.n) < 0) { parts.push(x.p.n); } } else { steps.push(x.p.n + '.' + (x.i + 1)); }
+    }
+    var bits = [];
+    if (steps.length) { bits.push(list(steps)); }
+    if (parts.length) { bits.push((parts.length === 1 ? 'Part ' : 'Parts ') + list(parts.map(String))); }
+    var left = t >= 0 ? sh[sh.length - 1].end - sh[t].start : 0;
+    return { skip: bits.join(', '), end: e + left, steps: steps.length, parts: parts.length };
+  }
+
+  /* ---------- clock ---------- */
+  /* Time is banked to the part on screen, or to "_pre" while Before you start is open with the
+     clock running, so the parts and the clock always add up. */
+  function elapsed() { return S.acc + (S.run ? Date.now() - S.t0 : 0); }
+  function holderOf() { return S.pos === 'step' ? S.part : (S.pos === 'pre' ? '_pre' : null); }
+  function partElapsed(id) { return (S.pAcc[id] || 0) + (S.run && id === holderOf() ? Date.now() - S.pT0 : 0); }
+  function bankPart(now) { var h = holderOf(); now = now || Date.now(); if (S.run && h) { S.pAcc[h] = (S.pAcc[h] || 0) + (now - S.pT0); } S.pT0 = now; }
+  function startClock() { if (!S.run) { var now = Date.now(); S.t0 = now; S.pT0 = now; S.run = true; } }
+  function stopClock() { if (S.run) { var now = Date.now(); bankPart(now); S.acc += now - S.t0; S.run = false; } }
+  function toggleClock() {
+    if (S.pos === 'end') { toast('The demo is finished. Go back a step to carry on the clock.'); return; }
+    if (S.run) { stopClock(); toast('Clock paused'); }
+    else { startClock(); if (S.pos === 'pre') { go(0, { user: true }); return; } toast('Clock running'); }
+    save(); tick(); paintClockBtn();
+  }
+  function paintClockBtn() {
+    var b = $('clockBtn'), e = elapsed();
+    b.hidden = S.pos === 'end';
+    b.classList.toggle('running', S.run);
+    b.innerHTML = (S.run ? IC.pause + '<span>Pause</span>' : IC.play + '<span>' + (e > 0 ? 'Resume' : 'Start clock') + '</span>') + ' <kbd aria-hidden="true">T</kbd>';
+    b.setAttribute('aria-label', (S.run ? 'Pause the clock' : (e > 0 ? 'Resume the clock' : 'Start the clock')) + ' (T)');
+  }
+  function timedParts() { var n = 0; vparts().forEach(function (p) { if (secs(partElapsed(p.id)) > 0) { n++; } }); return n; }
+  function paceNow(q, k, e) {
+    if (S.pos === 'end') {
+      var n = vparts().length, tp = timedParts();
+      if (secs(e) === 0) { return { cls: 'idle', txt: 'Finished, not timed', dock: 'Not timed', late: 0 }; }
+      if (tp < n) { return { cls: 'idle', txt: 'Finished: ' + tp + ' of ' + n + ' parts timed', dock: tp + ' of ' + n + ' timed', late: 0 }; }
+      var d = diffS(e, planEnd(q)), dt = d > 0 ? durS(d) + ' over' : (d === 0 ? 'on the plan' : durS(d) + ' under');
+      return { cls: d > 0 ? 'behind' : 'on', txt: 'Finished ' + dt, dock: dt.charAt(0).toUpperCase() + dt.slice(1), late: 0 };
+    }
+    if (!S.run && e === 0) { return { cls: 'idle', txt: 'Clock not started', late: 0 }; }
+    var c = k >= 0 ? q[k] : { start: 0, end: 0 }, r, late = diffS(e, c.end), early = secs(c.start) - secs(e);
+    if (late > 15) { r = { cls: 'behind', txt: 'Behind by ' + durS(late), late: late * 1000 }; }
+    else if (early > 15) { r = { cls: 'ahead', txt: 'Ahead by ' + durS(early), late: 0 }; }
+    else { r = { cls: 'on', txt: 'On plan', late: 0 }; }
+    if (!S.run) { r.txt += ', paused'; }
+    return r;
+  }
+
+  var nudgeShown = false;
+  function tick() {
+    var q = seq(), k = curIdx(q), e = elapsed(), total = planEnd(q);
+    $('elapsed').textContent = clock(e);
+    $('plan').textContent = 'of ' + mmss(total) + (q.replanned ? ' (re-planned)' : '');
+    var cur = k >= 0 && k < q.length ? q[k] : null;
+    var you = $('rYou'), now = $('rNow'), gap = $('rGap');
+    if (you && total) {
+      if (cur) { you.hidden = false; you.style.left = (cur.start / total * 100) + '%'; you.style.width = Math.max(.6, (cur.end - cur.start) / total * 100) + '%'; }
+      else { you.hidden = true; }
+      var nx = Math.min(e, total) / total * 100;
+      now.hidden = !(S.run || e > 0); now.style.left = nx + '%';
+      gap.hidden = true;
+      if (cur && (S.run || e > 0)) {
+        if (e > cur.end) { gap.hidden = false; gap.className = 'rgap behind'; gap.style.left = (cur.end / total * 100) + '%'; gap.style.width = Math.max(0, Math.min(e, total) - cur.end) / total * 100 + '%'; }
+        else if (e < cur.start) { gap.hidden = false; gap.className = 'rgap ahead'; gap.style.left = nx + '%'; gap.style.width = (cur.start - e) / total * 100 + '%'; }
+      }
+    }
+    var pc = paceNow(q, k, e), bud = '';
+    $('pace').className = 'pill ' + pc.cls; $('pace').textContent = pc.txt;
+    if (cur && (S.run || e > 0)) { var lf = diffS(cur.end, e); bud = lf >= 0 ? durS(lf) + ' left on this step' : 'Step was due to end at ' + mmss(cur.end); }
+    else if (cur) { bud = touch() ? 'Tap Start clock to begin' : 'Press T to start the clock'; }
+    $('budget').textContent = bud;
+    $('dpace').innerHTML = '<b>' + clock(e) + '</b><span class="' + pc.cls + '">' + esc(S.pos === 'end' ? pc.dock : (pc.cls === 'idle' ? 'of ' + mmss(total) : pc.txt.replace(', paused', ''))) + '</span>';
+    /* the nudge: running late in the full version, and a short version exists. It says what the
+       switch would do before the click. */
+    var show = !!(D.cut && S.mode === 'full' && S.pos === 'step' && pc.late > 120000 && cur), pv = show ? shortPreview() : null;
+    /* only when the switch is worth a click: it leaves something out, or saves two minutes or more
+       against carrying on with the full version */
+    var fullEnd = show ? secs(e) * 1000 + (total - cur.start) : 0;
+    if (show && (fullEnd - pv.end < (pv.skip ? 30000 : 120000))) { show = false; }
+    if (show) {
+      $('nudgeTxt').textContent = 'Running ' + durS(secs(pc.late)) + ' behind. Switch now: ' + (pv.skip ? 'skip ' + pv.skip + ', ' : 'shorter steps, ') + 'finish at ' + mmss(pv.end) + ' of ' + mmss(total) + ', not ' + mmss(fullEnd) + '.';
+      $('paceShort').textContent = 'Short: finish ' + mmss(pv.end);
+      $('paceShort').setAttribute('aria-label', 'Switch to the short version now' + (pv.skip ? ', skipping ' + pv.skip : '') + ', and finish at ' + mmss(pv.end) + ' of ' + mmss(total));
+    }
+    if (show !== nudgeShown) {
+      nudgeShown = show; $('nudge').classList.toggle('show', show); $('paceBox').classList.toggle('nudging', show); measure();
+      if (show) { $('live').textContent = 'Running more than two minutes behind. ' + $('nudgeTxt').textContent.replace(/^Running [^.]*\. /, '') + (touch() ? ' Tap Short to switch.' : ' Press S to switch.'); }
+    }
+    var cl = $('closeLeft');
+    if (cl) {
+      var left = diffS(total, e);
+      cl.innerHTML = !(S.run || e > 0) ? 'Clock not started' : (left >= 0 ? '<strong>' + durS(left) + '</strong> left in the plan' : '<strong>' + durS(left) + '</strong> over the plan');
+    }
+    var pm = plans(q);
+    vparts().forEach(function (p) {
+      var a = partElapsed(p.id);
+      each('[data-act="' + p.id + '"]', function (el) { el.textContent = secs(a) > 0 ? clock(a) : ''; el.title = secs(a) > 0 ? clock(a) + ' so far' : ''; el.classList.toggle('over', secs(a) > secs(pm[p.id] || 0)); });
+    });
+    var tb = $('timing');
+    if (tb && cur) {
+      var pa = partElapsed(cur.p.id), pp = pm[cur.p.id] || 0;
+      tb.innerHTML = '<div><span>Planned</span><b>' + mmss(cur.start) + ' to ' + mmss(cur.end) + '</b></div><div><span>This part</span><b class="' +
+        (secs(pa) > secs(pp) ? 'over' : '') + '">' + clock(pa) + ' of ' + mmss(pp) + '</b></div>';
+    }
+  }
+
+  /* ---------- build once ---------- */
+  function mark(el) { if (el) { el.innerHTML = D.logo ? '<img alt="PhoenixDX" src="' + D.logo + '">' : '<span class="wordmark">PhoenixDX</span>'; } }
+
+  function buildFrame() {
+    document.title = D.pageTitle;
+    mark($('brandMark'));
+    $('hTitle').textContent = D.title;
+    $('hSub').innerHTML = '<span class="cu">' + esc(D.customer) + '</span>' + (D.demoDate ? '<span class="dd">, ' + esc(D.demoDate) + '</span>' : '');
+    $('hSub').title = [D.customer].concat(D.demoDate ? ['demo on ' + D.demoDate] : []).join(', ');
+    $('openProto').href = hrefFor('#/');
+    $('openProto').title = 'Open the prototype in its own window, then drag that window to the shared screen.';
+    if (D.cut) {
+      $('modeSeg').innerHTML = '<button type="button" data-mode="full" title="Full version (S)">Full<small>' + esc(mins(D.minutes)) + '</small></button>' +
+        '<button type="button" data-mode="short" title="Short version (S)">Short<small>' + esc(mins(D.cut.minutes)) + '</small></button>';
+    } else { $('modeSeg').hidden = true; }
+  }
+
+  function buildRibbon() {
+    var q = seq(), total = planEnd(q), vp = vparts(), pm = plans(q), h = '<div class="rsegs">';
+    vp.forEach(function (p, pi) {
+      var s0 = null, s1 = 0;
+      q.forEach(function (x) { if (x.p.id === p.id) { if (s0 === null) { s0 = x.start; } s1 = x.end; } });
+      var span = Math.max(1, (s1 - (s0 || 0)) / 1000), lbl = 'Part ' + p.n + ': ' + p.title + '. ' + mmss(pm[p.id] || 0) + ' planned';
+      h += '<button type="button" class="rseg' + (pi === vp.length - 1 ? ' end' : '') + ((s0 || 0) / total > .5 ? ' late' : '') + '" data-part-go="' + esc(p.id) + '" style="flex-grow:' + span + '" aria-label="Go to ' + esc(lbl) + '">' +
+        '<span class="rs-n" aria-hidden="true">' + p.n + '</span><span class="rs-t" aria-hidden="true">' + esc(p.title) + '</span><span class="rs-tip" aria-hidden="true">' + esc(lbl) + '</span></button>';
+    });
+    h += '</div><div class="rtrack" aria-hidden="true">';
+    q.forEach(function (x, j) { if (j > 0) { h += '<i class="rk' + (firstOf(q, j) ? ' pb' : '') + '" style="left:' + (x.start / total * 100) + '%"></i>'; } });
+    h += '<div class="ryou" id="rYou" hidden></div><div class="rgap" id="rGap" hidden></div><div class="rnow" id="rNow" hidden></div></div>';
+    $('ribbon').innerHTML = h;
+    $('rEnd').textContent = 'Plan ends at ' + mmss(total);
+  }
+
+  /* the last word of a label keeps its marker with it, so a dot never wraps onto a line alone */
+  function withMark(label, mk) {
+    if (!mk) { return label; }
+    var i = label.lastIndexOf(' ');
+    return i < 0 ? '<span class="nw">' + label + mk + '</span>' : label.slice(0, i + 1) + '<span class="nw">' + label.slice(i + 1) + mk + '</span>';
+  }
+  function railHTML() {
+    var h = '<button type="button" class="rl-pre" data-pos="pre"><span class="av none" aria-hidden="true">0</span><span>Before you start</span><small data-precount></small></button>';
+    h += '<div class="rl-h">Run order</div>';
+    var pm = plans();
+    vparts().forEach(function (p) {
+      /* a part that is all phone says so once, on the part; a single phone step says so on the step */
+      var allPh = p.steps.length > 0 && p.steps.every(isPhone);
+      var wl = p.persona ? 'As ' + p.persona + (p.roleName && p.title.toLowerCase().indexOf(p.roleName.toLowerCase()) < 0 ? ', ' + p.roleName : '') : (p.roleName || 'Nobody signed in');
+      h += '<div class="rl-part" data-rpart="' + esc(p.id) + '"><button type="button" class="rl-ph" data-part-go="' + esc(p.id) + '">' +
+        '<span class="av' + (p.persona ? '' : ' none') + '" aria-hidden="true">' + (p.persona ? esc(initials(p.persona)) : p.n) + '</span>' +
+        '<span class="rl-pt"><b>' + p.n + '. ' + esc(p.title) + '</b><small>' + esc(wl) + (allPh ? ' <span class="ph-i" title="Every step of this part is a phone screen">' + IC.phone + 'Phone</span><span class="sr">, on a phone</span>' : '') + '</small></span>' +
+        '<span class="rl-pm"><span class="pact" data-act="' + esc(p.id) + '"></span>' + esc(mins(planned(p, pm))) + '</span></button><ol class="rl-steps">';
+      p.steps.forEach(function (s, i) {
+        var mk = (s.role ? '<i class="xmark" title="Signs in as ' + esc(s.persona || s.roleName) + '"></i>' : '') + (isPhone(s) && !allPh ? '<span class="ph-i" title="A phone screen">' + IC.phone + 'Phone</span>' : '');
+        var label = withMark(esc(plain(s.title) || plain(s.say[0]) || plain(s['do'])), mk);
+        var xs = (s.role ? '<span class="sr">, signs in as ' + esc(whoText(s)) + '</span>' : '') + (isPhone(s) ? '<span class="sr">, a phone screen</span>' : '');
+        if (!stepOn(s)) {
+          h += '<li><span class="rl-step cut" title="Left out of the short version"><span class="rl-n">' + p.n + '.' + (i + 1) + '</span><span class="rl-t">' + label + '</span><span class="sr">, left out of the short version</span><span class="rl-x" aria-hidden="true"></span></span></li>';
+          return;
+        }
+        h += '<li><button type="button" class="rl-step" data-part="' + esc(p.id) + '" data-i="' + i + '"><span class="rl-n">' + p.n + '.' + (i + 1) + '</span>' +
+          '<span class="rl-t">' + label + '</span>' + xs + '<span class="rl-x" aria-hidden="true"></span></button></li>';
+      });
+      h += '</ol></div>';
+    });
+    return h;
+  }
+  function buildRail() {
+    var foot = '<div class="rl-foot"><button type="button" data-open="dK" aria-label="Keys (?)">' + IC.keys + 'Keys</button>' +
+      '<button type="button" data-act-print>' + IC.print + 'Print</button><button type="button" data-act-reset>' + IC.reset + 'Start over</button></div>';
+    $('rail').innerHTML = railHTML() + foot;
+    $('dSB').innerHTML = (D.cut ? '<div class="seg" role="group" aria-label="Version">' + $('modeSeg').innerHTML + '</div>' : '') +
+      '<div class="seg" role="group" aria-label="View"><button type="button" data-view="stage">Stage</button><button type="button" data-view="sheet">Sheet</button></div>' +
+      '<div class="drail">' + railHTML() + '</div>' + foot.replace('rl-foot', 'rl-foot" style="margin-top:8px');
+  }
+
+  /* ---------- pictures ---------- */
+  function thumbOf(s) { return s && s.thumb && D.thumbs[s.thumb] ? D.thumbs[s.thumb] : null; }
+  /* a picture, framed as a phone when the screen is a phone screen */
+  function picHTML(s, src) { return isPhone(s) ? '<span class="pf"><img alt="" src="' + src + '"></span>' : '<img alt="" src="' + src + '">'; }
+
+  /* ---------- the sheet (every step, also the printed copy) ---------- */
+  function reqChips(s) {
+    return s.reqs.map(function (r) {
+      return '<span class="rq"><b>' + esc(r.id) + '</b>' + esc(r.title) + (r.cls ? '<i class="c-' + esc(r.cls) + '">' + esc(r.cls) + '</i>' : '') + '</span>';
+    }).join('');
+  }
+  function figHTML(L, cut) {
+    if (!L) { return '<figure class="sc-fig"><a aria-hidden="true" tabindex="-1"><span class="ph">' + (cut ? 'Left out of the short version' : 'Nothing open yet') + '</span></a><figcaption>No screen yet</figcaption></figure>'; }
+    var src = thumbOf(L.s), img = src ? picHTML(L.s, src) : '<span class="ph">' + esc(L.s.atLabel) + '</span>';
+    var pic = src ? '<button type="button" data-zoom="' + esc(L.s.key) + '" aria-label="Enlarge the picture: ' + esc(L.s.atLabel) + '">' + img + (L.carried ? '<span class="stay">Stays on this screen</span>' : '') + '</button>'
+      : '<a aria-hidden="true" tabindex="-1">' + img + '</a>';
+    return '<figure class="sc-fig' + (isPhone(L.s) && src ? ' phone' : '') + '">' + pic + '<figcaption>' + (L.carried ? 'Still on ' : 'Lands on <b>') + esc(L.s.atLabel) + (L.carried ? '' : '</b>') +
+      (isPhone(L.s) ? ', on a phone' : '') + '. <a href="' + esc(hrefFor(L.s.at)) + '" target="dc-demo" data-openlink="1" data-key="' + esc(L.s.key) + '" aria-label="Open in the prototype: ' + esc(L.s.atLabel) + '">Open</a></figcaption></figure>';
+  }
+  function answerText(d) { var a = S.answers[d.key] || {}; return [a.pick, a.text].filter(function (x) { return x && String(x).trim(); }).join('. '); }
+  function decHTML(d, cls) {
+    var at = answerText(d);
+    return '<div class="' + cls + '"><b>' + esc(d.q) + '</b>' + (d.options.length ? '<div class="opts">' + d.options.map(function (o) {
+      return '<span class="opt' + (o === d.suggest ? ' sug' : '') + '">' + esc(o) + (o === d.suggest ? ', our suggestion' : '') + '</span>';
+    }).join('') + '</div>' : '') + '<span class="ans" data-ans-show="' + esc(d.key) + '"' + (at ? '' : ' hidden') + '><b>Their answer:</b> <span>' + esc(at) + '</span></span></div>';
+  }
+  /* An open decision the presenter can answer: pick an option, or type their words. */
+  function decEdit(d, compact) {
+    var a = S.answers[d.key] || {};
+    return '<div class="dcard"><span class="dk">' + esc(d.id || 'Still to decide') + '</span><b>' + esc(d.q) + '</b>' +
+      (d.options.length ? '<div class="opts" role="group" aria-label="Their answer to: ' + esc(d.q) + '">' + d.options.map(function (o) {
+        return '<button type="button" class="opt" data-pick="' + esc(d.key) + '" data-val="' + esc(o) + '" aria-pressed="' + (a.pick === o) + '">' + esc(o) +
+          (o === d.suggest ? ' <span class="sg">(our suggestion)</span>' : '') + '</button>';
+      }).join('') + '</div>' : '') +
+      (compact && d.options.length ? '' : '<label class="dtext"><span class="sr">Their answer to: ' + esc(d.q) + ', in their words</span><input type="text" data-dtext="' + esc(d.key) + '" value="' + esc(a.text || '') +
+      '" placeholder="' + (d.options.length ? 'Their words, or another answer' : 'Their answer') + '" autocomplete="off"></label>') + '</div>';
+  }
+  function buildSheet() {
+    var q = seq(), vp = vparts(), pm = plans(q), c = D.checks || {}, cov = c.coverage, h = '';
+    h += '<div class="print-band"><span id="printMark"></span><span>Presenter run-sheet. Internal.</span></div>';
+    h += '<span class="sh-tag">Internal: keep this on your own screen, never share it</span><h1>' + esc(D.title) + '</h1>';
+    var meta = [D.customer];
+    if (D.demoDate) { meta.push('Demo on ' + D.demoDate); }
+    meta.push(S.mode === 'short' ? 'Short version ' + mins(D.cut.minutes) : 'Full version ' + mins(D.minutes));
+    if (D.cut && S.mode === 'full') { meta.push('Short version ' + mins(D.cut.minutes)); }
+    if (D.prototype.version) { meta.push('Prototype version ' + D.prototype.version); }
+    h += '<div class="sh-meta">' + meta.map(function (m) { return '<span class="chip">' + esc(m) + '</span>'; }).join('') + '</div>';
+    h += '<div class="cred">' +
+      '<div><b>' + plural(q.length, 'step') + '</b><span>in ' + vp.length + ' parts, ' + esc(q.replanned ? mmss(planEnd(q)) + ' planned (re-planned from the clock)' : mins(nominal()) + ' planned') + '</span></div>' +
+      (c.linksRan === false ? '<div><b>Not checked</b><span>the ' + plural(c.linksTotal || 0, 'link') + ': the prototype was not opened when this was built, ' + esc(D.generated) + '</span></div>'
+        : '<div><b>' + (c.links || 0) + ' of ' + (c.linksTotal || 0) + '</b><span>distinct links checked' + (c.stepLinks > c.linksTotal ? ' (' + c.stepLinks + ' step links)' : '') + ' against prototype version ' + esc(D.prototype.version || 'unstamped') + ', ' + esc(D.generated) + '</span></div>') +
+      (cov && cov.withScene ? '<div><b>' + cov.shown + ' of ' + cov.withScene + '</b><span>requirements with a scene in the prototype are on screen</span></div>'
+        : '<div><b>' + D.questions.length + '</b><span>likely questions, answered</span></div>') +
+      '<div><b>' + (c.pictures || 0) + '</b><span>screen pictures, taken from the prototype itself' + (c.targets ? ', ' + c.targets + ' ringed where the DO points' : '') + '</span></div></div>';
+    if (!D.prototype.found) { h += '<p class="warn">The prototype file was not next to this run-sheet when it was built, so the links may not open anything. Keep both files in the same folder.</p>'; }
+
+    h += '<section class="sec" id="before" aria-labelledby="beforeH"><h2 class="sec-h" id="beforeH">Before you start</h2><ul class="check">' +
+      D.before.map(function (b, i) { return '<li><label><input type="checkbox" data-tick="' + i + '"' + (S.ticks[i] ? ' checked' : '') + '><span>' + fmt(b) + '</span></label></li>'; }).join('') + '</ul></section>';
+
+    vp.forEach(function (p) {
+      var wl;
+      if (p.persona || p.roleName) {
+        wl = 'Signed in as <b>' + esc(p.persona || p.roleName) + '</b>' + (p.persona && p.roleName ? ', ' + esc(p.roleName) : '') + '.';
+        if (p.home) { wl += ' Opens on <b>' + esc(p.home) + '</b>.'; }
+        if (p.sees && p.sees.length) { wl += ' Sees ' + esc(list(p.sees)) + '.'; }
+      } else { wl = 'Nobody is signed in for this part.'; }
+      var chips = '<span class="chip">' + esc(mins(planned(p, pm))) + '</span>';
+      if (D.cut && S.mode === 'full') { chips += p.inCut ? '<span class="chip cut">Short version: ' + esc(mins(p.cutMinutes)) + '</span>' : '<span class="chip">Not in the short version</span>'; }
+      /* the heading and the first step travel together, so a heading never ends a printed page alone */
+      h += '<section class="sp" id="part-' + esc(p.id) + '" aria-labelledby="ph-' + esc(p.id) + '"><div class="sp-lead"><div class="sp-head"><div><div class="sp-k">Part ' + p.n + '</div><h2 id="ph-' + esc(p.id) + '">' + esc(p.title) + '</h2></div>' +
+        '<div class="sp-chips">' + chips + '</div><p class="sp-who">' + wl + '</p></div>';
+      p.steps.forEach(function (s, i) {
+        var k = -1;
+        for (var j = 0; j < q.length; j++) { if (q[j].p.id === p.id && q[j].i === i) { k = j; break; } }
+        var x = k >= 0 ? q[k] : null, cut = !x, num = p.n + '.' + (i + 1), xl = '';
+        if (x) {
+          var w = who(q, k), pw = k > 0 ? who(q, k - 1) : null;
+          if (w.cross && (!pw || pw.role !== w.role)) { xl = '<p class="sc-x">Change of person: this link signs in as <b>' + esc(w.persona || w.roleName) + '</b>' + (w.persona && w.roleName ? ', ' + esc(w.roleName) : '') + '.</p>'; }
+          else if (!w.cross && pw && pw.cross && !firstOf(q, k) && w.persona) { xl = '<p class="sc-x">Back to <b>' + esc(w.persona) + '</b>, ' + esc(w.roleName) + (s.at ? '. The link signs in as ' + esc(w.persona) + ' again.' : '.') + '</p>'; }
+        } else if (s.role) { xl = '<p class="sc-x">Change of person: this link signs in as <b>' + esc(s.persona || s.roleName) + '</b>.</p>'; }
+        var when = x ? mmss(x.start) + ' to ' + mmss(x.end) : 'Left out of the short version';
+        var chipsS = (S.mode === 'full' && D.cut && s.skipShort ? ' <span class="chip skip">Cut in the short version</span>' : '') +
+          (s.live ? ' <span class="chip lv">Live</span>' : '') + (isPhone(s) ? ' <span class="chip ph">Phone</span>' : '');
+        h += '<article class="sc' + (cut ? ' cut' : '') + '" id="sc-' + esc(p.id) + '-' + i + '"' + (cut ? '' : ' data-part="' + esc(p.id) + '" data-i="' + i + '"') + ' aria-label="Step ' + num + (cut ? ', left out of the short version' : '') + '"><div class="sc-main">' +
+          '<div class="sc-head"><span class="sc-n">' + num + '</span><h3>' + fmt(s.title || '') + '</h3><span class="sc-time">' + when + chipsS + '</span></div>' + xl +
+          (s['do'] ? '<div class="sc-do"><span class="t">DO</span><span>' + fmt(s['do']) + (s.live ? ' <em class="sc-live">Live. If it fails, Do it for me opens the result.</em>' : '') + '</span></div>' : '') +
+          (s.look ? '<p class="sc-look"><b>On screen: look for</b>' + fmt(s.look) + '</p>' : '') +
+          (s.say.length ? '<div class="sc-say">' + s.say.map(function (t) { return '<p>' + fmt(t) + '</p>'; }).join('') + '</div>' : '') +
+          (s.note ? '<p class="sc-note">For you only: ' + fmt(s.note) + '</p>' : '') +
+          s.ask.map(function (a) { return '<p class="sc-ask"><b>Ask the room:</b> ' + fmt(a) + '</p>'; }).join('') +
+          (s.reqs.length ? '<div class="sc-reqs">' + reqChips(s) + '</div>' : '') +
+          '</div>' + figHTML(x ? landing(q, k) : (s.at ? { s: s, carried: false } : null), cut) + '</article>';
+        if (i === 0) { h += '</div>'; }
+      });
+      h += '</section>';
+    });
+
+    h += '<section class="sec" id="questions" aria-labelledby="qH"><h2 class="sec-h" id="qH">Likely questions</h2><dl class="qa">' +
+      D.questions.map(function (x) { return '<div><dt>' + fmt(x.q) + '</dt><dd>' + fmt(x.a) + '</dd></div>'; }).join('') + '</dl>';
+    if (D.decisions && D.decisions.length) {
+      h += '<h3 class="sec-h3">Still to decide: ask them</h3><div class="dec">' + D.decisions.map(function (d) { return decHTML(d, ''); }).join('') + '</div>';
+    }
+    h += '</section>';
+    h += '<section class="sec" id="recovery" aria-labelledby="rH"><h2 class="sec-h" id="rH">If something goes wrong</h2><table class="rec"><thead><tr><th scope="col">If this happens</th><th scope="col">Do this</th></tr></thead><tbody>' +
+      D.recovery.map(function (r) { return '<tr><td>' + fmt(r['if']) + '</td><td>' + fmt(r.then) + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    h += '<p class="foot">Built on ' + esc(D.generated) + ' from the presenter script' + (D.prototype.version ? ', for prototype version ' + esc(D.prototype.version) : '') +
+      '. The pictures are the prototype itself, opened at each link; a ring marks where the DO points. The Demo Script carries the same words. To change the wording, change the script and rebuild this page; do not edit it by hand. All data in the prototype is fictional.</p>';
+    $('shIn').innerHTML = h;
+    mark($('printMark'));
+  }
+
+  /* ---------- the stage (one step) ---------- */
+  function signinHTML(cls, name, body) {
+    return '<div class="signin' + (cls ? ' ' + cls : '') + '"><span class="av" aria-hidden="true">' + esc(initials(name)) + '</span><span>' + body + '</span></div>';
+  }
+  /* the four close moves, as short one-line chips (the full wording is their tooltip) */
+  function closeMoves() {
+    var nd = D.decisions.length;
+    return [['Play back what mattered', 'Play back the two or three things they said matter most'],
+      nd ? ['Ask the ' + (nd === 1 ? 'open decision' : nd + ' open decisions'), 'Ask the ' + (nd === 1 ? 'open decision' : nd + ' open decisions') + ' and pick their answers']
+        : ['Ask what they want next', 'Ask what they would want to see next'],
+      ['Agree next step, owner, when', 'Agree the next step, who owns it and when'],
+      ['Thank them, stop sharing', 'Thank the room, then stop sharing']];
+  }
+  /* The steps of this part as pictures, under SAY when the screen has room for them (a big
+     screen): where you are in the part and what comes next, one click to any of them. */
+  function stripHTML(q, k) {
+    var p = q[k].p, js = [];
+    q.forEach(function (x, j) { if (x.p.id === p.id) { js.push(j); } });
+    if (js.length < 2 || !hasPics(q)) { return ''; }
+    var at = js.indexOf(k), from = Math.max(0, Math.min(at - 2, js.length - 6)), win = js.slice(from, from + 6);
+    var h = '<section class="pstrip" aria-label="Part ' + p.n + ', step by step"><div class="a-h"><span>Part ' + p.n + ', step by step</span><em>Step ' + (at + 1) + ' of ' + js.length + ' in this part</em></div><ol class="ps">';
+    win.forEach(function (j) {
+      var x = q[j], L = landing(q, j), src = L ? thumbOf(L.s) : null, num = x.p.n + '.' + (x.i + 1), ph = L && isPhone(L.s) && src, t = plain(x.s.title), st = j < k ? ' done' : (j === k ? ' cur' : '');
+      h += '<li><button type="button" class="sbc psc' + st + '" data-goto="' + j + '" aria-label="' + (j === k ? 'This step, ' : 'Go to step ') + num + ', ' + esc(t) + '"><span class="sbp' + (ph ? ' phone' : '') + (L && L.carried ? ' carried' : '') + '">' +
+        (src ? picHTML(L.s, src) : '') + (j === k ? '<i class="now">Now</i>' : '') + '</span><span class="sbt"><b>' + num + '</b>' + esc(t) + '</span></button></li>';
+    });
+    return h + '</ol></section>';
+  }
+  var SIZES = ['xl', 'l', 'm', 's', 'xs'];
+  function renderStage() {
+    var q = seq(), k = curIdx(q), main = $('stMain'), aside = $('stAside');
+    main.className = 'st-main'; aside.className = 'st-aside';
+    if (k < 0) { renderPre(q, main, aside); tick(); fit(); return; }
+    if (k >= q.length) { renderEnd(q, main, aside); tick(); fit(); return; }
+    var x = q[k], p = x.p, s = x.s, prev = k > 0 ? q[k - 1] : null, n = p.n + '.' + (x.i + 1);
+    var w = who(q, k), pw = prev ? who(q, k - 1) : null, first = firstOf(q, k), close = isClose(p);
+    var h = '<div class="crumbs"><span class="k' + (close ? ' close' : '') + '">' + (close ? 'How to close' : 'Part ' + p.n + ' of ' + D.parts.length) + '</span><span class="cp" title="' + esc(p.title) + '">' + esc(p.title) + '</span>' +
+      (w.persona ? '<span class="who' + (w.cross ? ' xr' : '') + '" title="' + esc(whoText(w)) + '"><span class="av" aria-hidden="true">' + esc(initials(w.persona)) + '</span><span class="wt">' + esc(whoText(w)) + (w.cross ? ' <em>for this step</em>' : '') + '</span></span>' : '') +
+      (S.mode === 'full' && D.cut && s.skipShort ? '<span class="cutnote">Cut in the short version</span>' : '') +
+      '<span class="of">Step ' + (k + 1) + ' of ' + q.length + '</span></div>';
+    if (w.persona && !w.cross && first && (!pw || pw.role !== w.role)) {
+      h += signinHTML('', w.persona, '<b>New sign-in: ' + esc(whoText(w)) + '.</b> ' + (s.at ? 'The link signs in for you.' : 'Sign in from the prototype.') + (p.sees && p.sees.length ? ' This role sees ' + esc(list(p.sees)) + '.' : ''));
+    } else if (w.cross && (!pw || pw.role !== w.role)) {
+      var back = k + 1 < q.length && q[k + 1].p.id === p.id && !who(q, k + 1).cross;
+      h += signinHTML('xr', w.persona || w.roleName, '<b>This link signs in as ' + esc(whoText(w)) + '.</b> ' + (p.persona ? 'Not ' + esc(p.persona) + ' for this step; the' : 'The') + ' link does it for you.' +
+        (back ? ' The next step goes back to ' + esc(p.persona) + '.' : ''));
+    } else if (!w.cross && pw && pw.cross && !first && w.persona) {
+      h += signinHTML('', w.persona, '<b>Back to ' + esc(whoText(w)) + '.</b> ' + (s.at ? 'The link signs in as ' + esc(w.persona) + ' again.' : 'Sign in as ' + esc(w.persona) + ' again from the prototype.'));
+    }
+    var nw = words(s.say), size = nw <= 32 ? 'xl' : (nw <= 60 ? 'l' : 'm');
+    h += '<h1 class="st-title" id="stTitle"><span class="num">' + n + '</span><span>' + fmt(s.title || 'Step ' + n) + '</span></h1>';
+    if (s['do']) {
+      h += '<div class="docard"><span class="dotag">DO</span><div class="dobody"><p>' + fmt(s['do']) + '</p>' +
+        (s.live ? '<div class="live"><b>Live</b><span>You do it in the prototype. If it fails, ' + (touch() ? 'tap <strong>Do it for me</strong>' : 'press <kbd>F</kbd>, Do it for me') + ': it shows the result.</span></div>' : '') + '</div></div>';
+    }
+    if (s.look) { h += '<p class="look"><b>On screen: look for</b><span>' + fmt(s.look) + '</span></p>'; }
+    h += s.say.length ? '<div class="say ' + size + '" data-size="' + size + '"><span class="lbl">Say</span>' + s.say.map(function (t) { return '<p>' + fmt(t) + '</p>'; }).join('') + '</div>'
+      : '<div class="say m empty" data-size="m"><span class="lbl">Say</span><p>Nothing to say here. Let the screen do the work.</p></div>';
+    if (close) {
+      h += '<section class="closer" aria-label="How to close"><div class="closer-h"><b>How to close</b><span id="closeLeft"></span></div><ul class="moves">' +
+        closeMoves().map(function (m, i) { return '<li><label title="' + esc(m[1]) + '"><input type="checkbox" data-move="' + i + '"' + (S.moves[i] ? ' checked' : '') + ' aria-label="' + esc(m[1]) + '"><span aria-hidden="true">' + esc(m[0]) + '</span></label></li>'; }).join('') + '</ul></section>';
+    }
+    if (s.note) { h += '<div class="note"><b>For you only</b><span>' + fmt(s.note) + '</span></div>'; }
+    s.ask.forEach(function (a) { h += '<div class="ask"><b>Ask the room:</b> ' + fmt(a) + '</div>'; });
+    h += stripHTML(q, k);
+    main.innerHTML = h;
+
+    var L = landing(q, k), a = '', live = !!(L && !L.carried && L.s.live);
+    if (close && D.decisions.length) {
+      a += '<div><div class="a-h"><span>Ask now</span><em>pick their answer</em></div><div class="dlist">' + D.decisions.map(function (d) { return decEdit(d, true); }).join('') + '</div></div>';
+    }
+    a += '<figure class="lands"><div class="a-h"><span>' + (L && L.carried ? 'Still on' : (live ? 'After the DO' : 'Lands on')) + '</span><em>' +
+      (L ? (L.carried ? 'this step has no new link' : (live ? 'what the room should see' : (isPhone(L.s) ? 'on a phone' : 'the prototype at this link'))) : '') + '</em></div>';
+    if (L) {
+      var src = thumbOf(L.s), ph = isPhone(L.s);
+      a += src ? '<button type="button" class="thumb' + (L.carried ? ' carried' : '') + (ph ? ' phone' : '') + '" data-zoom="' + esc(L.s.key) + '" aria-label="Enlarge the picture: ' + esc(L.s.atLabel) + '">' + picHTML(L.s, src) +
+          (L.carried ? '<span class="stay">Stays on this screen</span>' : '') + '<span class="zoomhint" aria-hidden="true">' + IC.zoom + 'Full size' + (touch() ? '' : ' (Z)') + '</span></button>'
+        : '<div class="thumb noimg"><span class="ph">' + IC.screen + '<span>No picture of this screen yet. Rebuild the run-sheet next to the prototype to add one.</span></span></div>';
+      a += '<figcaption>' + esc(L.s.atLabel) + '<small>' + esc(L.s.atWho ? 'Signed in as ' + L.s.atWho : 'Nobody signed in') + (L.s.target && src ? '. The ring marks where the DO points.' : '') + '</small></figcaption>';
+      a += '<a class="openbtn" href="' + esc(hrefFor(L.s.at)) + '" target="dc-demo" data-openlink="1" data-key="' + esc(L.s.key) + '">' + (live ? IC.hand + 'Do it for me <kbd aria-hidden="true">F</kbd>' : IC.open + (L.carried ? 'Open it again' : 'Open in the prototype') + ' <kbd aria-hidden="true">Enter</kbd>') + '</a>';
+    } else {
+      a += '<div class="thumb noimg"><span class="ph">' + IC.screen + '<span>No screen opened yet</span></span></div>';
+    }
+    a += '</figure>';
+    if (s.reqs.length) { a += '<div class="shows"><div class="a-h"><span>Shows</span><em>from the requirements</em></div><div class="chips">' + reqChips(s) + '</div></div>'; }
+    a += '<div><div class="a-h"><span>Timing</span><em>' + esc(S.mode === 'short' ? 'short version' + (q.replanned ? ', re-planned' : '') : 'full version') + '</em></div><div class="tm" id="timing"></div></div>';
+    aside.innerHTML = a;
+    tick();
+    fit();
+  }
+  /* Keep everything above the dock, with no page scroll: tighter spacing first, then a smaller SAY,
+     then the close chips and the "look for" go compact, then the smallest SAY. In the aside a
+     shorter picture first, then smaller decision cards, then no caption, no picture, no requirement
+     chips; the timing tiles are the last thing standing. Wide screens only. */
+  function fit() {
+    var main = $('stMain'), root = document.documentElement;
+    if (S.view !== 'stage' || narrow() || !main.firstElementChild) { root.style.removeProperty('--fs'); root.classList.remove('fitted'); return; }
+    if (window.scrollY) { window.scrollTo(0, 0); }
+    root.style.removeProperty('--fs');
+    bars();
+    var o = fitOnce();
+    /* Big type is as big as this screen allows: when even the smallest layout would run under the
+       dock, the type steps down a pixel at a time, never below the normal size for this screen. */
+    if (S.big && o > 0) {
+      root.classList.remove('big');
+      var floor = parseFloat(getComputedStyle(root).fontSize) || 16;
+      root.classList.add('big');
+      for (var px = Math.floor(parseFloat(getComputedStyle(root).fontSize)) - 1; o > 0 && px >= floor; px--) {
+        root.style.setProperty('--fs', px + 'px');
+        bars();
+        o = fitOnce();
+      }
+    }
+    /* Once it fits, the page never shows a scrollbar: a scrollbar would narrow the stage, rewrap
+       the text and undo the fit it was measured against. */
+    root.classList.toggle('fitted', o <= 0);
+  }
+  /* the sticky bars' real heights, so the stage and the rail take exactly what is left */
+  function bars() {
+    var root = document.documentElement, t = $('top').getBoundingClientRect().height, d = document.querySelector('.dock').getBoundingClientRect().height;
+    root.style.setProperty('--top-h', t + 'px');
+    if (d) { root.style.setProperty('--dock-h', d + 'px'); }
+  }
+  function fitOnce() {
+    var main = $('stMain'), aside = $('stAside');
+    var limit = window.innerHeight - document.querySelector('.dock').offsetHeight;
+    /* the last block that is shown decides; a hidden one has no box */
+    function over(el) {
+      var c = el.lastElementChild;
+      while (c && !c.getClientRects().length) { c = c.previousElementSibling; }
+      return c ? Math.ceil(c.getBoundingClientRect().bottom + parseFloat(getComputedStyle(el).paddingBottom) - limit) : 0;
+    }
+    ['tight', 'tighter', 'tightest'].forEach(function (c) { main.classList.remove(c); });
+    each('.dcard[hidden]', function (c) { c.hidden = false; });
+    each('.dmore', function (m) { m.parentNode.removeChild(m); });
+    /* Too many open decisions for the screen: the first ones stay, the rest are one tap away in
+       Questions, which lists every decision with the same answer buttons. */
+    function capDecisions(box, list) {
+      if (!list || !list.getClientRects().length || over(box) <= 0) { return; }
+      var cards = list.querySelectorAll('.dcard'), more = document.createElement('button'), nh = 0;
+      more.type = 'button'; more.className = 'dmore'; more.setAttribute('data-open', 'dQ');
+      list.appendChild(more);
+      for (var ci = cards.length - 1; ci >= 0 && over(box) > 0; ci--) {
+        cards[ci].hidden = true; nh++;
+        more.textContent = (nh === cards.length ? plural(nh, 'open decision') : plural(nh, 'more open decision')) + ': answer in Questions' + (touch() ? '' : ' (Q)');
+      }
+      if (!nh) { list.removeChild(more); }
+    }
+    /* the part strip is a bonus for a big screen: it goes first */
+    var strip = main.querySelector('.pstrip');
+    if (strip) { strip.classList.remove('off'); if (over(main) > 0) { strip.classList.add('off'); } }
+    var story = main.querySelector('.story');
+    if (story) {
+      story.classList.remove('mid', 'brief', 'compact', 'off');
+      if (over(main) > 0) { story.classList.add('mid'); }
+      if (over(main) > 0) { story.classList.add('brief'); }
+      if (over(main) > 0) { story.classList.remove('mid'); story.classList.add('compact'); }
+      if (over(main) > 0) { story.classList.add('off'); }
+    }
+    /* before you start: the small film in the side column only when the big storyboard is off */
+    var film = aside.querySelector('.film');
+    if (film) { film.classList.toggle('off', !!(story && !story.classList.contains('off'))); }
+    var say = main.querySelector('.say[data-size]'), i = -1;
+    if (say) { SIZES.forEach(function (c) { say.classList.remove(c); }); i = SIZES.indexOf(say.getAttribute('data-size')); say.classList.add(SIZES[i]); }
+    function sayDown(stop) { while (say && i >= 0 && i < stop && over(main) > 0) { say.classList.remove(SIZES[i]); i++; say.classList.add(SIZES[i]); } }
+    if (over(main) > 0) { main.classList.add('tight'); }
+    sayDown(SIZES.indexOf('s'));
+    if (over(main) > 0) { main.classList.add('tighter'); }
+    sayDown(SIZES.length - 1);
+    if (over(main) > 0) { main.classList.add('tightest'); }
+    capDecisions(main, main.querySelector('.dgrid'));
+
+    ['tight', 'dsmall', 'nocap', 'nothumb', 'noshows', 'nolands', 'mini', 'castmini', 'statmini', 'nocast', 'nofilm'].forEach(function (c) { aside.classList.remove(c); });
+    var th = aside.querySelector('.thumb:not(.noimg)');
+    if (th) { th.style.height = ''; th.style.aspectRatio = ''; }
+    function shrink(min) { var o = over(aside); if (o > 0 && th) { var hh = th.getBoundingClientRect().height; th.style.aspectRatio = 'auto'; th.style.height = Math.max(min, Math.floor(hh - o)) + 'px'; } }
+    if (over(aside) > 0) { aside.classList.add('tight'); }
+    /* before you start: the people go to one line each, then the checks, then the people go */
+    if (over(aside) > 0 && aside.querySelector('.cast')) { aside.classList.add('castmini'); }
+    if (over(aside) > 0 && aside.querySelector('.chk')) { aside.classList.add('statmini'); }
+    if (over(aside) > 0 && aside.querySelector('.cast')) { aside.classList.add('nocast'); }
+    if (over(aside) > 0 && film && !film.classList.contains('off')) { aside.classList.add('nofilm'); }
+    shrink(th && th.classList.contains('phone') ? 200 : 150);
+    if (over(aside) > 0 && aside.querySelector('.dlist')) { aside.classList.add('dsmall'); }
+    if (over(aside) > 0) { aside.classList.add('nocap'); }
+    shrink(110);
+    if (over(aside) > 0) { aside.classList.add('noshows'); }
+    shrink(110);
+    if (over(aside) > 0 && th) { th.style.height = ''; th.style.aspectRatio = ''; aside.classList.add('mini'); }
+    if (over(aside) > 0 && th) { aside.classList.remove('mini'); aside.classList.add('nothumb'); }
+    if (over(aside) > 0 && aside.querySelector('.dlist')) { aside.classList.add('nolands'); }
+    capDecisions(aside, aside.querySelector('.dlist'));
+    return Math.max(over(main), over(aside), document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function storyHTML(q) {
+    if (!q.length || !hasPics(q)) { return ''; }
+    var h = '<section class="story" aria-label="Every step at a glance"><div class="a-h"><span>The demo at a glance</span><em>' + plural(q.length, 'step') + ', in order. Choose one to go there.</em></div><ol class="sb">';
+    q.forEach(function (x, k) {
+      var L = landing(q, k), src = L ? thumbOf(L.s) : null, num = x.p.n + '.' + (x.i + 1), ph = L && isPhone(L.s) && src;
+      h += '<li><button type="button" class="sbc" data-goto="' + k + '" title="' + esc(num + ' ' + plain(x.s.title)) + '" aria-label="Go to step ' + num + ', ' + esc(plain(x.s.title)) + '"><span class="sbp' + (ph ? ' phone' : '') + (L && L.carried ? ' carried' : '') + '">' +
+        (src ? picHTML(L.s, src) : '') + (firstOf(q, k) ? '<i class="pk"><span class="pkw">Part </span>' + x.p.n + '</i>' : '') + '</span>' +
+        '<span class="sbt"><b>' + num + '</b><span class="tt">' + esc(plain(x.s.title)) + '</span></span></button></li>';
+    });
+    return h + '</ol></section>';
+  }
+  /* The demo at a glance, small enough for the side column: every step's screen in run order,
+     a part's first step marked in red. Shown when the big storyboard has no room. */
+  /* pictures are only worth a strip when there are pictures */
+  function hasPics(q) { for (var k = 0; k < q.length; k++) { var L = landing(q, k); if (L && thumbOf(L.s)) { return true; } } return false; }
+  function filmHTML(q) {
+    if (!q.length || !hasPics(q)) { return ''; }
+    var h = '<section class="film" aria-label="The demo at a glance"><div class="a-h"><span>The demo at a glance</span><em>' + plural(q.length, 'step') + (S.mode === 'short' ? ', short version' : '') + '</em></div><ol class="fl">';
+    q.forEach(function (x, k) {
+      var L = landing(q, k), src = L ? thumbOf(L.s) : null, num = x.p.n + '.' + (x.i + 1), ph = L && isPhone(L.s) && src, t = plain(x.s.title);
+      h += '<li><button type="button" class="flc' + (firstOf(q, k) ? ' pk' : '') + '" data-goto="' + k + '" title="' + esc(num + ' ' + t) + '" aria-label="Go to step ' + num + ', ' + esc(t) + '"><span class="flp' + (ph ? ' phone' : '') + (L && L.carried ? ' carried' : '') + '">' +
+        (src ? picHTML(L.s, src) : '') + '</span><i aria-hidden="true">' + num + '</i></button></li>';
+    });
+    return h + '</ol></section>';
+  }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  /* Who the presenter signs in as, in the order they appear: a part's own person by part, a
+     change of person by step. */
+  function castHTML(q) {
+    var people = [], by = {};
+    q.forEach(function (x, k) {
+      var w = who(q, k), id = w.role || w.persona;
+      if (!id || !(w.persona || w.roleName)) { return; }
+      var c = by[id];
+      if (!c) { c = by[id] = { w: w, parts: [], steps: [], phone: false }; people.push(c); }
+      if (w.cross) { c.steps.push(x.p.n + '.' + (x.i + 1)); } else if (c.parts.indexOf(String(x.p.n)) < 0) { c.parts.push(String(x.p.n)); }
+      if (isPhone(x.s)) { c.phone = true; }
+    });
+    if (!people.length) { return ''; }
+    var h = '<section class="cast" aria-label="Who you sign in as"><div class="a-h"><span>Who you sign in as</span><em>' + plural(people.length, 'person', 'people') + ', in order</em></div><ul class="cl">';
+    people.forEach(function (c) {
+      var w = c.w, where = [];
+      if (c.parts.length) { where.push((c.parts.length === 1 ? 'Part ' : 'Parts ') + list(c.parts)); }
+      if (c.steps.length) { where.push((c.parts.length ? 'step ' : 'Step ') + list(c.steps) + ', by its link'); }
+      h += '<li><span class="av' + (c.steps.length && !c.parts.length ? ' xr' : '') + '" aria-hidden="true">' + esc(initials(w.persona || w.roleName)) + '</span><span class="ct"><b>' + esc(w.persona || cap(w.roleName)) + '</b><small>' +
+        esc((w.persona && w.roleName ? cap(w.roleName) + '. ' : '') + where.join(', ') + (c.phone ? ', on a phone' : '') + '.') + '</small></span></li>';
+    });
+    return h + '</ul></section>';
+  }
+  function renderPre(q, main, aside) {
+    var vp = vparts(), done = countTicks();
+    main.innerHTML = '<div class="pre"><div class="kick" id="preKick">Before you start: ' + done + ' of ' + D.before.length + ' ready</div><h1>' + esc(D.title) + '</h1>' +
+      '<p class="sub">' + esc(D.customer) + (D.demoDate ? ', demo on ' + esc(D.demoDate) : '') + '. ' + esc(q.replanned ? mmss(planEnd(q)) + ' (re-planned)' : mins(nominal())) + ' in ' + vp.length + ' parts and ' + plural(q.length, 'step') +
+      (S.mode === 'short' ? ': the short version.' : (D.cut ? '. If time runs short, the ' + esc(mins(D.cut.minutes)) + ' version is ' + (narrow() ? 'under Steps.' : (touch() ? 'a tap away: Short, at the top.' : 'one key away (S).')) : '.')) + '</p>' +
+      '<ul class="check">' + D.before.map(function (b, i) { return '<li><label><input type="checkbox" data-tick="' + i + '"' + (S.ticks[i] ? ' checked' : '') + '><span>' + fmt(b) + '</span></label></li>'; }).join('') + '</ul>' +
+      '<button type="button" class="go" id="goBtn">' + IC.play + 'Start the demo and the clock</button><span class="go-hint">' + (touch() ? 'or tap Next to look at step 1 first' : 'or press <kbd>&rarr;</kbd> to look at step 1 first') + '</span></div>' +
+      storyHTML(q);
+    var c = D.checks || {}, cov = c.coverage;
+    var a = filmHTML(q) + castHTML(q);
+    a += '<div class="chk"><div class="a-h"><span>Checked when this was built</span><em>' + esc(D.generated) + '</em></div><div class="stats">' +
+      (c.linksRan === false ? '<div class="stat warn"><b>Not checked</b><span>the ' + plural(c.linksTotal || 0, 'link') + ': the prototype was not opened when this was built</span></div>'
+        : '<div class="stat"><b>' + (c.links || 0) + ' of ' + (c.linksTotal || 0) + '</b><span>distinct links open a real screen, role and scene' + (c.stepLinks > c.linksTotal ? ' (' + c.stepLinks + ' step links)' : '') + '</span></div>') +
+      (cov && cov.withScene ? '<div class="stat"><b>' + cov.shown + ' of ' + cov.withScene + '</b><span>requirements with a scene are on screen</span></div>' : '') +
+      '<div class="stat"><b>' + (c.pictures || 0) + '</b><span>screen pictures from the prototype' + (c.targets ? ', ' + c.targets + ' ringed' : '') + '</span></div>' +
+      (D.prototype.version ? '<div class="stat"><b>v' + esc(D.prototype.version) + '</b><span>the prototype version these match</span></div>' : '<div class="stat warn"><b>No version</b><span>read from the prototype; rebuild beside it</span></div>') + '</div></div>';
+    aside.innerHTML = a;
+  }
+  /* The finish rows: every part of this version, plus any part or time timed outside it. The
+     seconds are shared out so the parts add up to the clock exactly, and the plans come from the
+     same run order as the total, so the over and under figures add up too. */
+  function finishRows(q) {
+    var pm = plans(q), te = secs(elapsed()), ids = [];
+    if (secs(partElapsed('_pre')) > 0 || pm._pre) { ids.push('_pre'); }
+    D.parts.forEach(function (p) { if (inMode(p) || secs(partElapsed(p.id)) > 0 || pm[p.id]) { ids.push(p.id); } });
+    var raw = ids.map(function (id) { return Math.max(0, partElapsed(id)); }), fl = raw.map(function (v) { return Math.floor(v / 1000); });
+    var extra = te - fl.reduce(function (s, v) { return s + v; }, 0), byFrac = raw.map(function (v, i) { return i; });
+    byFrac.sort(function (x, y) { return (raw[y] % 1000) - (raw[x] % 1000); });
+    for (var j = 0; j < byFrac.length && extra > 0; j++) { if (raw[byFrac[j]] > 0) { fl[byFrac[j]]++; extra--; } }
+    for (j = byFrac.length - 1; j >= 0 && extra < 0; j--) { if (fl[byFrac[j]] > 0) { fl[byFrac[j]]--; extra++; } }
+    return ids.map(function (id, i) {
+      var p = id === '_pre' ? null : partById(id);
+      return { id: id, n: p ? p.n : '', title: p ? p.title : 'Before the first step, clock running', out: !!p && !inMode(p), a: fl[i], pl: Math.round((pm[id] || 0) / 1000), before: doneBefore(q, id) };
+    });
+  }
+  function deltaText(r) {
+    var d = r.a - r.pl;
+    if (!r.a) { return r.before ? 'Skipped' : 'Not timed'; }
+    if (!r.pl) { return 'Outside the plan'; }
+    if (r.before && d === 0) { return 'Before the switch'; }
+    return d > 0 ? durS(d) + ' over' : (d < 0 ? durS(d) + ' under' : 'On the plan');
+  }
+  function replanText(q) {
+    if (!q.replanned) { return ''; }
+    var b = q.base, p = partById(b.part);
+    return 'Re-planned at ' + mmss(b.at) + ', from step ' + p.n + '.' + (b.step + 1) + ': the time used up to then counts as planned, and every step from there keeps its short-version length. The short version on its own is ' + mmssS(Math.round(D.cut.minutes * 60)) + '.';
+  }
+  /* The finish: time per part drawn like the ribbon (plan as the track, actual as the fill, red
+     stripes past the plan), the agreed next step, their answers and what they asked. */
+  function renderEnd(q, main, aside) {
+    var e = elapsed(), vp = vparts(), tp = timedParts(), rows = finishRows(q), scale = 1;
+    rows.forEach(function (r) { scale = Math.max(scale, r.a, r.pl); });
+    var bars = rows.map(function (r) {
+      var d = r.a - r.pl, pct = function (v) { return (v / scale * 100).toFixed(2) + '%'; }, cls = !r.a || !r.pl || (r.before && d === 0) ? 'idle' : (d > 0 ? 'over' : 'under');
+      return '<li' + (r.out || !r.n ? ' class="xtra"' : '') + '><span class="tn">' + (r.n ? '<i>' + r.n + '</i>' : '') + esc(r.title) + (r.out ? ' <small>not in the ' + (S.mode === 'short' ? 'short' : 'full') + ' version</small>' : '') + '</span><span class="tv ' + cls + '">' + deltaText(r) + '</span>' +
+        '<span class="tb' + (r.a ? '' : ' nt') + '" aria-hidden="true"><span class="pl" style="width:' + pct(r.pl) + '"></span>' +
+        (r.a ? '<span class="ac" style="width:' + pct(Math.min(r.a, r.pl)) + '"></span>' + (d > 0 ? '<span class="ov" style="left:' + pct(r.pl) + ';width:' + pct(d) + '"></span>' : '') + '<span class="mk" style="left:' + pct(r.pl) + '"></span>' : '') + '</span><span class="tq">' + (r.a ? mmssS(r.a) + (r.pl ? ' of ' + mmssS(r.pl) : '') : mmssS(r.pl) + ' planned') + '</span></li>';
+    }).join('');
+    var te = secs(e), tpl = secs(planEnd(q)), td = te - tpl;
+    var totTxt = !te ? 'Not timed' : (tp < vp.length ? mmssS(te) + ' on the clock, ' + tp + ' of ' + vp.length + ' parts timed' : mmssS(te) + ' of ' + mmssS(tpl) + (td > 0 ? ', ' + durS(td) + ' over' : (td < 0 ? ', ' + durS(td) + ' under' : ', on the plan')));
+    bars += '<li class="tot"><span class="tn">Total</span><span class="tv ' + (!te || tp < vp.length ? 'idle' : (td > 0 ? 'over' : 'under')) + '">' + esc(totTxt) + '</span></li>';
+    var ag = S.agreed || {}, rp = replanText(q);
+    main.innerHTML = '<div class="pre"><div class="kick">That was the last step</div><h1>Done. Thank the room.</h1><p class="sub">' +
+      (te ? 'The clock says ' + mmssS(te) + ' against a plan of ' + mmssS(tpl) + (q.replanned ? ', re-planned when you switched to the short version' : '') + '. ' : 'The clock was not running. ') +
+      'Write down the next step while it is fresh' + (D.decisions.length ? ', pick their answers' : '') + ', then copy the follow-up note.</p>' +
+      '<div class="fin-h">Agreed next step</div><div class="agree">' +
+      '<label><span>What happens next</span><input type="text" data-agree="what" value="' + esc(ag.what || '') + '" placeholder="What happens next" autocomplete="off"></label>' +
+      '<label><span>Owner</span><input type="text" data-agree="owner" value="' + esc(ag.owner || '') + '" placeholder="Owner: a role" autocomplete="off"></label>' +
+      '<label><span>When</span><input type="text" data-agree="when" value="' + esc(ag.when || '') + '" placeholder="When: a date" autocomplete="off"></label></div>' +
+      (D.decisions.length ? '<div class="dgroup"><div class="fin-h">Their answers</div><div class="dgrid">' + D.decisions.map(function (d) { return decEdit(d, false); }).join('') + '</div></div>' : '') +
+      '<label class="notes"><span>What they asked</span><textarea data-notes="1" placeholder="Questions, new asks, anything to follow up">' + esc(S.notes) + '</textarea></label>' +
+      '<div class="fin-act"><button type="button" class="go" id="copyNote">' + IC.copy + 'Copy follow-up note</button><small>Plain text: the next step, plan against actual, ' +
+      (D.decisions.length ? 'the decisions with their answers ' : '') + 'and your notes. Kept on this computer only.</small></div></div>';
+    aside.innerHTML = '<div><div class="a-h"><span>Time per part</span><em>' + esc(S.mode === 'short' ? 'short version' + (q.replanned ? ', re-planned' : '') : 'full version') + '</em></div><ol class="tpb">' + bars + '</ol>' +
+      '<div class="tpb-key" aria-hidden="true"><span><i style="border:1px solid var(--line-d)"></i>Plan</span><span><i style="background:var(--lblue)"></i>Actual</span><span><i style="background:repeating-linear-gradient(135deg,#FF8086 0 3px,#D81F26 3px 6px)"></i>Over the plan</span></div>' +
+      (rp ? '<p class="tpb-note">' + esc(rp) + '</p>' : '') + '</div>';
+  }
+  function followUp() {
+    var e = elapsed(), out = [], q = seq(), vp = vparts(), tp = timedParts(), te = secs(e), tpl = secs(planEnd(q)), td = te - tpl, ag = S.agreed || {}, rows = finishRows(q);
+    out.push(D.title + ': follow-up notes');
+    out.push([D.customer, today()].filter(Boolean).join(', '));
+    var ver = S.mode === 'short' && D.cut ? 'Short version' + (q.replanned ? ', re-planned at ' + mmss(q.base.at) + ' from step ' + partById(q.base.part).n + '.' + (q.base.step + 1) + ':' : ',') : 'Full version,';
+    out.push(ver + ' ' + mmssS(tpl) + ' planned' +
+      (!te ? ', not timed.' : (tp < vp.length ? ', ' + mmssS(te) + ' on the clock (' + tp + ' of ' + vp.length + ' parts timed).' : ', ' + mmssS(te) + ' on the clock (' + (td > 0 ? durS(td) + ' over' : (td < 0 ? durS(td) + ' under' : 'on the plan')) + ').')) +
+      (q.replanned ? ' The short version on its own is ' + mmssS(Math.round(D.cut.minutes * 60)) + '; time used before the switch counts as planned.' : ''));
+    out.push('', 'Agreed next step');
+    out.push('  What: ' + (String(ag.what || '').trim() || 'not written down'));
+    out.push('  Owner: ' + (String(ag.owner || '').trim() || 'not written down'));
+    out.push('  When: ' + (String(ag.when || '').trim() || 'not written down'));
+    out.push('', 'Time per part (plan, actual)');
+    rows.forEach(function (r) {
+      var d = r.a - r.pl;
+      out.push((r.n ? r.n + '. ' : '') + plain(r.title) + (r.out ? ' (not in the ' + (S.mode === 'short' ? 'short' : 'full') + ' version)' : '') + ': ' + mmssS(r.pl) + ' planned, ' +
+        (r.a ? mmssS(r.a) + ' actual' + (!r.pl ? ' (outside the plan)' : (r.before && d === 0 ? ' (before the switch)' : (d > 0 ? ', ' + durS(d) + ' over' : (d < 0 ? ', ' + durS(d) + ' under' : '')))) : (r.before ? 'skipped' : 'not timed')));
+    });
+    if (D.decisions.length) {
+      out.push('', 'Decisions');
+      D.decisions.forEach(function (x) {
+        var at = answerText(x);
+        out.push((x.id ? x.id + ': ' : '') + plain(x.q), '  Answer: ' + (at || 'not answered yet' + (x.suggest ? ' (our suggestion: ' + x.suggest + ')' : '')));
+      });
+    }
+    out.push('', 'What they asked', S.notes.trim() || 'Nothing written down.');
+    return out.join('\n');
+  }
+  function copyText(txt, opener) {
+    function done(ok) { toast(ok ? 'Copied. Paste it into an email or the project notes.' : 'Could not copy. Select the notes and copy them by hand.'); if (opener && opener.focus) { opener.focus(); } }
+    function fallback() {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(ta); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback); } else { fallback(); }
+  }
+
+  /* ---------- dock ---------- */
+  function renderDock() {
+    var q = seq(), k = curIdx(q), nx = k + 1, u = $('upNext'), kick = '', kick2 = '', ttl = '', cue = '', act = '', th = null, ths = null;
+    $('prevBtn').disabled = k < 0;
+    $('nextBtn').disabled = k >= q.length;
+    function about(y, j) {
+      var yw = who(q, j);
+      act = plain(y.s['do'] || y.s.say[0] || '');
+      if (y.s.live) { act = 'Live: ' + act; }
+      if (yw.cross) { cue = 'Signs in as ' + whoText(yw) + '.'; }
+      else if (isPhone(y.s) && !(j > 0 && isPhone(q[j - 1].s))) { cue = 'On a phone.'; }
+    }
+    if (k < 0) { kick = 'First up'; ttl = q[0].p.n + '.' + (q[0].i + 1) + ' ' + plain(q[0].s.title); about(q[0], 0); var L0 = landing(q, 0); if (L0) { th = thumbOf(L0.s); ths = L0.s; } }
+    else if (nx < q.length) {
+      var y = q[nx], L = landing(q, nx);
+      th = L ? thumbOf(L.s) : null; ths = L ? L.s : null;
+      kick = 'Next' + (y.p.id !== q[k].p.id ? ': Part ' + y.p.n + ', ' + y.p.title : '');
+      kick2 = y.p.id !== q[k].p.id ? 'Next: Part ' + y.p.n : '';
+      ttl = y.p.n + '.' + (y.i + 1) + ' ' + plain(y.s.title);
+      about(y, nx);
+    } else if (nx === q.length) { kick = 'Next'; ttl = 'The finish'; act = 'The next step, their answers, time per part. Then thank the room.'; }
+    else { kick = 'Finished'; ttl = 'Home goes back to the first step'; }
+    var sub = (cue + ' ' + act).trim();
+    u.innerHTML = (th ? '<span class="mini' + (isPhone(ths) ? ' phone' : '') + '">' + picHTML(ths, th) + '</span>' : '') + '<span class="ut"><span class="uk"' + (kick2 ? ' data-short="' + esc(kick2) + '"' : '') + '>' + esc(kick) + '</span><b>' + esc(ttl) + '</b>' +
+      (sub ? '<em' + (cue && act ? ' data-short="' + esc(cue) + '"' : '') + '>' + esc(sub) + '</em>' : '') + '</span>';
+    u.disabled = k >= q.length;
+    u.setAttribute('aria-label', k >= q.length ? 'Finished' : 'Go to the next step. ' + [kick, ttl, sub].filter(Boolean).map(function (x) { return x.replace(/[.:]$/, ''); }).join('. ') + '.');
+    $('driveBtn').setAttribute('aria-pressed', String(!!S.drive));
+    fitDock();
+  }
+  /* Next up never cuts a word off: the part name gives way first, then the action under the
+     title, then that whole line, then the picture; the title may take two lines. */
+  function fitDock() {
+    var u = $('upNext'), ut = u.querySelector('.ut');
+    if (!ut || !u.getClientRects().length) { return; }
+    function cut(el) { return !!el && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1); }
+    var kk = ut.querySelector('.uk'), b = ut.querySelector('b'), em = ut.querySelector('em'), mini = u.querySelector('.mini');
+    if (cut(kk) && kk.getAttribute('data-short')) { kk.textContent = kk.getAttribute('data-short'); }
+    if (em && cut(em) && em.getAttribute('data-short')) { em.textContent = em.getAttribute('data-short'); }
+    if (em && cut(em)) { em.parentNode.removeChild(em); em = null; }
+    if (cut(b) && mini) { mini.parentNode.removeChild(mini); mini = null; }
+    if (cut(b)) { b.classList.add('two'); }
+    if (cut(kk)) { kk.classList.add('two'); }
+  }
+
+  /* ---------- paint everything that moves ---------- */
+  function paint() {
+    document.body.className = 'view-' + S.view + (follower ? ' follow' : '');
+    $('stage').hidden = S.view !== 'stage';
+    $('sheet').hidden = S.view !== 'sheet';
+    document.documentElement.classList.toggle('big', !!S.big);
+    each('[data-view]', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === S.view)); });
+    each('[data-mode]', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === S.mode)); });
+    if (S.pos === 'step') { S.seen[S.part + ':' + S.step] = 1; }
+    each('.rl-step', function (el) {
+      var on = S.pos === 'step' && el.getAttribute('data-part') === S.part && +el.getAttribute('data-i') === S.step;
+      if (on) { el.setAttribute('aria-current', 'step'); } else { el.removeAttribute('aria-current'); }
+      el.classList.toggle('past', !on && !!S.seen[el.getAttribute('data-part') + ':' + el.getAttribute('data-i')]);
+    });
+    each('.rl-pre', function (el) { if (S.pos === 'pre') { el.setAttribute('aria-current', 'step'); } else { el.removeAttribute('aria-current'); } });
+    each('[data-rpart]', function (el) { el.classList.toggle('cur', S.pos === 'step' && el.getAttribute('data-rpart') === S.part); });
+    var done = countTicks();
+    each('[data-precount]', function (el) { el.textContent = done + ' of ' + D.before.length; });
+    var curPos = -1, vp = vparts();
+    vp.forEach(function (p, i) { if (p.id === S.part) { curPos = i; } });
+    each('.rseg', function (el) {
+      var id = el.getAttribute('data-part-go'), pos = -1;
+      vp.forEach(function (p, i) { if (p.id === id) { pos = i; } });
+      el.classList.toggle('cur', S.pos === 'step' && id === S.part);
+      el.classList.toggle('done', S.pos === 'end' || (S.pos === 'step' && pos < curPos));
+    });
+    each('.sc', function (el) { el.classList.toggle('cur', S.pos === 'step' && el.getAttribute('data-part') === S.part && +el.getAttribute('data-i') === S.step); });
+    renderDock(); paintClockBtn();
+    if (S.view === 'stage') { renderStage(); } else { tick(); }
+  }
+  function railScroll() {
+    var r = $('rail'), el = r.querySelector('[aria-current=step]');
+    if (!el || !r.clientHeight) { return; }
+    var rt = r.getBoundingClientRect(), et = el.getBoundingClientRect();
+    if (et.top < rt.top + 40) { r.scrollTop -= (rt.top + 40 - et.top) + 40; }
+    else if (et.bottom > rt.bottom - 70) { r.scrollTop += et.bottom - rt.bottom + 90; }
+  }
+  function announceText() {
+    var q = seq(), k = curIdx(q), t;
+    if (k < 0) { t = 'Before you start.'; }
+    else if (k >= q.length) { t = 'Finished. Time per part is on screen.'; }
+    else {
+      var x = q[k], pc = paceNow(q, k, elapsed()), w = who(q, k);
+      t = 'Step ' + (k + 1) + ' of ' + q.length + ', ' + x.p.n + '.' + (x.i + 1) + ' ' + plain(x.s.title) + '.' + (w.cross ? ' This link signs in as ' + whoText(w) + '.' : '') +
+        (isPhone(x.s) ? ' A phone screen.' : '') + (x.s['do'] ? ' Do' + (x.s.live ? ', live' : '') + ': ' + plain(x.s['do']).replace(/[.!?]?$/, '.') : '') + (pc.cls !== 'idle' ? ' ' + pc.txt + '.' : '');
+    }
+    return t;
+  }
+  function announce() { $('live').textContent = announceText(); }
+  function rebuild() { buildRibbon(); buildRail(); buildSheet(); }
+  var enterT = 0;
+  function enter() {
+    var m = $('stMain'), a = $('stAside');
+    m.classList.add('enter'); a.classList.add('enter');
+    clearTimeout(enterT); enterT = setTimeout(function () { m.classList.remove('enter'); a.classList.remove('enter'); }, 600);
+  }
+  function settleFit() { if (window.requestAnimationFrame) { requestAnimationFrame(function () { fit(); }); } }
+
+  /* ---------- moving ---------- */
+  /* returns true when arriving at the finish stopped the clock */
+  function setPos(k) {
+    var q = seq(), stopped = false;
+    bankPart();
+    if (k < 0) { S.pos = 'pre'; }
+    else if (k >= q.length) {
+      if (S.run && S.pos !== 'end') { stopClock(); stopped = true; }
+      S.pos = 'end';
+    }
+    else { S.pos = 'step'; S.part = q[k].p.id; S.step = q[k].i; }
+    if (S.run) { S.pT0 = Date.now(); }
+    return stopped;
+  }
+  function go(k, opts) {
+    opts = opts || {};
+    var q = seq(), before = curIdx(q);
+    k = Math.max(-1, Math.min(q.length, k));
+    var stopped = setPos(k);
+    save(); paint(); announce(); railScroll();
+    if (!reduce && k !== before && S.view === 'stage') { enter(); }
+    if (stopped) { toast('Clock stopped at ' + clock(elapsed()) + '. Go back a step to carry on.'); }
+    if (S.view === 'sheet' && S.pos === 'step' && !opts.noScroll) { var el = $('sc-' + S.part + '-' + S.step); if (el) { el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } }
+    if (S.view === 'stage') { window.scrollTo(0, 0); settleFit(); }
+    if (S.drive && opts.user && k >= 0 && k < q.length && k !== before) {
+      var s = q[k].s;
+      if (s.live) {
+        /* a live step: the presenter does it, so the prototype stays where it is; its target pulses */
+        if (s.target) { pulse(protoWin, s.target, false); }
+      } else if (s.at) {
+        var prevL = before >= 0 && before < q.length ? landing(q, before) : null;
+        if (!prevL || prevL.s.at !== s.at || k < before || (q[before] && q[before].s.live)) { openLink(s.at, { quiet: true, target: s.target }); }
+        else if (s.target) { pulse(protoWin, s.target, false); }
+      }
+    }
+  }
+  function step(d) { go(curIdx() + d, { user: true }); }
+  function goPart(id) {
+    var q = seq();
+    for (var k = 0; k < q.length; k++) { if (q[k].p.id === id) { go(k, { user: true }); return true; } }
+    return false;
+  }
+
+  /* ---------- the prototype window ----------
+     Every open changes the link, so the prototype always replays the screen: a new fragment
+     (&replay=n) replays a scene in the page that is already open, and a new query string (?r=...)
+     reloads the whole page from the file, for a real rebuild from scratch. The prototype ignores
+     both. A target is passed as &focus=<selector> for a prototype that rings it itself, and when
+     the run-sheet can reach the prototype window (both served from the same place, such as the
+     project's preview server) the target pulses on the shared screen. */
+  var protoWin = null;
+  function protoURL(at, o) {
+    if (o.reload || !S.rq) { S.rq = Date.now().toString(36); }
+    S.rn = (S.rn || 0) + 1;
+    var h = at || '#/';
+    h += (h.indexOf('?') >= 0 ? '&' : '?') + 'replay=' + S.rn;
+    if (o.target) { h += '&focus=' + encodeURIComponent(o.target); }
+    save();
+    return D.prototype.href + '?r=' + S.rq + h;
+  }
+  function openLink(at, o) {
+    o = o || {};
+    var old = null, w = null;
+    try { old = protoWin && !protoWin.closed ? protoWin.document : null; } catch (e) { old = null; }
+    try { w = window.open(protoURL(at, o), 'dc-demo'); } catch (e2) { w = null; }
+    if (!w) { toast('The browser blocked the window. Click Open the prototype once, then try again.'); return false; }
+    protoWin = w;
+    if (o.target) { pulse(w, o.target, o.reload ? old : null); }
+    if (!o.quiet) { toast(o.msg || 'Opened in the prototype window'); }
+    return true;
+  }
+  function pulse(w, sel, oldDoc) {
+    if (!w || !sel) { return; }
+    var t0 = Date.now();
+    function look() {
+      var d, ok = false, el = null;
+      try { if (w.closed) { return; } d = w.document; ok = !!(w.DEMO && w.DEMO.ready) && d.readyState === 'complete' && d !== oldDoc; } catch (e) { return; }  /* another origin: the link alone has to do */
+      if (ok) {
+        try { var a = d.querySelectorAll(sel); for (var i = 0; i < a.length && !el; i++) { var b = a[i].getBoundingClientRect(); if (b.width > 0 && b.height > 0) { el = a[i]; } } } catch (e3) { return; }
+      }
+      if (!el) { if (Date.now() - t0 < 6000) { setTimeout(look, 120); } return; }
+      ring(w, d, el, sel);
+    }
+    setTimeout(look, 200);
+  }
+  function ring(w, d, el, sel) {
+    var old = d.getElementById('dc-rs-ring'); if (old && old.parentNode) { old.parentNode.removeChild(old); }
+    if (!d.getElementById('dc-rs-ring-css')) {
+      var st = d.createElement('style'); st.id = 'dc-rs-ring-css';
+      st.textContent = '@keyframes dcRsPulse{0%{box-shadow:0 0 0 0 rgba(242,169,0,.6),0 0 0 2px #fff}70%{box-shadow:0 0 0 20px rgba(242,169,0,0),0 0 0 2px #fff}100%{box-shadow:0 0 0 0 rgba(242,169,0,0),0 0 0 2px #fff}}';
+      (d.head || d.documentElement).appendChild(st);
+    }
+    var still = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var r = d.createElement('div'); r.id = 'dc-rs-ring'; r.setAttribute('aria-hidden', 'true');
+    r.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;border:3px solid #F2A900;border-radius:10px;transition:opacity .42s;' +
+      (still ? 'box-shadow:0 0 0 2px #fff,0 0 0 8px rgba(242,169,0,.32)' : 'animation:dcRsPulse .9s ease-out 4');
+    d.body.appendChild(r);
+    var end = Date.now() + 3800, raf = w.requestAnimationFrame ? function (f) { w.requestAnimationFrame(f); } : function (f) { w.setTimeout(f, 30); };
+    function place() {
+      if (!r.parentNode) { return; }
+      var e = el && el.isConnected ? el : null;
+      if (!e) { try { e = d.querySelector(sel); } catch (x) { e = null; } el = e; }
+      if (e) { var b = e.getBoundingClientRect(); r.style.left = (b.left - 6) + 'px'; r.style.top = (b.top - 6) + 'px'; r.style.width = (b.width + 12) + 'px'; r.style.height = (b.height + 12) + 'px'; r.style.opacity = '1'; }
+      else { r.style.opacity = '0'; }
+      if (Date.now() < end) { raf(place); } else { r.style.opacity = '0'; w.setTimeout(function () { if (r.parentNode) { r.parentNode.removeChild(r); } }, 500); }
+    }
+    place();
+  }
+  function curLanding() { var q = seq(), k = curIdx(q); return k >= 0 && k < q.length ? { q: q, k: k, L: landing(q, k) } : null; }
+  function openCurrent() {
+    var c = curLanding();
+    if (c && c.L) { openLink(c.L.s.at, { target: c.L.s.target, msg: c.L.s.live && !c.L.carried ? 'Done for you: the prototype shows the result' : null }); } else { toast('This step has no screen to open'); }
+  }
+  function doItForMe() {
+    var c = curLanding();
+    if (!c) { toast(S.pos === 'end' ? 'The demo is finished' : 'Start the steps first: Do it for me works on a live step'); return; }
+    var s = c.q[c.k].s;
+    if (!s.live) { toast(s.at ? 'This step is not done live. Enter opens its screen.' : 'This step has no screen to open'); return; }
+    openLink(s.at, { target: s.target, msg: 'Done for you: the prototype shows the result' });
+  }
+  /* the screen as it was before a live step's DO: the last link before it */
+  function startOf(c) { return c.k > 0 ? landing(c.q, c.k - 1) : null; }
+  function setMode(m) {
+    if (!D.cut || m === S.mode) { return; }
+    var e = elapsed(), mid = S.pos === 'step' && secs(e) > 0, pv = mid && m === 'short' ? shortPreview() : null, cur = partById(S.part);
+    var nb = mid && m === 'short' ? shortBase() : null;
+    bankPart();
+    S.mode = m;
+    if (S.pos === 'step' && !inMode(cur)) {
+      var after = null, idx = D.parts.indexOf(cur);
+      for (var i = idx + 1; i < D.parts.length && !after; i++) { if (inMode(D.parts[i])) { after = D.parts[i]; } }
+      if (!after) { var v = vparts(); after = v[v.length - 1]; }
+      S.part = after.id; S.step = 0;
+    }
+    S.base = null;
+    snap();
+    /* part-way through: the short version is planned from the clock, not from zero, and the
+       same re-plan comes back if you switch back and forth on this step within a minute */
+    if (nb) { nb.part = S.part; nb.step = S.step; S.base = nb; S.sb = nb; }
+    if (S.run) { S.pT0 = Date.now(); }
+    save(); rebuild(); paint(); railScroll(); settleFit();
+    var msg;
+    if (m === 'short') {
+      if (mid) { msg = 'Short version from here' + (pv.skip ? ': skip ' + pv.skip : '') + '. Plan ends at ' + mmss(planEnd()) + '.'; }
+      else {
+        var cutSteps = 0; vparts().forEach(function (p) { p.steps.forEach(function (s) { if (s.skipShort) { cutSteps++; } }); });
+        msg = 'Short version, ' + mins(D.cut.minutes) + ': ' + (vparts().length === 1 ? 'Part ' : 'Parts ') + list(vparts().map(function (p) { return String(p.n); })) + (cutSteps ? ', ' + plural(cutSteps, 'step') + ' left out' : '') + '.';
+      }
+    } else { msg = 'Full version, ' + mins(D.minutes) + (mid ? ', timed against the full plan again.' : '.'); }
+    toast(msg);
+    $('live').textContent = msg + ' ' + announceText();
+  }
+  function setView(v) {
+    if (v === S.view) { return; }
+    S.view = v; save(); paint();
+    var el = v === 'sheet' && S.pos === 'step' ? $('sc-' + S.part + '-' + S.step) : null;
+    if (el) { el.scrollIntoView({ block: 'center' }); } else { window.scrollTo(0, 0); }
+    railScroll(); settleFit();
+  }
+
+  /* ---------- drawers ---------- */
+  var lastFocus = null, openId = null;
+  function fillRecover() {
+    var c = curLanding(), x = c ? c.q[c.k] : null, L = c ? c.L : null, h = '', live = !!(x && x.s.live);
+    h += '<p class="ctx">' + (x ? 'You are on <b>' + x.p.n + '.' + (x.i + 1) + ' ' + esc(plain(x.s.title)) + '</b>' + (L ? ', and the prototype should be on <b>' + esc(L.s.atLabel) + '</b>' + (live ? ' once the DO is done' : '') + '.' : '.') : 'You have not started the steps yet.') + '</p>';
+    h += '<div class="dr-sub">Fix it in one click</div>';
+    if (live) {
+      h += '<button type="button" class="act" data-do="forme"><span class="ai">' + IC.hand + '</span><span><b>Do it for me</b><small>The live move did not work: shows the result, ' + esc(x.s.atLabel) + ', and you carry on.</small></span><kbd aria-hidden="true">F</kbd></button>';
+      var S0 = startOf(c);
+      if (S0) { h += '<button type="button" class="act" data-do="again"><span class="ai">' + IC.redo + '</span><span><b>Start this step again</b><small>Reloads ' + esc(S0.s.atLabel) + ' from scratch, as it was before the DO, so you can try it live once more.</small></span></button>'; }
+    } else if (L) {
+      h += '<button type="button" class="act" data-do="reopen"><span class="ai">' + IC.redo + '</span><span><b>Rebuild this screen</b><small>Reloads the prototype and opens ' + esc(L.s.atLabel) + ' again from scratch, signed in as ' + esc(L.s.atWho || 'nobody') + '.</small></span></button>';
+    }
+    if (x && !firstOf(c.q, c.k)) {
+      var f0 = null; for (var j = c.k; j >= 0 && c.q[j].p.id === x.p.id; j--) { f0 = c.q[j]; }
+      h += '<button type="button" class="act" data-do="restart"><span class="ai">' + IC.back + '</span><span><b>Back to the start of Part ' + x.p.n + '</b><small>' + esc(x.p.title) + ', step ' + x.p.n + '.' + (f0.i + 1) + ', and its screen.</small></span><kbd aria-hidden="true">' + x.p.n + '</kbd></button>';
+    }
+    if (D.cut && S.mode === 'full') {
+      var keep = D.parts.filter(function (p) { return p.inCut; }).map(function (p) { return 'Part ' + p.n; }), pv = x && secs(elapsed()) > 0 ? shortPreview() : null;
+      h += '<button type="button" class="act" data-do="short"><span class="ai">' + IC.cut + '</span><span><b>Switch to the short version</b><small>' +
+        (pv ? (pv.skip ? 'Skips ' + esc(pv.skip) + '. ' : '') + 'Finishes at ' + esc(mmss(pv.end)) + ' of ' + esc(mmss(planEnd())) + '.' : esc(mins(D.cut.minutes)) + ' in all, ' + esc(mins(D.minutes - D.cut.minutes)) + ' less. Keeps ' + esc(list(keep)) + '.') + '</small></span><kbd aria-hidden="true">S</kbd></button>';
+    }
+    var vp = vparts(), last = vp[vp.length - 1];
+    if (!x || x.p.id !== last.id) { h += '<button type="button" class="act" data-do="close"><span class="ai">' + IC.flag + '</span><span><b>Jump to the close</b><small>Part ' + last.n + ', ' + esc(last.title) + '.</small></span><kbd aria-hidden="true">' + last.n + '</kbd></button>'; }
+    h += '<div class="dr-sub">If this happens, do this</div>';
+    h += D.recovery.length ? D.recovery.map(function (r) { return '<div class="fix"><div class="if">' + fmt(r['if']) + '</div><div class="then">' + fmt(r.then) + '</div></div>'; }).join('') : '<p class="empty-note">No recovery rows were written for this demo.</p>';
+    $('dRB').innerHTML = h;
+  }
+  function fillQuestions(filter) {
+    if (filter === undefined) {
+      $('dQB').innerHTML = '<label class="find"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Find a question</span>' +
+        '<input type="search" id="qFind" placeholder="Find a question, for example: data" autocomplete="off"></label><div id="qList" style="display:grid;gap:10px"></div>';
+    }
+    var f = (filter || '').toLowerCase().trim();
+    var shown = D.questions.filter(function (x) { return !f || (x.q + ' ' + x.a).toLowerCase().indexOf(f) >= 0; });
+    var out = shown.length ? '<dl style="display:grid;gap:10px">' + shown.map(function (x) { return '<div class="qcard"><dt>' + fmt(x.q) + '</dt><dd>' + fmt(x.a) + '</dd></div>'; }).join('') + '</dl>'
+      : '<p class="empty-note">No written answer matches that. Say it is a good question, write it down, and promise an answer after the demo.</p>';
+    if (D.decisions && D.decisions.length && !f) {
+      out += '<div class="dr-sub">Still to decide: ask them, and pick their answer</div>' + D.decisions.map(function (d) { return decEdit(d, false); }).join('');
+    }
+    $('qList').innerHTML = out;
+  }
+  function openDrawer(id, opener) {
+    if (openId) { closeDrawer(true); }
+    if (id === 'dR') { fillRecover(); }
+    if (id === 'dQ') { fillQuestions(); }
+    if (id === 'dS') { paint(); }
+    lastFocus = opener || document.activeElement;
+    openId = id;
+    $(id).hidden = false;
+    $('app').setAttribute('inert', '');
+    var f = id === 'dQ' ? $('qFind') : ($(id).querySelector('.act') || $(id).querySelector('.x'));
+    if (id === 'dL') { f = $(id).querySelector('.x'); }
+    if (f) { f.focus(); }
+    if (id === 'dS') { var c = $('dSB').querySelector('[aria-current=step]'); if (c) { c.scrollIntoView({ block: 'center' }); } }
+  }
+  function closeDrawer(silent) {
+    if (!openId) { return; }
+    $(openId).hidden = true; openId = null;
+    $('app').removeAttribute('inert');
+    if (!silent && lastFocus && lastFocus.focus && document.contains(lastFocus)) { lastFocus.focus(); }
+  }
+
+  /* the picture of a screen, full size (a phone screen stays a phone) */
+  var zoomKey = null;
+  function zoom(key, opener) {
+    var s = BY_KEY[key], src = thumbOf(s);
+    if (!src) { toast('There is no picture of this screen'); return; }
+    zoomKey = key;
+    var ph = isPhone(s);
+    $('dLH').innerHTML = esc(s.atLabel) + '<small>' + esc(s.atWho ? 'Signed in as ' + s.atWho : 'Nobody signed in') + (ph ? ', on a phone' : '') + '. The prototype at this link, when this run-sheet was built' + (s.target ? '; the ring marks where the DO points' : '') + '.</small>';
+    $('lbImg').src = src; $('lbImg').alt = 'The prototype at ' + s.atLabel + (ph ? ', on a phone' : '');
+    $('lbWrap').className = ph ? 'pf' : '';
+    $('dL').querySelector('.lb').classList.toggle('phone', ph);
+    $('lbOpen').href = hrefFor(s.at); $('lbOpen').setAttribute('data-key', key); $('lbOpen').innerHTML = IC.open + 'Open in the prototype';
+    openDrawer('dL', opener);
+  }
+  function zoomCurrent() {
+    var c = curLanding();
+    if (c && c.L) { zoom(c.L.s.key); } else { toast('This step has no screen yet'); }
+  }
+  function syncAnswer(key) {
+    var a = S.answers[key] || {};
+    each('[data-pick="' + key + '"]', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-val') === a.pick)); });
+    each('[data-dtext="' + key + '"]', function (i) { if (i !== document.activeElement) { i.value = a.text || ''; } });
+    var d = null; D.decisions.forEach(function (x) { if (x.key === key) { d = x; } });
+    var at = d ? answerText(d) : '';
+    each('[data-ans-show="' + key + '"]', function (el) { el.hidden = !at; el.lastElementChild.textContent = at; });
+  }
+
+  /* A toast stays for reading time: 2.5 s and 230 ms a word, never under 3.2 s (DESIGN 16.4). */
+  var toastT = 0;
+  function holdMs(t) { var n = String(t || '').split(/\s+/).filter(Boolean).length; return Math.min(14000, Math.max(3200, 2500 + 230 * n)); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, holdMs(t)); settleFit(); }
+  /* the reading holds this page can show, for the motion check */
+  window.DC_MOTION = { holds: function () {
+    return ['The browser blocked the window. Click Open the prototype once, then try again.', 'Opened. Drag that window to the shared screen.',
+      'Copied. Paste it into an email or the project notes.', 'This tab follows the run-sheet open in another tab. Use this tab instead to drive from here.',
+      'This tab leads now: the clock, your place and your notes are kept here.', 'Clock paused'].map(function (t, i) { return { id: 'toast' + (i + 1), label: 'Toast: ' + t, ms: holdMs(t), text: t }; });
+  } };
+
+  /* a ribbon part too short to hold its name shows its number; the name is in its tooltip, its
+     label and the rail */
+  function fitRibbon() {
+    each('.rseg', function (el) {
+      el.classList.remove('num');
+      var t = el.querySelector('.rs-t');
+      if (t && t.getClientRects().length && (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) { el.classList.add('num'); }
+    });
+  }
+  /* keep the sticky offsets right when the bars wrap */
+  function measure() { fitRibbon(); fitDock(); bars(); fit(); }
+
+  /* ---------- links into the run-sheet: #stage, #sheet, #short, #step=2.3, #t=600, #t=late ---------- */
+  function fromHash() {
+    var hsh = (location.hash || '').replace(/^#/, '');
+    if (!hsh) { return; }
+    var late = false, tSec = null, stepTo = null;
+    hsh.split('&').forEach(function (tok) {
+      if (tok === 'stage' || tok === 'sheet') { S.view = tok; }
+      else if (tok === 'short' && D.cut) { S.mode = 'short'; S.base = null; }
+      else if (tok === 'full') { S.mode = 'full'; S.base = null; }
+      else if (tok === 'pre') { S.pos = 'pre'; }
+      else if (tok === 'end') { S.pos = 'end'; }
+      else if (tok === 'big') { S.big = true; }
+      else if (tok === 'normal') { S.big = false; }
+      else if (/^step=\d+\.\d+$/.test(tok)) { stepTo = tok.slice(5); }
+      else if (tok === 't=late') { late = true; }
+      else if (/^t=\d+$/.test(tok)) { tSec = +tok.slice(2); }
+    });
+    if (stepTo) {
+      var bits = stepTo.split('.'), q = seq();
+      for (var k = 0; k < q.length; k++) { if (q[k].p.n === +bits[0] && q[k].i === +bits[1] - 1) { S.pos = 'step'; S.part = q[k].p.id; S.step = q[k].i; break; } }
+      if (S.pos === 'step') { snap(); }
+    }
+    if (late || tSec !== null) {
+      var qq = seq(), kk = curIdx(qq), c = kk >= 0 && kk < qq.length ? qq[kk] : null;
+      S.run = false; S.pAcc = {};
+      S.acc = tSec !== null ? tSec * 1000 : (c ? c.end + 150000 : 0);
+      /* every part before this one ran to plan, and this one has had the rest of the time */
+      if (c) {
+        var ps = c.start;
+        for (var j = kk; j >= 0 && qq[j].p.id === c.p.id; j--) { ps = qq[j].start; }
+        qq.forEach(function (x) { if (x.end <= ps) { S.pAcc[x.p.id] = (S.pAcc[x.p.id] || 0) + (x.end - x.start); } });
+        S.pAcc[c.p.id] = Math.max(0, S.acc - ps);
+      }
+    }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* some browsers refuse on file: */ }
+  }
+
+  /* ---------- a second tab follows the first ---------- */
+  function fromStore() {
+    var v = load();
+    if (!v) { return; }
+    var view = S.view, big = S.big;
+    S = v; tidy();
+    if (follower) { S.view = view; S.big = big; }
+    rebuild(); paint(); measure();
+  }
+  function paintFollow() {
+    $('multi').hidden = !follower;
+    document.body.classList.toggle('follow', follower);
+    measure();
+  }
+  function lead(asked) {
+    follower = false; mySince = Date.now(); writeLive();
+    fromStore(); paintFollow();
+    if (asked) { toast('This tab leads now: the clock, your place and your notes are kept here.'); }
+  }
+  /* A follower takes over when the other tab is closed (its mark is gone), or when the mark has
+     stayed stale for three seconds of this tab's own time, so a laptop waking from sleep (every
+     clock jumps at once) never swaps the tabs. */
+  var staleAt = 0;
+  function heartbeat() {
+    var l = readLive(), now = Date.now();
+    if (follower) {
+      if (!l) { staleAt = 0; lead(false); return; }
+      if (now - l.at > 4000) {
+        var pn = window.performance ? performance.now() : now;
+        if (!staleAt) { staleAt = pn; } else if (pn - staleAt > 3000) { staleAt = 0; lead(false); }
+      } else { staleAt = 0; }
+      return;
+    }
+    if (l && l.id !== TAB && now - l.at < 4000 && l.since > mySince) { follower = true; paintFollow(); fromStore(); return; }
+    writeLive();
+  }
+  /* in a following tab, anything that would change the run-sheet asks to lead first */
+  function readOnly() {
+    if (!follower) { return false; }
+    toast('This tab follows the run-sheet open in another tab. Use this tab instead to drive from here.');
+    return true;
+  }
+
+  /* ---------- wire up ---------- */
+  buildFrame();
+  fromHash();
+  rebuild();
+  paint();
+  measure();
+  railScroll();
+  if (S.view === 'sheet' && S.pos === 'step') { var el0 = $('sc-' + S.part + '-' + S.step); if (el0) { el0.scrollIntoView({ block: 'center' }); } }
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { measure(); }); ro.observe($('top')); ro.observe(document.querySelector('.dock')); }
+  var rzT = 0;
+  window.addEventListener('resize', function () { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(function () { renderDock(); measure(); }); });
+  setInterval(tick, 250);
+  setInterval(heartbeat, 1000);
+  paintFollow();
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY && follower) { fromStore(); }
+    else if (e.key === LIVE) { heartbeat(); }
+  });
+  window.addEventListener('pagehide', function () {
+    var l = readLive();
+    if (!follower && l && l.id === TAB) { try { localStorage.removeItem(LIVE); } catch (e) { /* storage blocked */ } }
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-close]') || (openId && t === $(openId)) || t.id === 'lbImg') { closeDrawer(); return; }
+    var zb = t.closest('[data-zoom]'); if (zb) { zoom(zb.getAttribute('data-zoom'), zb); return; }
+    if (t.closest('#takeOver')) { lead(true); return; }
+    if (follower && t.closest('[data-pick], #paceShort, [data-mode], [data-part-go], [data-goto], [data-pos=pre], .rl-step, [data-do=restart], [data-do=short], [data-do=close], #goBtn, #upNext, #nextBtn, #prevBtn, #clockBtn, #driveBtn, #nudgeBtn, [data-act-reset]')) {
+      if (openId) { closeDrawer(true); }
+      readOnly(); return;
+    }
+    var pk = t.closest('[data-pick]');
+    if (pk) {
+      var key = pk.getAttribute('data-pick'), val = pk.getAttribute('data-val'), a = S.answers[key] = S.answers[key] || {};
+      a.pick = a.pick === val ? '' : val; save(); syncAnswer(key);
+      return;
+    }
+    if (t.closest('#copyNote')) { copyText(followUp(), t.closest('#copyNote')); return; }
+    if (t.closest('#paceShort')) { setMode('short'); return; }
+    /* every link into the prototype goes through openLink, so the screen always replays */
+    var ol = t.closest('[data-openlink]');
+    if (ol) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+      e.preventDefault();
+      var ks = ol.getAttribute('data-key'), st = ks ? BY_KEY[ks] : null, inLb = !!ol.closest('#dL');
+      if (inLb) { closeDrawer(true); }
+      if (ol.id === 'openProto') { openLink('#/', { msg: 'Opened. Drag that window to the shared screen.' }); }
+      else if (st) { openLink(st.at, { target: st.target, msg: st.live && ol.classList.contains('openbtn') && !inLb ? 'Done for you: the prototype shows the result' : null }); }
+      return;
+    }
+    var op = t.closest('[data-open]'); if (op) { openDrawer(op.getAttribute('data-open'), op); return; }
+    var vb = t.closest('[data-view]'); if (vb) { if (openId) { closeDrawer(true); } setView(vb.getAttribute('data-view')); return; }
+    var mb = t.closest('[data-mode]'); if (mb) { setMode(mb.getAttribute('data-mode')); if (openId === 'dS') { openDrawer('dS'); } return; }
+    var pg = t.closest('[data-part-go]'); if (pg) { if (openId) { closeDrawer(true); } goPart(pg.getAttribute('data-part-go')); return; }
+    var gt = t.closest('[data-goto]'); if (gt) { go(+gt.getAttribute('data-goto'), { user: true }); return; }
+    if (t.closest('[data-pos=pre]')) { if (openId) { closeDrawer(true); } go(-1, { user: true }); return; }
+    var rs = t.closest('.rl-step');
+    if (rs) {
+      if (openId) { closeDrawer(true); }
+      var q = seq(), id = rs.getAttribute('data-part'), i = +rs.getAttribute('data-i');
+      for (var k = 0; k < q.length; k++) { if (q[k].p.id === id && q[k].i === i) { go(k, { user: true }); break; } }
+      return;
+    }
+    var dd = t.closest('[data-do]');
+    if (dd) {
+      var w = dd.getAttribute('data-do'), c = curLanding();
+      closeDrawer();
+      if (w === 'reopen' && c && c.L) { openLink(c.L.s.at, { reload: true, target: c.L.s.target, msg: 'Rebuilt from scratch in the prototype window' }); }
+      else if (w === 'forme') { doItForMe(); }
+      else if (w === 'again' && c) { var s0 = startOf(c); if (s0) { openLink(s0.s.at, { reload: true, target: c.q[c.k].s.target, msg: 'Back to the screen before the DO, rebuilt from scratch' }); } }
+      else if (w === 'restart' && c) { goPart(c.q[c.k].p.id); var c2 = curLanding(); if (c2 && c2.L) { openLink(c2.L.s.at, { reload: true, target: c2.L.s.target }); } }
+      else if (w === 'short') { setMode('short'); }
+      else if (w === 'close') { var vp = vparts(); goPart(vp[vp.length - 1].id); }
+      return;
+    }
+    if (t.closest('#goBtn')) { startClock(); go(0, { user: true }); return; }
+    if (t.closest('#upNext') || t.closest('#nextBtn')) { step(1); return; }
+    if (t.closest('#prevBtn')) { step(-1); return; }
+    if (t.closest('#clockBtn')) { toggleClock(); return; }
+    if (t.closest('#driveBtn')) { toggleDrive(); return; }
+    if (t.closest('#nudgeBtn')) { setMode('short'); return; }
+    if (t.closest('[data-act-print]')) { if (openId) { closeDrawer(true); } window.print(); return; }
+    if (t.closest('[data-act-reset]')) {
+      if (window.confirm('Start over? This resets the clock, the ticks, your place, and the answers and notes you wrote down.')) {
+        if (openId) { closeDrawer(true); }
+        var m = S.mode, big = S.big, v = S.view, dr = S.drive, rq = S.rq, rn = S.rn; S = fresh(); S.mode = m; S.big = big; S.view = v; S.drive = dr; S.rq = rq; S.rn = rn;
+        save(); rebuild(); paint(); window.scrollTo(0, 0);
+      }
+      return;
+    }
+    var sc = t.closest('.sc');
+    if (sc && !t.closest('a, input, label, button')) {
+      if (readOnly()) { return; }
+      var q2 = seq(), id2 = sc.getAttribute('data-part'), i2 = +sc.getAttribute('data-i');
+      for (var k2 = 0; k2 < q2.length; k2++) { if (q2[k2].p.id === id2 && q2[k2].i === i2) { go(k2, { noScroll: true, user: true }); break; } }
+    }
+  });
+  function toggleDrive() { S.drive = !S.drive; save(); renderDock(); toast(S.drive ? 'Next now also moves the prototype' : 'Next now moves only this run-sheet'); }
+  document.addEventListener('change', function (e) {
+    if (follower && e.target.type === 'checkbox') { e.target.checked = !e.target.checked; readOnly(); return; }
+    var mv = e.target.getAttribute && e.target.getAttribute('data-move');
+    if (mv !== null && mv !== undefined) { S.moves[mv] = e.target.checked; save(); return; }
+    var i = e.target.getAttribute && e.target.getAttribute('data-tick');
+    if (i === null || i === undefined) { return; }
+    S.ticks[i] = e.target.checked; save();
+    each('[data-tick="' + i + '"]', function (c) { c.checked = e.target.checked; });
+    var done = countTicks();
+    each('[data-precount]', function (el) { el.textContent = done + ' of ' + D.before.length; });
+    if ($('preKick')) { $('preKick').textContent = 'Before you start: ' + done + ' of ' + D.before.length + ' ready'; }
+  });
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.id === 'qFind') { fillQuestions(el.value); return; }
+    if (follower && (el.hasAttribute('data-dtext') || el.hasAttribute('data-agree') || el.hasAttribute('data-notes'))) {
+      var was = el.hasAttribute('data-dtext') ? ((S.answers[el.getAttribute('data-dtext')] || {}).text || '') : (el.hasAttribute('data-agree') ? (S.agreed[el.getAttribute('data-agree')] || '') : S.notes);
+      el.value = was; readOnly(); return;
+    }
+    var dk = el.getAttribute('data-dtext');
+    if (dk) { (S.answers[dk] = S.answers[dk] || {}).text = el.value; save(); syncAnswer(dk); return; }
+    var ag = el.getAttribute('data-agree');
+    if (ag) { S.agreed[ag] = el.value; save(); return; }
+    if (el.getAttribute('data-notes')) { S.notes = el.value; save(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var k = e.key;
+    if (openId) {
+      if (k === 'Escape') { closeDrawer(); e.preventDefault(); return; }
+      if (k === 'Tab') {
+        var f = Array.prototype.filter.call($(openId).querySelectorAll('button, a[href], input'), function (el) { return el.offsetParent !== null || el.getClientRects().length > 0; });
+        if (!f.length) { return; }
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      }
+      return;
+    }
+    var tg = e.target, typing = tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || (tg.tagName === 'INPUT' && tg.type !== 'checkbox');
+    if (typing) { return; }
+    var onCtl = tg.closest && tg.closest('button, a, summary, label, input');
+    if (onCtl && (k === ' ' || k === 'Enter')) { return; }
+    if (follower && /^(ArrowRight|ArrowDown|ArrowLeft|ArrowUp|PageDown|PageUp| |Home|End|[0-9]|t|T|s|S|d|D)$/.test(k)) { readOnly(); e.preventDefault(); return; }
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { step(1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { step(-1); }
+    else if (k === 'Home') { go(0, { user: true }); }
+    else if (k === 'End') { go(seq().length - 1, { user: true }); }
+    else if (k === 'Enter') { openCurrent(); }
+    else if (k === 'f' || k === 'F') { doItForMe(); }
+    else if (k === 'z' || k === 'Z') { zoomCurrent(); }
+    else if (/^[1-9]$/.test(k)) { var p = null; D.parts.forEach(function (x) { if (x.n === +k) { p = x; } }); if (!p || !inMode(p)) { toast(p ? 'Part ' + k + ' is not in the short version' : 'There is no Part ' + k); } else { goPart(p.id); } }
+    else if (k === '0') { go(-1, { user: true }); }
+    else if (k === 'q' || k === 'Q') { openDrawer('dQ'); }
+    else if (k === 'r' || k === 'R') { openDrawer('dR'); }
+    else if (k === '?' || k === '/') { openDrawer('dK'); }
+    else if (k === 't' || k === 'T') { toggleClock(); }
+    else if (k === 's' || k === 'S') { if (!D.cut) { toast('This demo has no short version'); } else { setMode(S.mode === 'full' ? 'short' : 'full'); } }
+    else if (k === 'v' || k === 'V') { setView(S.view === 'stage' ? 'sheet' : 'stage'); }
+    else if (k === 'd' || k === 'D') { toggleDrive(); }
+    else if (k === 'b' || k === 'B') { S.big = !S.big; save(); paint(); measure(); }
+    else { return; }
+    e.preventDefault();
+  });
+  window.addEventListener('hashchange', function () { if (!location.hash) { return; } fromHash(); rebuild(); paint(); measure(); railScroll(); });
+  window.addEventListener('beforeprint', function () { $('sheet').hidden = false; });
+  window.addEventListener('afterprint', function () { $('sheet').hidden = S.view !== 'sheet'; });
+}());
+</script>
+</body>
+</html>

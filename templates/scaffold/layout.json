@@ -1,0 +1,102 @@
+{
+  "about": "The demo project folder tree (docs/DESIGN.md section 2). scaffold.py creates each folder. 'readme' is a short note written as README.md when the folder would otherwise be empty; 'always' writes it even when the folder already holds files. null means no note.",
+  "folders": [
+    {
+      "path": ".demo-creator",
+      "readme": null
+    },
+    {
+      "path": ".claude",
+      "readme": null
+    },
+    {
+      "path": "00_Inputs",
+      "always": true,
+      "readme": "# Drop the customer's files here\n\nPut everything the customer and PhoenixDX gave you in this folder: briefs, requirement lists, spreadsheets, screenshots of the current system, recordings, zip files. Folders are fine too.\n\nLeave the files as they are. Claude reads them and never changes the originals.\n\nYou can add more files at any time. Then say \"continue\" and Claude reads the new ones.\n"
+    },
+    {
+      "path": "00_Inputs/_extracted",
+      "readme": null
+    },
+    {
+      "path": "01_Research",
+      "readme": "# Research\n\nWhat Claude learnt from your files and, if you allowed it, from the customer's public website: summaries of each input, notes on the customer and their users, and the colour palette for the prototype.\n"
+    },
+    {
+      "path": "02_Requirements",
+      "readme": "# Requirements\n\nThe list of requirements, the build brief and the plan you approved. Everything else (the prototype, the BRD, the sizing workbook) is built from here, so the numbers always agree.\n"
+    },
+    {
+      "path": "02_Requirements/qa",
+      "readme": "# Solution Blueprint pictures\n\nScreenshots of the internal Solution Blueprint page, used to check it and to show it in the chat and the Demo Studio.\n"
+    },
+    {
+      "path": "02_Requirements/review",
+      "readme": "# Review copies\n\nCopies of the Solution Blueprint with a Feedback button added, made while you review it with Claude. Click anything on the page, type a note, and Claude reads your notes. These copies are only for reviewing: they are never handed over, and the real page is in the main project folder.\n"
+    },
+    {
+      "path": "03_Prototype",
+      "readme": null
+    },
+    {
+      "path": "03_Prototype/src",
+      "readme": "# Prototype building blocks\n\nPieces Claude assembles into the prototype. The finished prototype is in the main project folder, not here.\n"
+    },
+    {
+      "path": "03_Prototype/snapshots",
+      "readme": "# Prototype snapshots\n\nA copy of the prototype is saved here before each bigger change, so any change can be undone.\n"
+    },
+    {
+      "path": "03_Prototype/qa",
+      "readme": "# Prototype checks\n\nScreenshots and measurements from testing the prototype at different screen sizes.\n"
+    },
+    {
+      "path": "03_Prototype/review",
+      "readme": "# Review copies\n\nCopies of the prototype with a Feedback button added, made while you review it with Claude. Click anything on the page, type a note, and Claude reads your notes. These copies are only for reviewing: they are never handed over, and the real prototype is in the main project folder.\n"
+    },
+    {
+      "path": "04_Demo",
+      "readme": null
+    },
+    {
+      "path": "04_Demo/review",
+      "readme": "# Review copies\n\nCopies of the presenter run-sheet with a Feedback button added, made while you review it with Claude. Click anything on the page, type a note, and Claude reads your notes. These copies are only for reviewing: they are never handed over, and the real run-sheet is in the main project folder.\n"
+    },
+    {
+      "path": "04_Demo/briefing",
+      "readme": "# For PDX briefing\n\nThe script and narration for the internal PhoenixDX briefing that plays inside the prototype. Internal only.\n"
+    },
+    {
+      "path": "04_Demo/expert",
+      "readme": "# Instant Expert\n\nThe research behind your Instant Expert pack: the industry, its core processes, the jargon and the measures that matter. Internal only.\n"
+    },
+    {
+      "path": "04_Demo/expert/review",
+      "readme": "# Review copies\n\nCopies of the Instant Expert pack with a Feedback button added, made while you review it with Claude. Click anything on the page, type a note, and Claude reads your notes. These copies are only for reviewing: they are never handed over, and the real pack is in the main project folder.\n"
+    },
+    {
+      "path": "05_BRD",
+      "readme": null
+    },
+    {
+      "path": "05_BRD/shots",
+      "readme": "# BRD screenshots\n\nScreens captured from the frozen prototype for the Business Requirements Document.\n"
+    },
+    {
+      "path": "05_BRD/qa",
+      "readme": "# BRD page checks\n\nPictures of the BRD pages, used to check the layout before the PDF is handed over.\n"
+    },
+    {
+      "path": "05_BRD/build",
+      "readme": "# BRD build files\n\nWorking files used to make the BRD PDF. The finished PDF is in the main project folder.\n"
+    },
+    {
+      "path": "06_Sizing",
+      "readme": "# Sizing\n\nWorking files for the optional sizing workbook. The finished workbook is in the main project folder.\n"
+    },
+    {
+      "path": "_superseded",
+      "readme": "# Older versions\n\nWhen a finished document is replaced, the old copy moves here with \"(vN superseded)\" in its name.\n"
+    }
+  ]
+}

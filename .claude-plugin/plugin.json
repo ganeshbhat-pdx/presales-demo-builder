@@ -1,0 +1,17 @@
+{
+  "name": "demo-creator",
+  "version": "0.3.0",
+  "description": "Accelerated Demo Creator: onboard a customer and project, research them, then build a clickable offline HTML prototype, a demo script and presenter run-sheet, a narrated For PDX briefing and a PhoenixDX-branded BRD from what was built.",
+  "author": { "name": "PhoenixDX" },
+  "keywords": ["presales", "demo", "prototype", "brd", "phoenixdx"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "onboarding": {
+      "type": "string",
+      "title": "Onboarding panel",
+      "description": "auto offers the onboarding panel when a session starts in an empty folder; command shows it only from /demo or the band button; off never offers it.",
+      "default": "auto",
+      "options": ["auto", "command", "off"]
+    }
+  }
+}
