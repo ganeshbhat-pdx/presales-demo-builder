@@ -9,8 +9,17 @@ defect even if nothing else is wrong.
    network call. System font stacks only. Opens from a double-click and as an Artifact.
 2. **Honest.** "Prepared by PhoenixDX for <Customer>", the PROTOTYPE chip and "All data is
    fictional" are always visible (top bar chip, credit line under every screen, opening
-   footer). Never say or imply it was built on OutSystems, ODC or any platform. Never the
-   customer's logo: the starter's neutral mark recoloured by the accent is used instead.
+   footer). Never say or imply it was built on OutSystems, ODC or any platform. The
+   customer's own logo appears in the brand mark when research fetched it (`embed_logo.py`), so
+   it feels like theirs. Otherwise the starter's neutral mark in the accent colour is used. It is a
+   private PhoenixDX concept for that customer, never published publicly.
+2b. **Wow, not just working.** At least three interactive moments that make the room lean in,
+   each tied to their problem rather than decoration. Examples: a before and after the presenter
+   drags, a record that visibly travels through the flow as they click, numbers that count up from
+   today's pain to the new outcome, an AI step that streams its answer, or a map or board that
+   updates live when an action lands. Use transforms and opacity only, so it stays smooth at 60 fps.
+   Keep durations from 200 to 900 ms with the starter's easing tokens, and respect
+   `prefers-reduced-motion`. Every moment must work offline and survive a refresh.
 3. **The customer's colours as an accent.** About 5% of the screen: primary buttons, the active
    nav item, a few highlights. Measured WCAG AA (4.5:1 for text) through `tokens.py`.
 4. **Provenance opening.** What you gave us, what you told us, how the work moves, kept /

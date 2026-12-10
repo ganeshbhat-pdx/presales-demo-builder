@@ -11,8 +11,9 @@ requires, in the prototype's customer-visible content:
 - the PROTOTYPE chip;
 - the credit line "Prepared by PhoenixDX for <customer>";
 - "All data is fictional";
-- nothing that looks like a logo or brand mark (any image, SVG or attribute naming a logo, or
-  an image described with the customer's name): the customer's logo is never used;
+- no logo or brand mark other than the customer's own, embedded with `embed_logo.py`. The link
+  stays private: tell the person it is a concept for that customer only, to share with them
+  directly and never to post publicly;
 - no real person's name, no contact details, no dashes, no internal or presenter wording, no
   outside web addresses;
 - a size under 16 MB.

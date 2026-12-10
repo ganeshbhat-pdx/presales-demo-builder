@@ -41,6 +41,11 @@ under `toolchain.python` (normally `python`). Never run our tools with `python -
 5. **Exact names.** Screens, fields, statuses and systems are quoted as the customer wrote them.
 6. No em dashes or en dashes anywhere. Australian English. Dates as DD Month YYYY.
 
+**Autopilot and the one-click form.** If `infer.projectType` is true in project.json, follow
+`../build-demo/references/autopilot.md` section 4b once the digests are written. Treat `brief.need`,
+`brief.driver`, `brief.users`, `audience` and `notes` as part of the brief. When there are no files,
+they are the brief.
+
 ## Steps
 
 ### 1. Start

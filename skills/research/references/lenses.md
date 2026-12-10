@@ -7,7 +7,7 @@ names from the inputs.
 
 | angle (`lens`) | agent type | the brief's focus line |
 |---|---|---|
-| `customer` | `demo-builder:customer-researcher` | the organisation, its scale in words, strategy and dated news |
+| `customer` | `demo-builder:customer-researcher` | the full company background check (`company-profile.md`: paste its table into the brief), strategy and dated news |
 | `users` | `demo-builder:customer-researcher` | the people who use the app and the people it serves, as personas by role |
 | `industry` | `demo-builder:industry-expert` | economics, value chain, regulation, trends, 15 to 30 words, 4 to 7 measures |
 | `processes` | `demo-builder:industry-expert` | the 3 to 5 processes the app touches, step by step, and where they fail |
@@ -29,6 +29,8 @@ New build or modernisation: <projectType>; <for a new build: how the work is don
 Likely platform (from their files, not confirmed): <engagement label, confidence, one line of
 evidence; or "not worked out yet">
 Who will watch the demo (roles): <audience>
+The one-click brief: they need <brief.need or "not given">; why now <brief.driver or "not sure">;
+size <brief.companySize or "not sure">; used by <brief.users or "not sure">
 What we already know from their files (cite as the S ids below, never as web sources):
 - Pains: <two to four lines>
 - Roles: <role names>

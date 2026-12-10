@@ -60,7 +60,7 @@ export type DemoReleaseModel = 'single' | 'phased'
  * what they already have") is written to project.json as projectType
  * `new-build` plus `existingSystem` (DESIGN.md 16.3).
  */
-export type DemoProjectChoice = 'new-build' | 'modernisation' | 'extension'
+export type DemoProjectChoice = 'unsure' | 'new-build' | 'modernisation' | 'extension'
 
 /**
  * The engagement type as the onboarding pane offers it (DESIGN.md 18):
@@ -88,6 +88,16 @@ export type DemoForm = {
   sizingWorkbook: boolean
   webResearch: boolean
   neuralVoice: boolean
+  /** What they need built, in their words (one line); written as brief.need. */
+  need: string
+  /** Why now: the business driver picked from a short list; written as brief.driver ('' for not sure). */
+  driver: string
+  /** Company size band; written as brief.companySize ('' for not sure). */
+  companySize: string
+  /** Who will use the app; written as brief.users ('' for not sure). */
+  users: string
+  /** Anything else heard in the meeting; written as notes. */
+  notes: string
   /** Autopilot: run start to finish, taking the recommended answer at every checkpoint (written as mode). */
   autopilot: boolean
   /** A folder of the customer's files to copy into 00_Inputs at setup (optional; written as inputsFrom). */
@@ -110,6 +120,8 @@ export type DemoDraft = {
   demoDate?: string
   existingSystem?: string
   inputsFrom?: string
+  need?: string
+  notes?: string
 }
 
 /** Why the folder looked the way it did at session start. */

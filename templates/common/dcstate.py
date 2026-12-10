@@ -41,6 +41,7 @@ DEFAULT_ARTEFACTS = {
     "instantExpert": True,
     "brd": True,
     "sizingWorkbook": False,
+    "clientPitch": False,   # v1: the client pitch deck; old projects never had one
 }
 DEFAULT_CONSENTS = {"webResearch": True, "neuralVoice": False}
 
@@ -124,6 +125,11 @@ def normalise(data: dict) -> dict:
     data["stages"] = stages
     data.setdefault("prototype", {"file": None, "version": 0, "frozenAt": None})
     data.setdefault("toolchain", {})
+    # The one-click brief (v1) and what is left to infer; older projects have neither.
+    brief = data.get("brief") if isinstance(data.get("brief"), dict) else {}
+    data["brief"] = {k: brief.get(k) or "" for k in ("need", "driver", "companySize", "users")}
+    infer = data.get("infer") if isinstance(data.get("infer"), dict) else {}
+    data["infer"] = {"projectType": bool(infer.get("projectType")), "releaseModel": bool(infer.get("releaseModel"))}
     # Projects made before autopilot existed keep stopping at checkpoints.
     if data.get("mode") not in ("autopilot", "guided"):
         data["mode"] = "guided"
@@ -185,6 +191,7 @@ DELIVERABLES = {
     "pdxGuide": "{who} - For PDX Guide.pdf",
     "brd": "{customer} {project} - Business Requirements Document.pdf",
     "sizingWorkbook": "{customer} {project} - Sizing Workbook.xlsx",
+    "clientPitch": "{who} - Client Pitch.html",
 }
 
 

@@ -4,9 +4,32 @@ All notable changes to `demo-builder` are recorded here. The format follows [Kee
 
 ## [Unreleased]
 
-Planned, in priority order:
-- A stronger path for vague briefs, such as "biz ops for an insurer": guided questions in the panel and a people-research lens limited to public professional context.
+Planned:
 - Show "Autopilot" on the progress band, and a Decisions card in the Demo Studio.
+- Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
+- A model choice per agent.
+
+## [1.0.0] - 2026-12-10 - v1: the one-click presales builder
+
+### Changed
+- **The onboarding panel is one minimal screen.** It has Company, Website, They need, Why now, Size, Used by, Starting point, Platform, Presenting to, Their files and Notes. Nothing is compulsory apart from the company or a line on what they need. Wherever possible it offers a dropdown, and "Not sure" is always the default. There is one **Build my demo** button. The toggles and the demo date are gone from the form: every extra is on (For PDX briefing, Instant Expert, sizing workbook, client pitch), web research is on, autopilot is on, and anything can be changed later by asking.
+- An empty company becomes "Prospect" and an empty project becomes "<Company> demo". New-build-or-modernisation and the release approach are worked out from the files and research, then logged as autopilot decisions (`infer` in project.json).
+- **The customer's own logo is now used.** It comes from their official website (`fetch_logo.py`, own domain only, SVGs cleaned) and is embedded in the prototype's brand mark and the pitch (`embed_logo.py`). It appears only in private materials for that customer, labelled as a PhoenixDX concept and never published publicly. The QA sweep, the research check and the private-link check now allow it when it is embedded this way, and still flag any other logo.
+- The research agent may now report published revenue, growth and headcount, for the internal profile only. They never appear in the client-facing prototype or pitch.
+
+### Added
+- **Company background check** (`skills/research/references/company-profile.md`). It covers look and feel, products and digital tools, who they serve (with published aggregate demographics), money and scale, leadership by role and their stated priorities, workforce (published aggregate figures only), technology and change, pressure points, and the angle for the demo. It is written to `01_Research/company-profile.md`. It uses public, business-level sources only, never infers anyone's gender, age or other personal attributes, and keeps people by role.
+- **Client pitch** (`<Customer> <App> - Client Pitch.html`): a self-contained, 10 to 12 slide deck in the customer's look and logo that tells their story and ends with a button into the live prototype. It is made in the demo-script step and has its own checker (`check_pitch.py`) for the credit and concept lines, fictional data, no money or headcount, no names or contact details, no web loads, and under 16 MB.
+- **The pitch is built as artifacts when it can be.** The deck is a **Slides** artifact in PhoenixDX branding (navy sandwich, Arial, outline icons, footer, co-branded with the customer's logo), and the film is a 20 to 40 second **Motion** artifact of their demo app in use, in their look. Both are private, and their links are recorded as `pitch.deckUrl` and `pitch.filmUrl`. With no artifact tools, it falls back to the self-contained HTML deck. The handover gate skips the local file check when the deck is an artifact.
+- **PhoenixDX brand tokens** (`skills/demo-script/references/pdx-brand.md`) for every PhoenixDX-branded piece. When the `anthropic-skills:phoenixdx-brand` skill is available, it wins.
+- **A "wow" quality bar for the prototype:** at least three interactive moments tied to the customer's problem, such as a drag-to-compare, a record travelling through the flow, count-ups or a streaming AI step. They stay smooth, work offline and respect reduced motion.
+- The one-click brief (`brief.need`, `brief.driver`, `brief.companySize`, `brief.users`) is passed to every research brief, the plan and the pitch. Scaffold flags: `--need`, `--driver`, `--size`, `--users`, and `--type unsure` / `--release unsure`.
+
+### Checked
+- Scaffold with brief flags, CLAUDE.md rows, `dc set brief.*` and `infer.*`: all pass.
+- `buildProject` and `problemWith` (through a stub harness): an empty form is refused, company-only and need-only are accepted, and the brief, infer, mode and artefacts are written as expected.
+- `check_pitch.py` flags web loads and dollar figures. `embed_logo.py` is idempotent. `fetch_logo.py` cleans SVG scripts, handlers and links, and refuses other domains.
+- Not run here: `claude plugin test .`, because hook modules are disabled in this environment. The pane tests were rewritten for the new form. A live logo fetch was not tested either, because this environment can't reach customer sites. Both need a run on a real machine.
 - Offer two or three solution options and let the presenter pick one before the build.
 - Infer the release approach from the documents instead of asking up front.
 - A model choice per agent.

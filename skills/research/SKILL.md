@@ -48,7 +48,8 @@ format and every `board` command are in `references/board.md`.
    onboarding; never ask again here).
 2. **Public sources only.** Never log in, accept terms, submit a form or get past a paywall. If
    the salesperson has a login-only source, ask them for an export for the inputs folder.
-3. **Never the logo.** No picture is saved, downloaded or redrawn.
+3. **The logo, only the agreed way.** The one picture saved is the customer's own logo from their
+   official site, fetched with `fetch_logo.py` into `01_Research/brand/`. Nothing is redrawn.
 4. **People by role.** No names or contact details anywhere; `board.py` refuses lines that name
    anyone in `.demo-builder/private-names.txt` or hold an email address or phone number.
 5. **One writer.** Only `board.py` writes the board, `board.json` and `research.md`. Your own
@@ -96,6 +97,9 @@ website" to switch it on (`dc set consents.webResearch true`, then this skill ag
 2. `python _tools/research/site_colours.py <website> --painted`
 3. If it says the page was not read, follow the fallback in `references/palette.md`. If that
    fails too, carry on: the brand angle may find published colours.
+4. The logo: `python _tools/research/fetch_logo.py --find`. It only takes a file from their own
+   domain. If it finds nothing, run it again with `--url <file> --page <page>` once the brand
+   angle reports a logo url. If there is still none, carry on: the neutral mark is used.
 
 ### 5. Eight angles in parallel
 
@@ -160,6 +164,9 @@ Choose the brand colours as `references/palette.md` says, run `contrast.py palet
 3. `board --sources`, then write `01_Research/research-notes.md` as `references/research-md.md`
    says (In short, What this means for the prototype, Gaps), citing `[n]`.
 4. `board` (rebuilds research.md with your notes).
+5. When the company is known (not "Prospect"), write `01_Research/company-profile.md` from the
+   board lines tagged `"topic": "profile"`, plus the `users`, `brand` and `technology` lines, as
+   `references/company-profile.md` says. It is internal, so keep its privacy limits.
 
 ### 10. Self-check
 
@@ -208,9 +215,8 @@ choice" in `../build-demo/references/visual-moments.md`). Record the answer with
 - **They supply brand colours or a brand guide**: those win. Put a guide file in the inputs
   folder (intake reads it), use its colours with `--source "The customer's brand guide"`, and
   record their instruction with `dc feedback`.
-- **They want the logo in the prototype**: explain plainly that the prototype never uses the
-  customer's logo (it keeps it clear this is a prototype, not their product), offer their
-  colours instead, and record the answer with `dc feedback`.
+- **They do not want the logo used**: delete `01_Research/brand/`, run `embed_logo.py` again on the
+  prototype and pitch (it falls back to the neutral mark), and record it with `dc feedback`.
 - **"Redo the research"**: move `01_Research/board.jsonl`, `board-state.json`,
   `research-notes.md` and `research.md` into `_superseded/` as "<name> (vN superseded)", then
   run this skill from step 1. "Dig deeper into X": one researcher on that angle, appended.

@@ -73,6 +73,24 @@ When `00_Inputs` holds nothing but its README, do not stop and ask for files. In
 When there are no files and web research is off, there is nothing to build from. Stop and ask for a
 few lines describing the brief.
 
+## 4b. Inferring what the form left open
+
+The one-click form leaves some answers to you. `infer` in project.json says which:
+
+- `infer.projectType` true: once intake has read the files (or the brief, if there are none),
+  decide whether this is a new build, a modernisation, or a new build that adds to a product they
+  keep. Base it on the files, `brief.driver` ("replace an old system" points to modernisation) and
+  the research. Then run `dc set projectType <value>` (plus `dc set existingSystem "<what>"` for an
+  add-on), `dc set infer.projectType false`, and `dc decide intake "New build or modernisation?"
+  "<answer>" --why "<evidence>"`.
+- `infer.releaseModel` true: in the plan, choose one release unless the scope clearly splits, for
+  example into must-haves plus AI or integration extras, or the files mention phases. Then run
+  `dc set releaseModel ...`, `dc set infer.releaseModel false`, and `dc decide`.
+- `customer` is "Prospect" (no company given): build from `brief.need` and the industry, keep
+  everything generic to that industry, and record it with `dc decide`.
+- `brief.companySize`, `brief.users` and `brief.driver` steer the research briefs, the roles in the
+  plan, and the pitch's "What you told us" slide. When they are empty, the research fills them.
+
 ## 5. Talking to them on autopilot
 
 - At the start, one line: "Autopilot is on: I'll build the whole demo and show you everything at the end. Say pause at any time."

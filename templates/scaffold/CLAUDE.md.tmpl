@@ -19,6 +19,8 @@ plan; nothing treats an unconfirmed type as final). Read it with
 | What we would build it on | {{engagementText}} |
 | Releases | {{releaseText}} |
 | Who will watch the demo | {{audience}} |
+| What they need | {{briefNeed}} |
+| Why now / size / used by | {{briefRest}} |
 
 ## Scope
 
@@ -79,7 +81,10 @@ The demo audience is: {{audience}}. Write for those roles. Never describe a pers
    CDN, no webfonts, no network. System font stacks. Opens from a double-click.
 2. Never claim it was built on OutSystems, ODC or any platform. Show "Prepared by PhoenixDX for
    {{customer}}", a PROTOTYPE chip and "All data is fictional".
-3. Never use the customer's logo. Customer-inspired palette as an accent only, with measured WCAG
+3. The customer's own logo (fetched from their official site into 01_Research/brand/) appears in the
+   private prototype and client pitch for them only, embedded with `_tools/prototype/embed_logo.py`
+   and labelled as a PhoenixDX concept; never publish either publicly, and never redraw brand
+   artwork. Their palette as an accent, with measured WCAG
    AA contrast. PhoenixDX brand only on PDX documents (BRD, For PDX, run-sheet).
 4. The opening page tells the provenance story visually, not as tables, and never lists internal
    PDX documents or codenames.

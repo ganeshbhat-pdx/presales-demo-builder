@@ -46,9 +46,10 @@ KINDS = [  # (kind, artefact toggle, stage that makes it, plain label)
     ("solutionBlueprint", None, "plan", "Solution Blueprint"),
     ("brd", "brd", "brd", "Business Requirements Document"),
     ("sizingWorkbook", "sizingWorkbook", "sizing", "Sizing workbook"),
+    ("clientPitch", "clientPitch", "script", "Client pitch"),
 ]
 MARKERS = re.compile(r"prototype|demo\s*script|run-?\s?sheet|business\s+requirements\s+document|\bBRD\b|"
-                     r"sizing\s+workbook|instant\s+expert|solution\s+blueprint", re.I)
+                     r"sizing\s+workbook|instant\s+expert|solution\s+blueprint|client\s+pitch", re.I)
 BLUEPRINT_JSON = ("02_Requirements", "blueprint.json")
 LOCAL_ONLY = {"claude.md", "agents.md", "readme.md"}
 
@@ -79,7 +80,10 @@ def when(t: float | None) -> str:
 def expected(data: dict, kind: str, toggle: str | None, stage: str, root: Path | None = None) -> bool:
     if toggle is None:   # no toggle (the Solution Blueprint): expected once its source exists
         return root is not None and mtime(root.joinpath(*BLUEPRINT_JSON)) is not None
-    return bool(data["artefacts"].get(toggle, True)) and data["stages"].get(stage, {}).get("status") != "skipped"
+    if toggle == "clientPitch" and (data.get("pitch") or {}).get("deckUrl"):
+        return False   # made as a Slides artifact: no local file to check
+    default = toggle != "clientPitch"   # projects made before v1 have no pitch
+    return bool(data["artefacts"].get(toggle, default)) and data["stages"].get(stage, {}).get("status") != "skipped"
 
 
 def current(root: Path, data: dict) -> dict[str, Path]:

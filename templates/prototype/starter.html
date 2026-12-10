@@ -194,6 +194,7 @@ h1,.op-h2,.st-h{font-family:var(--font-head);letter-spacing:var(--head-track)}
 .topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);flex:none;display:flex;align-items:center;gap:1rem;padding:0 1.25rem;
   background:var(--bar);color:var(--bar-text);border-bottom:3px solid var(--accent)}
 .brand{display:flex;align-items:center;gap:.65rem;flex:none;min-width:0}
+.mark.customer-logo{width:auto!important;max-width:9rem;object-fit:contain}
 .brand .mark{width:2.1rem;height:2.1rem;flex:none}
 .brand b{display:block;font-family:var(--font-display);font-size:1.08rem;font-weight:700;line-height:1.1;white-space:nowrap}
 .brand small{display:block;font-size:.77rem;color:var(--bar-muted);white-space:nowrap;letter-spacing:.02em}
@@ -2173,8 +2174,10 @@ const ICON_PATHS={
   link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
 };
 function icon(name,size){ const s=size||18; return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`; }
-/* A neutral mark in the accent colour. Never the customer's logo. */
-function mark(cls){ return `<svg class="mark ${cls||""}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--accent)"/><path d="M9 22c4-9 10-3 14-12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9" cy="22" r="3" fill="#fff"/><circle cx="23" cy="10" r="3" fill="#fff"/></svg>`; }
+/* The brand mark: the customer's own logo when embed_logo.py has put one in (private demo for
+   that customer only), otherwise a neutral mark in the accent colour. */
+function mark(cls){ if (window.CUSTOMER_LOGO) return `<img class="mark customer-logo ${cls||""}" data-customer-logo src="${window.CUSTOMER_LOGO}" alt="" aria-hidden="true">`;
+  return `<svg class="mark ${cls||""}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--accent)"/><path d="M9 22c4-9 10-3 14-12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9" cy="22" r="3" fill="#fff"/><circle cx="23" cy="10" r="3" fill="#fff"/></svg>`; }
 
 /* ---------- keyed morph ----------
    Screens render as HTML strings, and morph() patches the live DOM in place so nodes keep

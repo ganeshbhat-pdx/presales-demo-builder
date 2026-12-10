@@ -229,6 +229,9 @@ def check(root: Path) -> tuple[list[str], list[str]]:
         if PHONE.search(line):
             problems.append(f"research.md line {i}: a phone number; remove contact details")
     for p in res.rglob("*"):
+        # v1: the customer's own logo, fetched by fetch_logo.py, is the one picture allowed.
+        if p.parent == res / "brand" and p.stem == "logo" and (res / "brand" / "logo.json").is_file():
+            continue
         if p.is_file() and p.suffix.lower() in PICTURES:
             problems.append(f"01_Research holds a picture ({p.name}); research never saves images, "
                             "and never the customer's logo. Delete it")

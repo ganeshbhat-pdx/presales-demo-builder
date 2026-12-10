@@ -52,7 +52,7 @@ const STAGE_ORDER = ['setup', 'intake', 'research', 'expert', 'plan', 'prototype
 /** The keys of project.json, in order, as DESIGN.md section 3 lists them, with section 18's engagement after the consents. */
 const PROJECT_KEYS = [
   'schema', 'customer', 'project', 'appName', 'website', 'projectType', 'releaseModel', 'demoDate',
-  'audience', 'notes', 'artefacts', 'consents', 'engagement', 'createdAt', 'updatedAt', 'createdBy', 'stages',
+  'audience', 'notes', 'artefacts', 'consents', 'engagement', 'brief', 'infer', 'mode', 'createdAt', 'updatedAt', 'createdBy', 'stages',
   'prototype', 'toolchain', 'preview',
 ]
 
@@ -224,70 +224,28 @@ for (const surface of SURFACES) {
       expect(await ui.find({ type: 'Text', text: /customer's files/ })).toBeDefined()
     })
 
-    test('the pane groups its questions, and the title card follows the toggles', async ($, on) => {
-      world(on, [])
-
-      await $.session.start({ cwd: CWD, surface, isInteractive: true })
-      const ui = await $.ui.mount({ ...pane(100), surface })
-
-      expect(await ui.find({ type: 'Text', text: 'Start a new demo' })).toBeDefined()
-      for (const head of ['About the customer', 'Their files', 'What to build', 'Permissions', 'How to run']) {
-        expect(await ui.find({ type: 'Text', text: head })).toBeDefined()
-      }
-
-      // Instant Expert is on by default, with its consequence beside it.
-      expect((await ui.find({ type: 'Button', key: 'toggle-instantExpert' }))?.text).toBe('◉ Instant Expert pack')
-      expect(await ui.find({ type: 'Text', text: 'Adds a briefing that makes the presenter sound like an industry insider.' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: 'Instant Expert' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: '○ Sizing' })).toBeDefined()
-
-      await ui.press({ key: 'toggle-instantExpert' })
-      await ui.press({ key: 'toggle-sizingWorkbook' })
-      expect((await ui.find({ type: 'Button', key: 'toggle-instantExpert' }))?.text).toBe('○ Instant Expert pack')
-      expect(await ui.find({ type: 'Text', text: '○ Instant Expert' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: 'Sizing' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: '○ Sizing' })).toBeUndefined()
-
-      // Web research off: the pack says it works from the files alone.
-      await ui.press({ key: 'toggle-instantExpert' })
-      await ui.press({ key: 'toggle-webResearch' })
-      expect(await ui.find({ type: 'Text', text: /built from your files only while web research is off/ })).toBeDefined()
-    })
-
-    test('the demo date reads as a real day, tidies itself and stops Create when it cannot be read', async ($, on) => {
+    test('the one-click pane is minimal: a few optional fields, dropdowns and one Build button', async ($, on) => {
       const w = world(on, [])
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(100), surface })
 
-      await ui.input({ key: 'customer', text: 'Northwind Logistics' })
-      await ui.input({ key: 'project', text: 'Dispatch Modernisation' })
+      expect(await ui.find({ type: 'Text', text: 'New demo' })).toBeDefined()
+      for (const key of ['customer', 'website', 'need', 'audience', 'inputsFrom', 'notes']) {
+        expect(await ui.find({ type: 'Input', key })).toBeDefined()
+      }
+      for (const key of ['driver', 'companySize', 'users', 'projectType', 'engagement']) {
+        expect(await ui.find({ type: 'Select', key })).toBeDefined()
+      }
+      expect((await ui.find({ type: 'Button', key: 'create' }))?.text).toContain('Build my demo')
+      // No toggles and no date on the one-click form: extras are all on, and anything can be changed by asking.
+      expect(await ui.find({ type: 'Button', key: 'toggle-instantExpert' })).toBeUndefined()
+      expect(await ui.find({ type: 'Input', key: 'demoDate' })).toBeUndefined()
 
-      // Not a date: a plain warning under the field, and what was typed stays there to fix.
-      await ui.input({ key: 'demoDate', text: '31 February 2027' })
-      expect(await ui.find({ type: 'Text', text: 'I could not read that date. Try 20 October 2026 or 2026-10-20.' })).toBeDefined()
-      expect((await ui.find({ type: 'Input', key: 'demoDate' }))?.props.value).toBe('31 February 2027')
-
+      // Nothing at all: one plain sentence, nothing written.
       await ui.press({ key: 'create' })
-      expect(await ui.find({ type: 'Text', text: /I could not read the demo date/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Add the company, or a line on what they need/ })).toBeDefined()
       expect(w.files.size).toBe(0)
-
-      // A date in the past is caught too.
-      await ui.input({ key: 'demoDate', text: '2026-09-30' })
-      expect(await ui.find({ type: 'Text', text: /has passed\. Check the year/ })).toBeDefined()
-      await ui.press({ key: 'create' })
-      expect(await ui.find({ type: 'Text', text: 'The demo date has already passed. Check the year, or leave it empty.' })).toBeDefined()
-      expect(w.files.size).toBe(0)
-
-      // YYYY-MM-DD becomes DD Month YYYY in the field, with the day it falls on.
-      await ui.input({ key: 'demoDate', text: '2026-10-20' })
-      expect((await ui.find({ type: 'Input', key: 'demoDate' }))?.props.value).toBe('20 October 2026')
-      expect(await ui.find({ type: 'Text', text: 'Tuesday 20 October 2026, in 12 days' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: /could not read|has passed/ })).toBeUndefined()
-
-      // Emptied, the date is optional again.
-      await ui.input({ key: 'demoDate', text: '' })
-      expect(await ui.find({ type: 'Text', text: /Tuesday 20 October/ })).toBeUndefined()
     })
 
     test('filling the pane and pressing Create writes project.json once and submits once', async ($, on) => {
@@ -296,29 +254,17 @@ for (const surface of SURFACES) {
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(90), surface })
 
-      // Required fields first: a plain sentence, and nothing written.
-      await ui.press({ key: 'create' })
-      expect(await ui.find({ type: 'Text', text: "Add the customer's name to continue." })).toBeDefined()
-      expect(w.files.size).toBe(0)
-
       await ui.input({ key: 'customer', text: 'Northwind Logistics', kind: 'change' })
-      await ui.input({ key: 'project', text: 'Dispatch Modernisation' })
-      await ui.input({ key: 'appName', text: 'Dispatch Hub', kind: 'change' })
       await ui.input({ key: 'website', text: 'northwind.example' })
+      await ui.input({ key: 'need', text: 'a dispatch board for their depots', kind: 'change' })
       await ui.input({ key: 'audience', text: 'Head of Operations, dispatch leads', kind: 'change' })
-      await ui.input({ key: 'demoDate', text: 'Tue 20 Oct 2026' })
+      await ui.select({ key: 'driver', value: 'legacy' })
+      await ui.select({ key: 'companySize', value: '1001-5000' })
+      await ui.select({ key: 'users', value: 'staff' })
       await ui.select({ key: 'projectType', value: 'modernisation' })
-      await ui.select({ key: 'releaseModel', value: 'phased' })
-      await ui.press({ key: 'toggle-instantExpert' })
-      await ui.press({ key: 'toggle-sizingWorkbook' })
-      await ui.press({ key: 'toggle-webResearch' })
-      await ui.press({ key: 'toggle-neuralVoice' })
 
-      // Typed text survives the redraws the toggles caused.
+      // Typed text survives the redraws the picks caused.
       expect((await ui.find({ type: 'Input', key: 'customer' }))?.props.value).toBe('Northwind Logistics')
-      expect((await ui.find({ type: 'Input', key: 'demoDate' }))?.props.value).toBe('20 October 2026')
-      expect((await ui.find({ type: 'Button', key: 'toggle-sizingWorkbook' }))?.text).toContain('◉')
-      expect((await ui.find({ type: 'Button', key: 'toggle-webResearch' }))?.text).toContain('○')
 
       await ui.press({ key: 'create' })
       await ui.press({ key: 'create' }) // a double press
@@ -331,26 +277,29 @@ for (const surface of SURFACES) {
       expect(data).toMatchObject({
         schema: 1,
         customer: 'Northwind Logistics',
-        project: 'Dispatch Modernisation',
-        appName: 'Dispatch Hub',
+        project: 'Northwind Logistics demo',
+        appName: '',
         website: 'https://northwind.example',
         projectType: 'modernisation',
-        releaseModel: 'phased',
-        demoDate: '2026-10-20',
+        releaseModel: 'single',
+        demoDate: null,
         audience: 'Head of Operations, dispatch leads',
         notes: '',
-        consents: { webResearch: false, neuralVoice: true },
+        brief: { need: 'a dispatch board for their depots', driver: 'legacy', companySize: '1001-5000', users: 'staff' },
+        infer: { projectType: false, releaseModel: true },
+        mode: 'autopilot',
+        consents: { webResearch: true, neuralVoice: false },
         createdBy: 'onboarding-panel',
         prototype: { file: null, version: 0, frozenAt: null },
         toolchain: {},
       })
       // The engagement type left to the documents (the default): DESIGN.md 18's shape, type null, not confirmed.
       expect(data.engagement).toEqual({ type: null, label: null, stack: [], confidence: null, evidence: [], confirmed: false, confirmedAt: null })
-      // Artefacts in dcstate.DEFAULT_ARTEFACTS order, Instant Expert switched off here.
+      // Artefacts in dcstate.DEFAULT_ARTEFACTS order: the one-click form makes everything.
       expect(data.artefacts).toEqual({
-        prototype: true, demoScript: true, runSheet: true, forPdxBriefing: true, instantExpert: false, brd: true, sizingWorkbook: true,
+        prototype: true, demoScript: true, runSheet: true, forPdxBriefing: true, instantExpert: true, brd: true, sizingWorkbook: true, clientPitch: true,
       })
-      expect(Object.keys(data.artefacts as object)).toEqual(['prototype', 'demoScript', 'runSheet', 'forPdxBriefing', 'instantExpert', 'brd', 'sizingWorkbook'])
+      expect(Object.keys(data.artefacts as object)).toEqual(['prototype', 'demoScript', 'runSheet', 'forPdxBriefing', 'instantExpert', 'brd', 'sizingWorkbook', 'clientPitch'])
       expect(String(data.createdAt)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/)
       expect(data.updatedAt).toBe(data.createdAt)
       expect(Object.keys(data.stages as object)).toEqual(STAGE_ORDER)
@@ -359,21 +308,19 @@ for (const surface of SURFACES) {
 
       // Closed, toasted, then exactly one prompt, carrying the skill to run.
       expect(w.closed).toContain(PANE_ID)
-      expect(w.toasts.some(text => text.startsWith('Demo project created for Northwind Logistics'))).toBe(true)
+      expect(w.toasts.some(text => text.startsWith('Building the Northwind Logistics demo'))).toBe(true)
       expect(w.toasts).toContain('Your demo project is already being set up.')
-      expect(w.submitted).toEqual(['Set up my new demo for Northwind Logistics (Dispatch Modernisation) and start building it.'])
+      expect(w.submitted).toEqual(['Set up my new demo for Northwind Logistics (Northwind Logistics demo) and start building it.'])
       expect(w.notes()).toHaveLength(1)
       expect(w.notes()[0]).toContain('Run /demo-builder:build-demo now')
 
-      // The band is now the progress strip: Expert skipped (switched off), so eleven stages count.
+      // The band is now the progress strip: every stage counts.
       const rail = await $.ui.mount({ ...band(140), surface })
       expect((await rail.find({ type: 'Text', text: /^Set up$/ }))?.props).toMatchObject({ color: 'claude', bold: true })
-      expect((await rail.find({ type: 'Text', text: /^Expert$/ }))?.props.dimColor).toBe(true)
-      expect(await rail.find({ type: 'Text', text: '0/11 done' })).toBeDefined()
-      expect(await rail.find({ type: 'Text', text: 'Demo 20 October, in 12 days' })).toBeDefined()
+      expect(await rail.find({ type: 'Text', text: '0/12 done' })).toBeDefined()
       expect(await rail.find({ type: 'Button', key: 'continue' })).toBeDefined()
       expect(await rail.find({ type: 'Button', key: 'studio' })).toBeUndefined() // no studio page yet
-      expect(w.status.at(-1)).toBe('Demo: Set up (1/11)')
+      expect(w.status.at(-1)).toBe('Demo: Set up (1/12)')
 
       // A hot reload after Create neither writes nor submits again.
       const mtime = w.files.get(PROJECT_PATH)?.mtimeMs
@@ -663,7 +610,9 @@ test('text and paths are cleaned the way the contract wants', () => {
   expect(isoLocal(NOW, 600)).toBe('2026-10-08T17:00:00+10:00')
   expect(isoLocal(NOW, -90)).toBe('2026-10-08T05:30:00-01:30')
   expect(todayOf(Date.UTC(2026, 9, 8, 15, 0, 0), 600)).toBe('2026-10-09')
-  expect(problemWith({ ...EMPTY_FORM, customer: 'A' })).toBe('Add a project name to continue.')
+  expect(problemWith(EMPTY_FORM)).toContain('Add the company, or a line on what they need')
+  expect(problemWith({ ...EMPTY_FORM, customer: 'A' })).toBeNull()
+  expect(problemWith({ ...EMPTY_FORM, need: 'a claims tool' })).toBeNull()
   expect(problemWith({ ...EMPTY_FORM, customer: 'A', project: 'B', website: 'bad site' })).toContain('website')
 })
 

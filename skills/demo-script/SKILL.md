@@ -161,6 +161,18 @@ then rebuilds and checks the pack. When it returns, carry on here; the script st
 current step. If the refresh changed a bridge `say` line, re-read it against the matching SAY
 line: the two must never contradict (change the script, not the pack, if the script is wrong).
 
+### 6c. The client pitch (when `artefacts.clientPitch` is true)
+
+Write the customer-facing presentation as `references/pitch.md` says. That means a **Slides** deck
+in PhoenixDX branding (`references/pdx-brand.md`, or the `anthropic-skills:phoenixdx-brand` skill
+when it is available), co-branded with their logo, plus a short **Motion** film of their demo app in
+use, both made with the artifact types when they are available. Otherwise make one self-contained
+HTML deck. It tells their story and ends with a button into the live prototype.
+Read `01_Research/company-profile.md`, the opening page's story, the Instant Expert's measures,
+the Solution Blueprint and this script first, so the deck and the demo tell the same story in the
+same order. Then run `python _tools/pitch/check_pitch.py` until it prints `Pitch OK`, and look at
+it once. In the run-sheet's first part, add a line that the pitch comes first, then the live demo.
+
 ### 7. Human checkpoint: the refine loop on the wording (checkpoint `script`)
 
 1. The picture first, as the `script` row of `../build-demo/references/visual-moments.md`

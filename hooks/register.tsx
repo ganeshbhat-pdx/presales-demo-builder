@@ -55,7 +55,7 @@ export const PANE_ID = 'demo-builder-onboarding'
 export const STATE_DIR = '.demo-builder'
 export const STATE_FILE = 'project.json'
 
-type ArtefactKey = 'prototype' | 'demoScript' | 'runSheet' | 'forPdxBriefing' | 'instantExpert' | 'brd' | 'sizingWorkbook'
+type ArtefactKey = 'prototype' | 'demoScript' | 'runSheet' | 'forPdxBriefing' | 'instantExpert' | 'brd' | 'sizingWorkbook' | 'clientPitch'
 
 /** Pipeline order and labels, exactly as dcstate.STAGES (DESIGN-v2.md section A). */
 export const STAGES: ReadonlyArray<{ id: string; label: string; optional: ArtefactKey | null }> = [
@@ -82,6 +82,7 @@ export const DEFAULT_ARTEFACTS: Record<ArtefactKey, boolean> = {
   instantExpert: true,
   brd: true,
   sizingWorkbook: false,
+  clientPitch: false,
 }
 
 const STATUSES: readonly DemoStageStatus[] = ['todo', 'doing', 'done', 'skipped', 'blocked']
@@ -93,23 +94,28 @@ export const EMPTY_FORM: DemoForm = {
   website: '',
   audience: '',
   demoDate: '',
-  projectType: 'new-build',
+  projectType: 'unsure',
   existingSystem: '',
   engagement: 'unsure',
   releaseModel: 'single',
   forPdxBriefing: true,
   instantExpert: true,
-  sizingWorkbook: false,
+  sizingWorkbook: true,
   webResearch: true,
   neuralVoice: false,
+  need: '',
+  driver: '',
+  companySize: '',
+  users: '',
+  notes: '',
   autopilot: true,
   inputsFrom: '',
   error: null,
 }
 
-type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'demoDate' | 'existingSystem' | 'inputsFrom'
+type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'demoDate' | 'existingSystem' | 'inputsFrom' | 'need' | 'notes'
 type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot'
-type PickField = 'projectType' | 'engagement' | 'releaseModel'
+type PickField = 'projectType' | 'engagement' | 'releaseModel' | 'driver' | 'companySize' | 'users'
 
 /** The fields of "About the customer", in order; existingSystem sits under the project type instead. */
 const TEXT_FIELDS: readonly TextField[] = ['customer', 'project', 'appName', 'website', 'audience', 'demoDate']
@@ -120,6 +126,11 @@ const TEXT_FIELDS: readonly TextField[] = ['customer', 'project', 'appName', 'we
  * new-build plus existingSystem, as `scaffold.py --init --existing` writes it.
  */
 export const PROJECT_TYPES: ReadonlyArray<{ value: DemoProjectChoice; label: string; says: string }> = [
+  {
+    value: 'unsure',
+    label: 'Not sure',
+    says: 'I work out from what you know and the research whether it is new, a replacement or an add-on.',
+  },
   {
     value: 'new-build',
     label: 'A new build',
@@ -146,7 +157,7 @@ export const PROJECT_TYPES: ReadonlyArray<{ value: DemoProjectChoice; label: str
 export const ENGAGEMENTS: ReadonlyArray<{ value: DemoEngagementChoice; label: string; written: string | null; short: string; says: string }> = [
   {
     value: 'unsure',
-    label: 'Not sure, work it out from the documents',
+    label: 'Not sure',
     written: null,
     short: '',
     says: 'I work it out from their files and the research, show you why, and you confirm it in the plan.',
@@ -187,6 +198,37 @@ export const ENGAGEMENTS: ReadonlyArray<{ value: DemoEngagementChoice; label: st
     says: 'The plan stays platform neutral. Tell me the platform any time and I will use its words.',
   },
 ]
+
+/** The one-click form's dropdowns (v1): short, plain, and '' always means "not sure, work it out". */
+export const DRIVERS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: '', label: 'Not sure' },
+  { value: 'cost', label: 'Cut costs' },
+  { value: 'legacy', label: 'Replace an old system' },
+  { value: 'growth', label: 'Grow or scale' },
+  { value: 'experience', label: 'Better customer experience' },
+  { value: 'efficiency', label: 'Save staff time' },
+  { value: 'ai', label: 'Put AI to work' },
+  { value: 'compliance', label: 'Compliance or risk' },
+]
+
+export const COMPANY_SIZES: ReadonlyArray<{ value: string; label: string }> = [
+  { value: '', label: 'Not sure' },
+  { value: '1-50', label: 'Under 50 staff' },
+  { value: '51-250', label: '50 to 250' },
+  { value: '251-1000', label: '250 to 1,000' },
+  { value: '1001-5000', label: '1,000 to 5,000' },
+  { value: '5000+', label: 'Over 5,000' },
+]
+
+export const USER_GROUPS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: '', label: 'Not sure' },
+  { value: 'staff', label: 'Their staff' },
+  { value: 'customers', label: 'Their customers' },
+  { value: 'both', label: 'Staff and customers' },
+  { value: 'partners', label: 'Partners or suppliers' },
+]
+
+const isOption = (list: ReadonlyArray<{ value: string }>, value: string): boolean => list.some(option => option.value === value)
 
 const isProjectChoice = (value: string): value is DemoProjectChoice => PROJECT_TYPES.some(type => type.value === value)
 const isEngagementChoice = (value: string): value is DemoEngagementChoice => ENGAGEMENTS.some(type => type.value === value)
@@ -553,12 +595,9 @@ export function describeDemoDate(typed: string, today: string): { text: string; 
 
 /** The plain sentence that stops Create, or null when the answers are enough. */
 export function problemWith(form: DemoForm, today = ''): string | null {
-  if (cleanText(form.customer) === '') {
-    return "Add the customer's name to continue."
-  }
-
-  if (cleanText(form.project) === '') {
-    return 'Add a project name to continue.'
+  // Nothing is compulsory on its own, but I need something to go on: the company or what they need.
+  if (cleanText(form.customer) === '' && cleanText(form.need) === '') {
+    return 'Add the company, or a line on what they need. Everything else is optional.'
   }
 
   if (normaliseWebsite(form.website) === null) {
@@ -573,10 +612,6 @@ export function problemWith(form: DemoForm, today = ''): string | null {
 
   if (date !== '' && today !== '' && daysUntil(date, today) < 0) {
     return 'The demo date has already passed. Check the year, or leave it empty.'
-  }
-
-  if (form.projectType === 'extension' && cleanText(form.existingSystem) === '') {
-    return 'Say in a few words what they already have, for example their client portal, or pick A new build.'
   }
 
   return null
@@ -609,13 +644,14 @@ export function engagementOf(choice: DemoEngagementChoice): Record<string, unkno
 /** The initial .demo-builder/project.json, field for field as DESIGN.md section 3. */
 export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: number): Record<string, unknown> {
   const stamp = isoLocal(nowMs, offsetMinutes)
-  const customer = cleanText(form.customer)
-  const project = cleanText(form.project)
+  // v1 one-click form: no field is compulsory, so names fall back to plain placeholders the research can correct.
+  const customer = cleanText(form.customer) || 'Prospect'
+  const project = cleanText(form.project) || `${customer} demo`
   const date = parseDemoDate(form.demoDate)
   const stages: Record<string, { status: DemoStageStatus }> = {}
   // "Adds to what they already have" is a new build with a note of what it sits beside (DESIGN.md 3 and 16.3).
   const projectType: DemoProjectType = form.projectType === 'modernisation' ? 'modernisation' : 'new-build'
-  const existing = form.projectType === 'extension' ? cleanText(form.existingSystem, 200) : ''
+  const existing = form.projectType === 'extension' ? (cleanText(form.existingSystem, 200) || 'their existing system (to confirm)') : ''
 
   for (const stage of STAGES) {
     stages[stage.id] = { status: 'todo' }
@@ -631,7 +667,7 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
     releaseModel: form.releaseModel,
     demoDate: date === null || date === '' ? null : date,
     audience: cleanText(form.audience, 300),
-    notes: '',
+    notes: cleanText(form.notes, 2000),
     // Where scaffold.py --init --existing puts it: after notes, and only when there is one.
     ...(existing !== '' ? { existingSystem: existing } : {}),
     artefacts: {
@@ -642,9 +678,19 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
       instantExpert: form.instantExpert,
       brd: true,
       sizingWorkbook: form.sizingWorkbook,
+      clientPitch: true,
     },
     consents: { webResearch: form.webResearch, neuralVoice: form.neuralVoice },
     engagement: engagementOf(form.engagement),
+    // The one-click brief (v1): what they need, why now, how big they are and who uses it; '' is "not sure".
+    brief: {
+      need: cleanText(form.need, 300),
+      driver: isOption(DRIVERS, form.driver) ? form.driver : '',
+      companySize: isOption(COMPANY_SIZES, form.companySize) ? form.companySize : '',
+      users: isOption(USER_GROUPS, form.users) ? form.users : '',
+    },
+    // Left for intake and the plan to work out and log as autopilot decisions.
+    infer: { projectType: form.projectType === 'unsure', releaseModel: true },
     // Autopilot runs every stage without stopping; guided stops at each checkpoint (build-demo/references/autopilot.md).
     mode: form.autopilot ? 'autopilot' : 'guided',
     // The scaffold copies this folder into 00_Inputs at setup, once, and never changes the original.
@@ -2448,53 +2494,6 @@ function onboardingBand(kit: Kit, folder: DemoFolderKind, columns: number, actio
   )
 }
 
-type ToggleSpec = { key: Toggle; label: string; on: string; off: string }
-
-const BUILD_TOGGLES: readonly ToggleSpec[] = [
-  {
-    key: 'forPdxBriefing',
-    label: 'For PDX briefing',
-    on: 'Adds a narrated walkthrough for the PDX team, kept inside the prototype.',
-    off: 'No internal walkthrough.',
-  },
-  {
-    key: 'instantExpert',
-    label: 'Instant Expert pack',
-    on: 'Adds a briefing that makes the presenter sound like an industry insider.',
-    off: 'No industry briefing for the presenter.',
-  },
-  {
-    key: 'sizingWorkbook',
-    label: 'Sizing workbook',
-    on: 'Adds a spreadsheet of work packages sized small, medium or large.',
-    off: 'No workbook. The BRD still shows relative sizes.',
-  },
-]
-
-const PERMISSION_TOGGLES: readonly ToggleSpec[] = [
-  {
-    key: 'webResearch',
-    label: 'Web research',
-    on: "Reads the customer's public website and sector. Never signs in anywhere.",
-    off: 'Works only from the files you give me.',
-  },
-  {
-    key: 'neuralVoice',
-    label: 'Natural voice',
-    on: 'The walkthrough is read aloud by a natural Australian voice. Its script is sent to an online voice service.',
-    off: 'The walkthrough plays as captions, without sound.',
-  },
-]
-
-const RUN_TOGGLES: readonly ToggleSpec[] = [
-  {
-    key: 'autopilot',
-    label: 'Autopilot',
-    on: 'Runs start to finish by itself, taking the recommended answer at each step and logging why. You review it all at the end.',
-    off: 'Stops at each checkpoint so you can look, choose and refine.',
-  },
-]
-
 /** A folder path as typed: quotes and outer spaces gone, everything else kept (backslashes included). */
 export function cleanPath(value: unknown): string {
   if (typeof value !== 'string') {
@@ -2503,31 +2502,6 @@ export function cleanPath(value: unknown): string {
 
   return value.replace(CONTROL, ' ').trim().replace(/^["']+|["']+$/g, '').trim().slice(0, 500)
 }
-
-/** What a toggle says beside it, given the rest of the form. */
-export function toggleSays(spec: ToggleSpec, form: DemoForm): string {
-  if (spec.key === 'neuralVoice' && !form.forPdxBriefing) {
-    return 'Only used with the For PDX briefing.'
-  }
-
-  if (spec.key === 'instantExpert' && form.instantExpert && !form.webResearch) {
-    return 'Adds an industry briefing, built from your files only while web research is off.'
-  }
-
-  return form[spec.key] ? spec.on : spec.off
-}
-
-/** What the demo will include, for the pane's title card. */
-const MAKES: ReadonlyArray<{ label: string; toggle: Toggle | null }> = [
-  { label: 'Research', toggle: null },
-  { label: 'Instant Expert', toggle: 'instantExpert' },
-  { label: 'Prototype', toggle: null },
-  { label: 'Demo script', toggle: null },
-  { label: 'Run-sheet', toggle: null },
-  { label: 'For PDX', toggle: 'forPdxBriefing' },
-  { label: 'BRD', toggle: null },
-  { label: 'Sizing', toggle: 'sizingWorkbook' },
-]
 
 export type PaneActions = {
   text: (field: TextField) => (value: string) => void
@@ -2541,191 +2515,62 @@ export type PaneActions = {
 const LABEL_WIDTH = 13
 
 const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = {
-  customer: { label: 'Customer', placeholder: 'e.g. Northwind Logistics' },
+  customer: { label: 'Company', placeholder: 'e.g. Northwind Logistics' },
   project: { label: 'Project', placeholder: 'e.g. Dispatch Modernisation' },
   appName: { label: 'App name', placeholder: 'optional: what the prototype is called' },
-  website: { label: 'Website', placeholder: "optional: the customer's site, e.g. northwind.com.au" },
-  audience: { label: 'Audience', placeholder: 'optional: who will watch, by role, not name' },
+  website: { label: 'Website', placeholder: 'e.g. northwind.com.au' },
+  audience: { label: 'Presenting to', placeholder: 'roles, e.g. COO and ops lead' },
   demoDate: { label: 'Demo date', placeholder: 'optional: e.g. 20 October 2026' },
   existingSystem: { label: 'Adds to', placeholder: 'what they already have, e.g. their client portal' },
-  inputsFrom: { label: 'Files folder', placeholder: 'optional: the folder holding everything they sent, e.g. C:/Users/me/Downloads/Northwind' },
+  inputsFrom: { label: 'Their files', placeholder: 'folder with anything they sent' },
+  need: { label: 'They need', placeholder: 'e.g. a claims triage tool for their ops team' },
+  notes: { label: 'Notes', placeholder: 'anything else you heard' },
 }
 
-function sectionHead(kit: Kit, number: number, title: string, aside: string, width: number): RenderElement {
-  const { Box, Text } = kit
-
-  return (
-    <Box flexDirection="row" columnGap={2} marginTop={1}>
-      <Box flexDirection="row" columnGap={1} flexShrink={0}>
-        <Text backgroundColor={BRAND} color="#FFFFFF" bold>{` ${number} `}</Text>
-        <Text bold>{title}</Text>
-      </Box>
-      {aside !== '' && width >= 60 ? (
-        <Box flexShrink={1}>
-          <Text dimColor wrap="truncate-end">{aside}</Text>
-        </Box>
-      ) : null}
-    </Box>
+function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: string, actions: PaneActions): RenderElement {
+  const { Box, Text, Button, Input, Select } = kit
+  const width = Math.max(30, columns)
+  const label = (text: string): string => text.padEnd(LABEL_WIDTH)
+  const field = (key: TextField, autoFocus = false): RenderElement => (
+    <Input
+      key={key}
+      label={label(FIELD_LABELS[key].label)}
+      placeholder={FIELD_LABELS[key].placeholder}
+      value={form[key]}
+      submitLabel="next"
+      {...(autoFocus && { autoFocus: true as const })}
+      onInput={actions.text(key)}
+      onSubmit={actions.enter(key)}
+    />
   )
-}
+  const choose = (key: PickField, name: string, options: ReadonlyArray<{ value: string; label: string }>): RenderElement => (
+    <Select key={key} label={label(name)} value={form[key]} options={options.map(o => ({ value: o.value, label: o.label }))} onSelect={actions.pick(key)} />
+  )
 
-function toggleRows(kit: Kit, specs: readonly ToggleSpec[], form: DemoForm, isWide: boolean, actions: PaneActions): RenderElement[] {
-  const { Box, Text, Button } = kit
-
-  return specs.map(spec => {
-    const isOn = form[spec.key]
-
-    return (
-      <Box flexDirection={isWide ? 'row' : 'column'} columnGap={1}>
-        <Box {...(isWide && { width: 24 })} flexShrink={0}>
-          <Button key={`toggle-${spec.key}`} plain label={`${isOn ? '◉' : '○'} ${spec.label}`} onPress={actions.toggle(spec.key)} />
-        </Box>
-        <Box {...(!isWide && { paddingLeft: 2 })} flexShrink={1}>
-          <Text dimColor wrap="wrap">{toggleSays(spec, form)}</Text>
-        </Box>
-      </Box>
-    )
-  })
-}
-
-function titleCard(kit: Kit, form: DemoForm, width: number): RenderElement {
-  const { Box, Text } = kit
-
+  // One minimal screen (v1): say what you know, press Build, get the whole presales pack. Nothing is compulsory.
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor={BRAND} paddingX={1}>
+    <Box flexDirection="column" width={width}>
       <Box flexDirection="row" justifyContent="space-between" columnGap={2}>
         <Text>
           <Text color={BRAND}>◆ </Text>
-          <Text bold>Start a new demo</Text>
+          <Text bold>New demo</Text>
         </Text>
         {width >= 56 ? <Text dimColor>PhoenixDX Demo Builder</Text> : null}
       </Box>
-      <Text dimColor wrap="wrap">A few answers and I will do the rest. Here is what you will get:</Text>
-      <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
-        {MAKES.map(make => {
-          const isOn = make.toggle === null || form[make.toggle]
+      <Text dimColor wrap="wrap">Fill in what you know. I research the rest and build it all.</Text>
 
-          return isOn ? (
-            <Text>
-              <Text color="success">● </Text>
-              <Text bold>{make.label}</Text>
-            </Text>
-          ) : (
-            <Text dimColor>{`○ ${make.label}`}</Text>
-          )
-        })}
-      </Box>
-    </Box>
-  )
-}
-
-function onboardingPane(kit: FormKit, form: DemoForm, columns: number, today: string, actions: PaneActions): RenderElement {
-  const { Box, Text, Button, Input, Select } = kit
-  const width = Math.max(30, columns)
-  const isWide = width >= 92
-  const indent = width >= 50 ? 2 : 0
-  const dateLine = describeDemoDate(form.demoDate, today)
-  const label = (text: string): string => text.padEnd(LABEL_WIDTH)
-  // A chosen option's consequence, under its picker and lined up with the fields.
-  const says = (key: string, text: string): RenderElement => (
-    <Box key={key} paddingLeft={width >= 50 ? LABEL_WIDTH : 0}>
-      <Text dimColor wrap="wrap">{text}</Text>
-    </Box>
-  )
-
-  return (
-    <Box flexDirection="column" width={width}>
-      {titleCard(kit, form, width)}
-
-      {sectionHead(kit, 1, 'About the customer', 'Only the customer and project are needed.', width)}
-      <Box flexDirection="column" paddingLeft={indent}>
-        {TEXT_FIELDS.map((field, at) => (
-          <Input
-            key={field}
-            label={label(FIELD_LABELS[field].label)}
-            placeholder={FIELD_LABELS[field].placeholder}
-            value={form[field]}
-            submitLabel="next"
-            {...(at === 0 && { autoFocus: true as const })}
-            onInput={actions.text(field)}
-            onSubmit={actions.enter(field)}
-          />
-        ))}
-        {dateLine !== null ? (
-          <Box paddingLeft={width >= 50 ? LABEL_WIDTH : 0}>
-            <Text {...(dateLine.isProblem ? { color: 'warning' } : { dimColor: true as const })} wrap="wrap">
-              {dateLine.text}
-            </Text>
-          </Box>
-        ) : null}
-      </Box>
-
-      {sectionHead(kit, 2, 'Their files', 'Point me at the folder they sent; I copy it and never change it.', width)}
-      <Box flexDirection="column" paddingLeft={indent}>
-        <Input
-          key="inputsFrom"
-          label={label(FIELD_LABELS.inputsFrom.label)}
-          placeholder={FIELD_LABELS.inputsFrom.placeholder}
-          value={form.inputsFrom}
-          submitLabel="next"
-          onInput={actions.text('inputsFrom')}
-          onSubmit={actions.enter('inputsFrom')}
-        />
-        {says('inputsFrom-says', cleanPath(form.inputsFrom) === ''
-          ? 'Empty is fine: drop files in the 00_Inputs folder later, or just describe the brief to me.'
-          : 'Briefs, transcripts, decks, spreadsheets, screenshots, recordings, zips and source code all work.')}
-      </Box>
-
-      {sectionHead(kit, 3, 'What to build', 'The core of the demo is always made; choose the extras.', width)}
-      <Box flexDirection="column" paddingLeft={indent}>
-        <Select
-          key="projectType"
-          label={label('Project type')}
-          value={form.projectType}
-          options={PROJECT_TYPES.map(type => ({ value: type.value, label: type.label }))}
-          onSelect={actions.pick('projectType')}
-        />
-        {says('projectType-says', projectTypeSays(form.projectType))}
-        {form.projectType === 'extension' ? (
-          <Input
-            key="existingSystem"
-            label={label(FIELD_LABELS.existingSystem.label)}
-            placeholder={FIELD_LABELS.existingSystem.placeholder}
-            value={form.existingSystem}
-            submitLabel="next"
-            onInput={actions.text('existingSystem')}
-            onSubmit={actions.enter('existingSystem')}
-          />
-        ) : null}
-        <Select
-          key="engagement"
-          label={label('Engagement')}
-          value={form.engagement}
-          options={ENGAGEMENTS.map(type => ({ value: type.value, label: type.label }))}
-          onSelect={actions.pick('engagement')}
-        />
-        {says('engagement-says', engagementSays(form.engagement))}
-        <Select
-          key="releaseModel"
-          label={label('Release')}
-          value={form.releaseModel}
-          options={[
-            { value: 'single', label: 'One release' },
-            { value: 'phased', label: 'Phased releases' },
-          ]}
-          onSelect={actions.pick('releaseModel')}
-        />
-        {toggleRows(kit, BUILD_TOGGLES, form, isWide, actions)}
-      </Box>
-
-      {sectionHead(kit, 4, 'Permissions', 'What I may do on your behalf.', width)}
-      <Box flexDirection="column" paddingLeft={indent}>
-        {toggleRows(kit, PERMISSION_TOGGLES, form, isWide, actions)}
-      </Box>
-
-      {sectionHead(kit, 5, 'How to run', 'One click to a finished demo, or step by step.', width)}
-      <Box flexDirection="column" paddingLeft={indent}>
-        {toggleRows(kit, RUN_TOGGLES, form, isWide, actions)}
+      <Box flexDirection="column" marginTop={1}>
+        {field('customer', true)}
+        {field('website')}
+        {field('need')}
+        {choose('driver', 'Why now', DRIVERS)}
+        {choose('companySize', 'Size', COMPANY_SIZES)}
+        {choose('users', 'Used by', USER_GROUPS)}
+        {choose('projectType', 'Starting point', PROJECT_TYPES)}
+        {choose('engagement', 'Platform', ENGAGEMENTS)}
+        {field('audience')}
+        {field('inputsFrom')}
+        {field('notes')}
       </Box>
 
       {form.error !== null ? (
@@ -2735,10 +2580,10 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, today: st
       ) : null}
 
       <Box flexDirection="row" columnGap={2} marginTop={1}>
-        <Button key="create" variant="primary" label="Create my demo project" onPress={actions.create} />
+        <Button key="create" variant="primary" label="Build my demo" onPress={actions.create} />
         <Button key="close" role="dismiss" label="Not now" onPress={actions.close} />
       </Box>
-      <Text dimColor wrap="wrap">Tab moves between fields and Enter goes to the next one. You can change any answer later by asking me.</Text>
+      <Text dimColor wrap="wrap">Builds the demo app, pitch, script, briefing, BRD and sizing.</Text>
     </Box>
   )
 }
@@ -3493,6 +3338,12 @@ async function pick($: Dollar, field: PickField, value: string): Promise<void> {
     }
   } else if (field === 'engagement' && isEngagementChoice(value)) {
     await settleForm($, form => ({ ...form, engagement: value, error: null }))
+  } else if (field === 'driver' && isOption(DRIVERS, value)) {
+    await settleForm($, form => ({ ...form, driver: value, error: null }))
+  } else if (field === 'companySize' && isOption(COMPANY_SIZES, value)) {
+    await settleForm($, form => ({ ...form, companySize: value, error: null }))
+  } else if (field === 'users' && isOption(USER_GROUPS, value)) {
+    await settleForm($, form => ({ ...form, users: value, error: null }))
   } else if (field === 'releaseModel' && (value === 'single' || value === 'phased')) {
     await settleForm($, form => ({ ...form, releaseModel: value as DemoReleaseModel, error: null }))
   }
@@ -3548,8 +3399,8 @@ async function create($: Dollar): Promise<void> {
   await update($, formAtom, () => ({ ...form, error: null }))
   await refresh($, false)
   await closePane($)
-  $.ui.toast(`Demo project created for ${cleanText(form.customer)}. Setting it up now.`, { timeoutMs: 6000 })
-  await submit($, createPrompt(cleanText(form.customer), cleanText(form.project)))
+  $.ui.toast(`Building the ${String(data.customer)} demo now.`, { timeoutMs: 6000 })
+  await submit($, createPrompt(String(data.customer), String(data.project)))
 }
 
 async function createSafely($: Dollar): Promise<void> {

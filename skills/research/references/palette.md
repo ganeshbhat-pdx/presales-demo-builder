@@ -78,5 +78,5 @@ page, accept nothing, click nothing, and run this in the page:
 ```
 
 It returns colours weighted by painted area. Colours given as `oklab()` or `color-mix()` are
-skipped; that is fine. Never take a screenshot of the logo or save any picture. Say in the
+skipped; that is fine. Do not save pictures here; the logo is fetched separately with `fetch_logo.py`. Say in the
 `--source` of `contrast.py palette` that the colours came from the rendered page, with the date.

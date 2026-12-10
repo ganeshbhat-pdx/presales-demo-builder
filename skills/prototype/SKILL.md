@@ -38,7 +38,7 @@ Commands run from the project root. `python` means `toolchain.python` in
 
 1. One self-contained offline file: classic script, no CDN, webfonts, imports or network.
 2. "Prepared by PhoenixDX for <Customer>", a PROTOTYPE chip and "All data is fictional" stay
-   visible. Never claim any build platform. Never the customer's logo.
+   visible. Never claim any build platform. Their own logo only via `embed_logo.py`.
 3. Roles come from the customer's sources; each role sees only its own job, in its own words.
    One persona per role (invented names, never a real person's; check
    `.demo-builder/private-names.txt`). Signing in as a persona lands as them.
@@ -103,6 +103,8 @@ connected system (a labelled, simulated link), never a redrawn screen.
 2. `python _tools/prototype/tokens.py --from 01_Research/palette.json` maps the measured
    palette onto the colour tokens, derives the tints and refuses anything under 4.5:1. Fix
    and rerun until it passes. Set `--font` only through the palette's system font stack.
+3. `python _tools/prototype/embed_logo.py --file "<the prototype>"` puts their logo in the brand
+   mark (it does nothing when research found none). Run it again after every rebuild of the file.
 
 ### 4. Replace the sample with the customer's app
 

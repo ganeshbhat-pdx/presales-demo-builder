@@ -748,9 +748,11 @@ def artifact_check(root: Path, data: dict, sweep: Sweep) -> tuple[list[str], lis
     logo_hits += re.findall(r"(?:alt|aria-label|title|class|id|src)\s*=\s*[\"'][^\"']*\blogo\b[^\"']*[\"']", raw_vis, re.I)
     if cust:
         logo_hits += re.findall(r"(?:alt|aria-label|title)\s*=\s*[\"'][^\"']*" + re.escape(cust) + r"[^\"']*[\"']", raw_vis, re.I)
+    # v1: the customer's own logo is allowed when embedded the agreed way (embed_logo.py, data-customer-logo).
+    logo_hits = [h for h in logo_hits if "customer-logo" not in h and "CUSTOMER_LOGO" not in h]
     if logo_hits:
         problems.append(f"possible logo or brand mark ({len(logo_hits)}): {logo_hits[0][:80]} (check by eye; "
-                        "the customer's logo must never appear)")
+                        "only the customer's own logo, embedded with embed_logo.py, may appear)")
     proto_findings = [f for f in sweep.findings if f["file"] == sweep.proto_name or f["file"].startswith("03_Prototype/src/")]
     for f in proto_findings:
         if f["check"] in ("name", "personal", "leak", "dash", "external"):

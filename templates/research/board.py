@@ -645,7 +645,7 @@ def import_palette(root: Path) -> list[dict]:
             c = by.get(pairs[key]) or {}
             ratio = f", {c['ratio']}:1 measured" if isinstance(c.get("ratio"), (int, float)) else ""
             items.append({"lens": "brand", "kind": "colour", "title": f"{name} {h.upper()}",
-                          "detail": f"Used for {use}{ratio}. {'Neutral palette' if pal.get('neutral') else 'Customer-inspired, never the logo'}.",
+                          "detail": f"Used for {use}{ratio}. {'Neutral palette' if pal.get('neutral') else 'Customer-inspired, measured from their site'}.",
                           "sourceId": "L1" if src_url and not pal.get("neutral") else None, "confidence": "high"})
     elif isinstance(sc, dict):
         for h in (sc.get("candidates") or [])[:3]:
@@ -1147,7 +1147,7 @@ def render_markdown(root: Path, project: dict, board: dict, lines: list[dict], s
             L.append("Nothing found yet." if stat["status"] != "done" else
                      f"Nothing found{': ' + note if note else ''}.")
         if lid == "brand":
-            L.append("- The customer's logo is never used. The palette is inspired by the brand, not a copy of it.")
+            L.append("- Their own logo is used only in the private demo and pitch for them. The palette is measured from their site.")
         if stat["thin"]:
             L.append(f"- Thin: {stat['sources']} of {stat['minimum']} sources"
                      f"{': ' + stat['note'].rstrip('. ') if stat.get('note') else ''}.")

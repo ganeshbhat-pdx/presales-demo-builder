@@ -130,10 +130,15 @@ def new_project(args, name: str) -> dict:
     project = clean_text(name)
     if not customer or not project:
         raise SystemExit("--init needs both a customer name (--customer) and a project name (--project-name).")
-    if args.type not in TYPE_TEXT:
-        raise SystemExit("--type must be new-build or modernisation.")
-    if args.release not in RELEASE_TEXT:
-        raise SystemExit("--release must be single or phased.")
+    infer_type = args.type in (None, "unsure")
+    infer_release = args.release in (None, "unsure")
+    if not infer_type and args.type not in TYPE_TEXT:
+        raise SystemExit("--type must be new-build, modernisation or unsure.")
+    if not infer_release and args.release not in RELEASE_TEXT:
+        raise SystemExit("--release must be single, phased or unsure.")
+    # "unsure" starts as the plain default; intake works out the real answer and logs it (autopilot.md).
+    args.type = "new-build" if infer_type else args.type
+    args.release = "single" if infer_release else args.release
     existing = clean_text(args.existing) or None
     if existing and args.type != "new-build":
         raise SystemExit("--existing is for a new build that extends a product they already have; "
@@ -156,11 +161,14 @@ def new_project(args, name: str) -> dict:
         "notes": clean_text(args.notes),
         **({"existingSystem": existing} if existing else {}),
         "engagement": engagement_answer(args.engagement),
+        "brief": {"need": clean_text(args.need), "driver": clean_text(args.driver),
+                  "companySize": clean_text(args.size), "users": clean_text(args.users)},
+        "infer": {"projectType": infer_type, "releaseModel": infer_release},
         "mode": mode_answer(args.mode),
         **({"inputsFrom": str(Path(args.inputs_from).expanduser())} if clean_text(args.inputs_from) else {}),
         "artefacts": {"prototype": True, "demoScript": True, "runSheet": True,
                       "forPdxBriefing": briefing, "instantExpert": yes_no(args.expert, True), "brd": True,
-                      "sizingWorkbook": yes_no(args.sizing, False)},
+                      "sizingWorkbook": yes_no(args.sizing, True), "clientPitch": True},
         "consents": {"webResearch": yes_no(args.research, True),
                      "neuralVoice": yes_no(args.voice, False)},
         "createdAt": now,
@@ -298,6 +306,8 @@ def render_claude_md(data: dict) -> str:
         "openingStory": STORY_TEXT.get(data.get("projectType"), STORY_TEXT["new-build"]),
         "releaseText": RELEASE_TEXT.get(data.get("releaseModel"), "One release"),
         "audience": cell(data.get("audience") or "not given yet; ask before writing the demo script"),
+        "briefNeed": cell((data.get("brief") or {}).get("need") or "not given: work it out from the files and the research"),
+        "briefRest": cell(" / ".join(((data.get("brief") or {}).get(k) or "not sure") for k in ("driver", "companySize", "users"))),
         "createdDate": dc.fmt_date(created),
         "demoDate": dc.fmt_date(demo) if demo else "not set",
     }
@@ -507,8 +517,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--project-name", "--name", dest="project_name")
     ap.add_argument("--app")
     ap.add_argument("--website")
-    ap.add_argument("--type", default="new-build")
-    ap.add_argument("--release", default="single")
+    ap.add_argument("--type", default=None, help="new-build, modernisation, or unsure (worked out later)")
+    ap.add_argument("--release", default=None, help="single, phased, or unsure (worked out later)")
+    ap.add_argument("--need", help="what they need built, in a line")
+    ap.add_argument("--driver", help="why now: cost, legacy, growth, experience, efficiency, ai, compliance")
+    ap.add_argument("--size", help="company size band: 1-50, 51-250, 251-1000, 1001-5000, 5000+")
+    ap.add_argument("--users", help="who uses it: staff, customers, both, partners")
     ap.add_argument("--audience")
     ap.add_argument("--demo-date")
     ap.add_argument("--notes")

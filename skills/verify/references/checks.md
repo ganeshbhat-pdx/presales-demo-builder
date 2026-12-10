@@ -54,7 +54,7 @@ The probe cannot judge these; you can. On every tile, look for:
 - Numbers: counts that disagree between pages, totals that do not add up, invented figures with
   no "illustrative" label.
 - Images: broken image icons, a redrawn legacy screen where the customer's real screenshot
-  should be, anything that looks like the customer's logo (never allowed).
+  should be, any logo not embedded with `embed_logo.py` (only the customer's own, from their site, is allowed), and a logo that is stretched or unreadable on its background.
 - Phone and tablet: tap targets smaller than a fingertip, text under 14 px, a table squashed into
   unreadable columns, a menu with no way to open it.
 - The opening page: tells the provenance story visually (what you gave us, what you told us,

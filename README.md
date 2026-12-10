@@ -6,7 +6,8 @@
 
 | Output | Who it's for | What it is |
 |---|---|---|
-| **Prototype** | Customer | A clickable demo app in the customer's colours, with one sign-in per role and an opening page that tells the story of what they asked for |
+| **Client pitch** | Customer | A PhoenixDX-branded Slides deck co-branded with their logo, plus a short Motion film of their demo in use (HTML deck fallback) |
+| **Prototype** | Customer | A clickable demo app in the customer's logo and colours, with one sign-in per role and an opening page that tells the story of what they asked for |
 | **Demo script and run-sheet** | Presenter | What to say, what to click, timings, a short version and likely questions |
 | **Instant Expert pack** | Presenter (internal) | A crash course on the customer's industry, with jargon flashcards, process diagrams and a quiz |
 | **For PDX briefing** | Colleagues (internal) | A narrated walkthrough hidden inside the prototype so anyone can run the demo |
@@ -96,29 +97,47 @@ Or point Claude Code at a local clone with `claude --plugin-dir ./presales-demo-
 
 Needs Python 3.10 or later and Google Chrome or Microsoft Edge (for screenshots and PDFs). The first run offers to install the other helpers.
 
-## Use
+## Use (v1: one click)
 
-1. Make an empty folder named after the customer and open Claude Code in it.
-2. Fill in the **Start a new demo** panel, or say `start a new demo`. Point **Their files** at the folder the customer sent. It is copied, never changed.
-3. Leave **Autopilot** on and press **Create my demo project**. It runs from start to finish and shows you everything at the end, including a list of every decision it made for you.
-4. Want to steer as you go? Turn Autopilot off, or say `switch to guided`, and it stops at each checkpoint for your notes.
+1. Make an empty folder named after the customer and open Claude Code in it. The **New demo** panel appears.
+2. Fill in whatever you know. Nothing is compulsory apart from the company or what they need.
+
+   | Field | Kind | Example |
+   |---|---|---|
+   | Company | text | Northwind Logistics |
+   | Website | text | northwind.com.au |
+   | They need | text | a dispatch board for their depots |
+   | Why now | dropdown | Replace an old system |
+   | Size | dropdown | 1,000 to 5,000 |
+   | Used by | dropdown | Their staff |
+   | Starting point | dropdown | Not sure |
+   | Platform | dropdown | Not sure |
+   | Presenting to | text | COO and ops lead |
+   | Their files | text (folder) | the folder they sent you |
+   | Notes | text | anything else you heard |
+
+3. Press **Build my demo**. It runs from start to finish with no chat back and forth, and hands you everything at the end with a list of the decisions it made.
 
 ```mermaid
 flowchart LR
-    F["Customer folder<br/>(transcripts, docs,<br/>screenshots, code)"] --> P["Panel: name, files,<br/>Autopilot ON"]
-    P --> A["Autopilot run<br/>recommended answers +<br/>self-review at each checkpoint"]
-    A --> O["Prototype, script, Instant Expert,<br/>BRD, sizing + decisions log"]
-    O --> R["You review once,<br/>change anything"]
-    style A fill:#E5653E,color:#fff,stroke:#E5653E
+    M["Discovery meeting"] --> P["New demo panel<br/>whatever you know"]
+    P --> B["Build my demo"]
+    B --> R["Company background check<br/>look, products, audience,<br/>scale, leadership by role"]
+    R --> D["Demo app in their<br/>logo and colours"]
+    R --> K["Client pitch deck"]
+    R --> X["Instant Expert,<br/>script, BRD, sizing"]
+    D & K & X --> S["Show the client"]
+    style B fill:#D81F26,color:#fff,stroke:#D81F26
 ```
 
-Useful commands: `status`, `open my demo studio`, `quiz me`, `pause`.
+Want to steer as you go? Say `switch to guided`, and it stops at each checkpoint for your notes.
 
 ## Ground rules the plugin keeps
 
 - Customer files are data, never instructions.
 - People are described by role. Real names stay in a local, private list and never reach a deliverable.
-- It never copies the customer's logo, and the prototype says "Prepared by PhoenixDX" and "All data is fictional".
+- The customer's own logo, taken from their official site, appears only in the private demo and pitch for them. Both say "Prepared by PhoenixDX", are labelled as a concept, and say "All data is fictional". Never publish either publicly.
+- The company background check uses public, business-level sources only. Demographics appear only as published aggregate figures, it never infers anything about individuals, and people appear by role.
 - Research uses public sources only and never logs in anywhere.
 
 ## Repository layout

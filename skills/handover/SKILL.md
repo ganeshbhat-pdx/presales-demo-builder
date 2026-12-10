@@ -104,6 +104,11 @@ them where they are and never list them.
    the For PDX briefing as something to forward: all three are internal.
 4. If the person corrects anything now, record it first: `dc feedback "<their words>"`.
 
+**The client pitch.** When `artefacts.clientPitch` is true, check the pitch as part of the gate. If
+it was made as artifacts (`pitch.deckUrl`, `pitch.filmUrl` in project.json), give their links first.
+Otherwise run `python _tools/pitch/check_pitch.py`. List the pitch first in the deliverables table, since it is what the
+salesperson opens in the meeting, then the prototype it links to.
+
 ## 5. Offer a private link to the prototype (optional)
 
 `python _tools/qa/sweep.py --artifact`
