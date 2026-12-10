@@ -80,22 +80,56 @@ Research covers eight lenses: the customer, their customers and users, the indus
 
 ## Install
 
-In Claude Code:
+The panel is a Claude Code **mod**, so it runs in **Claude Code in the terminal** (Windows, macOS or Linux) and in **Cowork**. It does not run in the Chat tab or on claude.ai on the web, where only the skills work.
+
+### Before you start (once per laptop)
+
+- **Claude Code v2.1.273 or later**, signed in with your PhoenixDX Claude account (`claude --version`, `claude update`). On Windows it also needs **Git for Windows**.
+- **Node.js LTS**, for the start-up hook: `node --version`. On Windows: `winget install OpenJS.NodeJS.LTS`.
+- **Python 3.10 or later** (`python --version`; on Windows: `winget install Python.Python.3.12`) and **Google Chrome or Microsoft Edge**. The first run offers to install the remaining helpers.
+
+### Option A: just you, from this repo (works today)
+
+In a terminal:
 
 ```
-/plugin install demo-builder --marketplace ganeshbhat-pdx/presales-demo-builder
+claude
 ```
 
-On older Claude Code versions:
+Then inside Claude Code:
 
 ```
 /plugin marketplace add ganeshbhat-pdx/presales-demo-builder
-/plugin install demo-builder
+/plugin install demo-builder@presales-demo-builder
 ```
 
-Or point Claude Code at a local clone with `claude --plugin-dir ./presales-demo-builder`.
+The repo is private, so your machine's git needs to be signed in to GitHub (on Windows, Git Credential Manager asks the first time; or run `gh auth login`). Quit Claude Code (`/exit`) and start it again, so the mod loads.
 
-Needs Python 3.10 or later and Google Chrome or Microsoft Edge (for screenshots and PDFs). The first run offers to install the other helpers.
+### Option B: everyone at PhoenixDX (recommended for colleagues)
+
+An organization Owner adds it once, and then everyone gets it with no git or GitHub access:
+
+1. Go to **claude.ai › Organization settings › Plugins & skills › Marketplaces › Add plugins › Sync from GitHub**, and enter `ganeshbhat-pdx/presales-demo-builder`. The repo must stay private, and the Claude GitHub App must be installed on it (it is). Alternatively, use **Add › Upload a plugin** with the release zip.
+2. On the **Inventory** tab, set demo-builder to **Installed by default**, or to **Available to install**.
+3. Colleagues get it automatically the next time they start Claude Code, signed in with their PhoenixDX account. If it was set to "available", they add it under **Customize › Plugins › Discover**.
+
+Regular members can also **submit** it for the library. An Owner then approves it on the Requests tab.
+
+### Run it
+
+```
+mkdir C:\Demos\Acme
+cd C:\Demos\Acme
+claude
+```
+
+In an **empty folder**, the **New demo** panel opens by itself when Claude Code starts. If it doesn't, type `/demo-builder`, or say `start a new demo`. Fill in what you know and press **Build my demo**.
+
+**Panel not showing?**
+- Run `/plugin` and check that demo-builder is installed and enabled. Restart Claude Code after installing.
+- Make sure the folder is empty: the panel only offers itself in an empty folder or a folder that holds only customer files.
+- If Asaf's demo-creator is also enabled, turn it off under **Customize › Plugins** while you test, so the two panels don't compete.
+- Run `node --version`. Without Node, the start-up hook can't tell the panel to open.
 
 ## Use (v1: one click)
 
