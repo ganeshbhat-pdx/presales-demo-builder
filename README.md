@@ -136,19 +136,20 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
 1. Make an empty folder named after the customer and open Claude Code in it. The **New demo** panel appears.
 2. Fill in whatever you know. Nothing is compulsory apart from the company or what they need.
 
-   | Field | Kind | Example |
-   |---|---|---|
-   | Company | text | Northwind Logistics |
-   | Website | text | northwind.com.au |
-   | They need | text | a dispatch board for their depots |
-   | Why now | dropdown | Replace an old system |
-   | Size | dropdown | 1,000 to 5,000 |
-   | Used by | dropdown | Their staff |
-   | Starting point | dropdown | Not sure |
-   | Platform | dropdown | Not sure |
-   | Presenting to | text | COO and ops lead |
-   | Their files | text (folder) | the folder they sent you |
-   | Notes | text | anything else you heard |
+   The panel is one clean column in four sections. Labels sit above each field, and there are no per-field buttons: what you type is kept as you type it.
+
+   | Section | Field | Kind | Example |
+   |---|---|---|---|
+   | 01 About them | Company, Website | text | Northwind Logistics, northwind.com.au |
+   | | Size | scale chips (<50 to 5k+) | 1k–5k |
+   | 02 The need | What they need | text (2 lines) | faster price gathering |
+   | | Why now, Platform | dropdowns | Replace an old system, Not sure |
+   | | Starting point | chips (New build, Modernise, Extend) | Modernise |
+   | | Used by | chips (Staff, Customers, Both, Partners) | Staff |
+   | 03 The room | Presenting to, Demo date | text | COO and ops leads, 20 October |
+   | 04 Files and notes | Their files, Notes | text | the folder they sent you |
+
+   Leave a chip unpressed (or press it again) for "not sure", and the build works it out from the research.
 
 3. Press **Build my demo**. It runs from start to finish with no chat back and forth, and hands you everything at the end with a list of the decisions it made.
 

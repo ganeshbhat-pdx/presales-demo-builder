@@ -117,9 +117,6 @@ type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | '
 type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot'
 type PickField = 'projectType' | 'engagement' | 'releaseModel' | 'driver' | 'companySize' | 'users'
 
-/** The fields of "About the customer", in order; existingSystem sits under the project type instead. */
-const TEXT_FIELDS: readonly TextField[] = ['customer', 'project', 'appName', 'website', 'audience', 'demoDate']
-
 /**
  * The project types the pane offers, each with its plain consequence. The
  * third is a new build beside a product they keep: written as projectType
@@ -2512,78 +2509,155 @@ export type PaneActions = {
   close: () => void
 }
 
-const LABEL_WIDTH = 13
-
 const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = {
   customer: { label: 'Company', placeholder: 'e.g. Northwind Logistics' },
   project: { label: 'Project', placeholder: 'e.g. Dispatch Modernisation' },
-  appName: { label: 'App name', placeholder: 'optional: what the prototype is called' },
+  appName: { label: 'App name', placeholder: 'what the prototype is called' },
   website: { label: 'Website', placeholder: 'e.g. northwind.com.au' },
-  audience: { label: 'Presenting to', placeholder: 'roles, e.g. COO and ops lead' },
-  demoDate: { label: 'Demo date', placeholder: 'optional: e.g. 20 October 2026' },
-  existingSystem: { label: 'Adds to', placeholder: 'what they already have, e.g. their client portal' },
-  inputsFrom: { label: 'Their files', placeholder: 'folder with anything they sent' },
-  need: { label: 'They need', placeholder: 'e.g. a claims triage tool for their ops team' },
+  audience: { label: 'Presenting to', placeholder: 'roles, e.g. COO and ops leads' },
+  demoDate: { label: 'Demo date', placeholder: 'e.g. 20 October' },
+  existingSystem: { label: 'Adds to', placeholder: 'what they already have' },
+  inputsFrom: { label: 'Their files', placeholder: 'a folder of anything they sent' },
+  need: { label: 'What they need', placeholder: 'even something vague, e.g. faster price gathering' },
   notes: { label: 'Notes', placeholder: 'anything else you heard' },
 }
 
+/** The short words a chip shows: the scale and the pick rows stay on one line at a normal pane width. */
+/** The pane's text fields in the order they are drawn, for Enter to move through. */
+const PANE_ORDER: readonly string[] = ['customer', 'website', 'need', 'existingSystem', 'audience', 'demoDate', 'inputsFrom', 'notes']
+
+const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
+  companySize: { '1-50': '<50', '51-250': '50–250', '251-1000': '250–1k', '1001-5000': '1k–5k', '5000+': '5k+' },
+  users: { staff: 'Staff', customers: 'Customers', both: 'Both', partners: 'Partners' },
+  projectType: { 'new-build': 'New build', modernisation: 'Modernise', extension: 'Extend' },
+}
+
+/**
+ * The New demo pane (v1.2): one clean column of four quiet sections, each
+ * label stacked over its control, no per-field buttons (typing is kept as it
+ * happens), chips and a size scale where a dropdown would hide the choice,
+ * and one strong Build button. Every field is optional.
+ */
 function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: string, actions: PaneActions): RenderElement {
   const { Box, Text, Button, Input, Select } = kit
   const width = Math.max(30, columns)
-  const label = (text: string): string => text.padEnd(LABEL_WIDTH)
-  const field = (key: TextField, autoFocus = false): RenderElement => (
-    <Input
-      key={key}
-      label={label(FIELD_LABELS[key].label)}
-      placeholder={FIELD_LABELS[key].placeholder}
-      value={form[key]}
-      submitLabel="next"
-      {...(autoFocus && { autoFocus: true as const })}
-      onInput={actions.text(key)}
-      onSubmit={actions.enter(key)}
-    />
+  const inner = Math.max(24, width - 6)
+  const twoUp = inner >= 64
+  const half = Math.floor((inner - 3) / 2)
+
+  const label = (text: string, hint?: string): RenderElement => (
+    <Text wrap="truncate-end">
+      <Text bold>{text}</Text>
+      {hint !== undefined && inner >= 44 ? <Text dimColor>{`  ${hint}`}</Text> : null}
+    </Text>
   )
-  const choose = (key: PickField, name: string, options: ReadonlyArray<{ value: string; label: string }>): RenderElement => (
-    <Select key={key} label={label(name)} value={form[key]} options={options.map(o => ({ value: o.value, label: o.label }))} onSelect={actions.pick(key)} />
+  const field = (key: TextField, opts: { autoFocus?: boolean; rows?: number; hint?: string } = {}): RenderElement => (
+    <Box key={`f-${key}`} flexDirection="column">
+      {label(FIELD_LABELS[key].label, opts.hint)}
+      <Input
+        key={key}
+        placeholder={FIELD_LABELS[key].placeholder}
+        value={form[key]}
+        {...(opts.rows !== undefined && opts.rows > 1 && { rows: opts.rows })}
+        {...(opts.autoFocus === true && { autoFocus: true as const })}
+        onInput={actions.text(key)}
+        onSubmit={actions.enter(key)}
+      />
+    </Box>
+  )
+  const dropdown = (key: PickField, name: string, options: ReadonlyArray<{ value: string; label: string }>): RenderElement => (
+    <Box key={`f-${key}`} flexDirection="column">
+      {label(name)}
+      <Select key={key} value={form[key]} options={options.map(o => ({ value: o.value, label: o.label }))} onSelect={actions.pick(key)} />
+    </Box>
+  )
+  // Chips: one pressed at a time, pressed again to go back to "not sure". The scale is the same row read left to right.
+  const chips = (key: PickField, name: string, hint: string): RenderElement => {
+    const words = CHIP_WORDS[key] ?? {}
+
+    return (
+      <Box key={`f-${key}`} flexDirection="column">
+        {label(name, hint)}
+        <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={0}>
+          {Object.entries(words).map(([value, word]) => {
+            const on = form[key] === value
+
+            return (
+              <Button
+                key={`${key}-${value}`}
+                label={on ? `✓ ${word}` : word}
+                {...(on && { variant: 'primary' as const })}
+                onPress={() => actions.pick(key)(on ? (key === 'projectType' ? 'unsure' : '') : value)}
+              />
+            )
+          })}
+        </Box>
+      </Box>
+    )
+  }
+  const pair = (left: RenderElement, right: RenderElement): RenderElement =>
+    twoUp ? (
+      <Box flexDirection="row" columnGap={3}>
+        <Box width={half}>{left}</Box>
+        <Box width={half}>{right}</Box>
+      </Box>
+    ) : (
+      <Box flexDirection="column" rowGap={1}>
+        {left}
+        {right}
+      </Box>
+    )
+  const section = (key: string, step: string, title: string, children: RenderElement[]): RenderElement => (
+    <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={2} paddingY={1} rowGap={1} width={width}>
+      <Text>
+        <Text color={BRAND} bold>{step}</Text>
+        <Text bold>{`  ${title}`}</Text>
+      </Text>
+      {children}
+    </Box>
   )
 
-  // One minimal screen (v1): say what you know, press Build, get the whole presales pack. Nothing is compulsory.
   return (
-    <Box flexDirection="column" width={width}>
-      <Box flexDirection="row" justifyContent="space-between" columnGap={2}>
-        <Text>
+    <Box flexDirection="column" width={width} rowGap={1}>
+      <Box flexDirection="column" paddingX={1}>
+        <Text dimColor wrap="truncate-end">
           <Text color={BRAND}>◆ </Text>
-          <Text bold>New demo</Text>
+          PhoenixDX Demo Builder
         </Text>
-        {width >= 56 ? <Text dimColor>PhoenixDX Demo Builder</Text> : null}
+        <Text bold>New demo</Text>
+        <Text dimColor wrap="wrap">Fill in only what you know. I research the rest, then build the whole presales pack.</Text>
       </Box>
-      <Text dimColor wrap="wrap">Fill in what you know. I research the rest and build it all.</Text>
 
-      <Box flexDirection="column" marginTop={1}>
-        {field('customer', true)}
-        {field('website')}
-        {field('need')}
-        {choose('driver', 'Why now', DRIVERS)}
-        {choose('companySize', 'Size', COMPANY_SIZES)}
-        {choose('users', 'Used by', USER_GROUPS)}
-        {choose('projectType', 'Starting point', PROJECT_TYPES)}
-        {choose('engagement', 'Platform', ENGAGEMENTS)}
-        {field('audience')}
-        {field('inputsFrom')}
-        {field('notes')}
-      </Box>
+      {section('s-them', '01', 'About them', [
+        pair(field('customer', { autoFocus: true }), field('website')),
+        chips('companySize', 'Size', 'staff, leave blank to look it up'),
+      ])}
+
+      {section('s-need', '02', 'The need', [
+        field('need', { rows: 2 }),
+        pair(dropdown('driver', 'Why now', DRIVERS), dropdown('engagement', 'Platform', ENGAGEMENTS)),
+        chips('projectType', 'Starting point', 'blank: I work it out'),
+        ...(form.projectType === 'extension' ? [field('existingSystem', { hint: 'what this builds on' })] : []),
+        chips('users', 'Used by', 'blank: I work it out'),
+      ])}
+
+      {section('s-room', '03', 'The room', [pair(field('audience', { hint: 'roles, not names' }), field('demoDate'))])}
+
+      {section('s-files', '04', 'Files and notes', [field('inputsFrom', { hint: 'copied, never changed' }), field('notes', { rows: 3 })])}
 
       {form.error !== null ? (
-        <Box marginTop={1}>
+        <Box paddingX={1}>
           <Text color="error" wrap="wrap">{form.error}</Text>
         </Box>
       ) : null}
 
-      <Box flexDirection="row" columnGap={2} marginTop={1}>
-        <Button key="create" variant="primary" label="Build my demo" onPress={actions.create} />
-        <Button key="close" role="dismiss" label="Not now" onPress={actions.close} />
+      <Box flexDirection="column" rowGap={0} paddingX={1} marginTop={1}>
+        <Box flexDirection="row" columnGap={2} alignItems="center">
+          <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
+          <Button key="close" role="dismiss" plain dimColor label="Not now" onPress={actions.close} />
+        </Box>
+        <Text dimColor wrap="wrap">Research, demo app, client pitch, script, Instant Expert, BRD and sizing. On autopilot.</Text>
       </Box>
-      <Text dimColor wrap="wrap">Builds the demo app, pitch, script, briefing, BRD and sizing.</Text>
     </Box>
   )
 }
@@ -3323,8 +3397,8 @@ async function enterInto($: Dollar, field: TextField, value: string): Promise<vo
     await settleForm($, form => ({ ...form, [field]: value, error: null }))
   }
 
-  // What they already have sits under the project type, so Enter there moves on to the engagement.
-  const next = field === 'existingSystem' ? 'engagement' : (TEXT_FIELDS[TEXT_FIELDS.indexOf(field) + 1] ?? 'projectType')
+  // Enter moves down the pane's text fields in the order they are drawn; the last one lands on Build.
+  const next = PANE_ORDER[PANE_ORDER.indexOf(field) + 1] ?? 'create'
   await $.ui.focus({ requestId: PANE_ID, key: next }).catch(() => undefined)
 }
 

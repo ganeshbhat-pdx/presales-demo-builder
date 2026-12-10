@@ -224,23 +224,32 @@ for (const surface of SURFACES) {
       expect(await ui.find({ type: 'Text', text: /customer's files/ })).toBeDefined()
     })
 
-    test('the one-click pane is minimal: a few optional fields, dropdowns and one Build button', async ($, on) => {
+    test('the one-click pane is one clean column: four sections, stacked fields, chips, one Build button', async ($, on) => {
       const w = world(on, [])
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(100), surface })
 
       expect(await ui.find({ type: 'Text', text: 'New demo' })).toBeDefined()
-      for (const key of ['customer', 'website', 'need', 'audience', 'inputsFrom', 'notes']) {
-        expect(await ui.find({ type: 'Input', key })).toBeDefined()
+      for (const key of ['customer', 'website', 'need', 'audience', 'demoDate', 'inputsFrom', 'notes']) {
+        const input = await ui.find({ type: 'Input', key })
+        expect(input).toBeDefined()
+        // Labels sit above the field, and typing is kept as it happens: no inline label, no per-field button.
+        expect(input?.props.label).toBeUndefined()
+        expect(input?.props.submitLabel).toBeUndefined()
       }
-      for (const key of ['driver', 'companySize', 'users', 'projectType', 'engagement']) {
+      for (const key of ['driver', 'engagement']) {
         expect(await ui.find({ type: 'Select', key })).toBeDefined()
       }
+      for (const key of ['companySize-1-50', 'companySize-5000+', 'users-staff', 'projectType-new-build']) {
+        expect(await ui.find({ type: 'Button', key })).toBeDefined()
+      }
+      for (const title of ['About them', 'The need', 'The room', 'Files and notes']) {
+        expect(await ui.find({ type: 'Text', text: new RegExp(title) })).toBeDefined()
+      }
       expect((await ui.find({ type: 'Button', key: 'create' }))?.text).toContain('Build my demo')
-      // No toggles and no date on the one-click form: extras are all on, and anything can be changed by asking.
+      // No toggles on the one-click form: extras are all on, and anything can be changed by asking.
       expect(await ui.find({ type: 'Button', key: 'toggle-instantExpert' })).toBeUndefined()
-      expect(await ui.find({ type: 'Input', key: 'demoDate' })).toBeUndefined()
 
       // Nothing at all: one plain sentence, nothing written.
       await ui.press({ key: 'create' })
@@ -259,9 +268,10 @@ for (const surface of SURFACES) {
       await ui.input({ key: 'need', text: 'a dispatch board for their depots', kind: 'change' })
       await ui.input({ key: 'audience', text: 'Head of Operations, dispatch leads', kind: 'change' })
       await ui.select({ key: 'driver', value: 'legacy' })
-      await ui.select({ key: 'companySize', value: '1001-5000' })
-      await ui.select({ key: 'users', value: 'staff' })
-      await ui.select({ key: 'projectType', value: 'modernisation' })
+      await ui.press({ key: 'companySize-1001-5000' })
+      await ui.press({ key: 'users-customers' })
+      await ui.press({ key: 'users-staff' }) // a second chip replaces the first
+      await ui.press({ key: 'projectType-modernisation' })
 
       // Typed text survives the redraws the picks caused.
       expect((await ui.find({ type: 'Input', key: 'customer' }))?.props.value).toBe('Northwind Logistics')

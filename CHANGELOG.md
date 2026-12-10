@@ -9,6 +9,15 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.2.0] - 2026-12-10
+
+### Changed
+- Redesigned the New demo panel. It is now one clean column of four quiet bordered sections (01 About them, 02 The need, 03 The room, 04 Files and notes), with each label stacked above a full-width field.
+- Removed the "next" button beside every text field. What you type is kept as you type it, and Enter moves to the next field in the order they're drawn, then to Build.
+- Company size is now a scale of chips (<50, 50–250, 250–1k, 1k–5k, 5k+). Starting point and Used by are chips too. Press a chip again to go back to "not sure". Why now and Platform stay as dropdowns.
+- Wide panes put pairs side by side (Company and Website, Why now and Platform, Presenting to and Demo date). Narrow panes stack everything in one column.
+- "What they need" is two lines tall and Notes is three. Demo date is back, and optional. A strong "Build my demo →" button sits beside a quiet "Not now", with the PhoenixDX red used only for the section numbers and the mark.
+
 ## [1.1.2] - 2026-12-10
 
 ### Fixed
