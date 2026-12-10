@@ -88,6 +88,10 @@ export type DemoForm = {
   sizingWorkbook: boolean
   webResearch: boolean
   neuralVoice: boolean
+  /** Autopilot: run start to finish, taking the recommended answer at every checkpoint (written as mode). */
+  autopilot: boolean
+  /** A folder of the customer's files to copy into 00_Inputs at setup (optional; written as inputsFrom). */
+  inputsFrom: string
   /** A plain sentence shown under the form when Create cannot go ahead. */
   error: string | null
 }
@@ -105,6 +109,7 @@ export type DemoDraft = {
   audience?: string
   demoDate?: string
   existingSystem?: string
+  inputsFrom?: string
 }
 
 /** Why the folder looked the way it did at session start. */

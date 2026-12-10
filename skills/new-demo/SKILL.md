@@ -45,6 +45,7 @@ Send one message like this and wait for the reply:
 > 3. The app's name, if it has one (optional)
 > 4. The customer's website (optional)
 > 5. Who will watch the demo, by role (optional), and the demo date if you know it
+> 6. Where their files are: the folder holding what they sent (optional; I copy it and never change it)
 
 Accept answers in any shape. If the customer or project name is missing, ask for just that one.
 Never guess or invent a name. Do not look anything up yet.
@@ -105,13 +106,14 @@ If they pick "Adds to what they already have", ask in one plain line, and wait: 
 already have that this adds to? A few words is enough, for example 'their client portal'." It
 becomes `--existing` in step 4. Never ask anything about old screens for a new build: it has none.
 
-Then one more AskUserQuestion call, always with the first two questions and with the third only
-if "For PDX briefing" was chosen:
+Then one more AskUserQuestion call, always with the first three questions (Engagement, Expert,
+Run) and with the fourth (Voice) only if "For PDX briefing" was chosen:
 
 | header | question | options |
 |---|---|---|
 | Engagement | What kind of engagement is this? | Work it out from the files (Recommended): I read their documents, tell you what I think it is and why, and check it with you when we plan. / OutSystems (ODC or 11): built on OutSystems; I take OutSystems Developer Cloud unless their files say OutSystems 11, and check it with you when we plan. / Agentic OutSystems: AI agents, models and tools built on OutSystems Developer Cloud; the demo shows what the agents do, honestly marked, and the blueprint designs them. / AI-first: an AI-first solution where agents, the model, tools and their knowledge come first; the blueprint designs the agents, their checks and how we test them. |
 | Expert | Shall I make you an Instant Expert pack, a private crash course on their industry? | Yes, make it (Recommended): their processes, the words they use with how to say them, the measures that matter, tough questions, a quick quiz and a one-page cheat sheet, so you sound like an insider in the room. Internal, never shown to the customer. / No thanks: skipped; say "make me the Instant Expert" any time to add it. |
+| Run | Shall I build it all by myself, or stop for you at each step? | Autopilot (Recommended): I build the whole demo, take the recommended answer at each step and note why, and you review everything at the end. / Step by step: I stop at each checkpoint so you can look, choose and refine. |
 | Voice | Should the For PDX briefing have a spoken Australian voice? | Yes, voice: sounds natural; the briefing script (which never names people) is sent once to Microsoft's speech service to make the audio. / No, captions: timed captions with no sound; the script is not sent to any speech service. |
 
 The Instant Expert pack is on unless they say no: if the question was skipped or the answer is
@@ -132,7 +134,9 @@ inside a value; em and en dashes become hyphens automatically):
 python "PLUGIN/templates/scaffold/scaffold.py" --project . --init --customer "<customer>" --project-name "<project>" --type <new-build|modernisation> --release <single|phased> --engagement <type> --briefing <yes|no> --expert <yes|no> --sizing <yes|no> --research <yes|no> --voice <yes|no>
 ```
 
-Add only what they gave you: `--app "<app name>"`, `--website "<site>"`,
+Add `--mode autopilot` or `--mode guided` from the Run answer (skipped or unclear: autopilot), and
+`--inputs-from "<folder>"` when they named a folder of files (the scaffold copies it into
+`00_Inputs` and never changes the original). Add only what they gave you: `--app "<app name>"`, `--website "<site>"`,
 `--audience "<roles>"`, `--demo-date YYYY-MM-DD` (convert any date they gave), and
 `--notes "<anything else useful they said>"`.
 

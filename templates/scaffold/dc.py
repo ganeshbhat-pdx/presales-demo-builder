@@ -78,7 +78,11 @@ DELIVERABLE_LABELS = [
 ENUMS = {
     "projectType": ("new-build", "modernisation"),
     "releaseModel": ("single", "phased"),
+    "mode": ("autopilot", "guided"),
 }
+DECISIONS_HEADER = ("# Decisions made on autopilot\n\n"
+                    "Every choice the demo builder made by itself instead of asking you, newest last.\n"
+                    "Change any of them by telling Claude, for example \"make it phased after all\".\n\n")
 CONFIDENCE = ("high", "medium", "low")
 ENGAGEMENT_KEYS = ("type", "label", "stack", "confidence", "evidence", "confirmed", "confirmedAt")
 
@@ -336,6 +340,28 @@ def cmd_feedback(root: Path, text: str) -> int:
     return 0
 
 
+def cmd_mode(root: Path) -> int:
+    out(dcstate.normalise(load(root)).get("mode", "guided"))
+    return 0
+
+
+def cmd_decide(root: Path, stage: str, question: str, answer: str, why: str | None) -> int:
+    """Autopilot: record a choice taken without asking, so the person can review it at handover."""
+    q, a = " ".join(no_dashes(question).split()), " ".join(no_dashes(answer).split())
+    if not q or not a:
+        raise SystemExit("A decision needs the question and the answer taken.")
+    reason = " ".join(no_dashes(why or "").split())
+    path = root / dcstate.STATE_DIR / "decisions.md"
+    ensure_text_file(path, DECISIONS_HEADER)
+    stamp = fmt_when(dcstate.now_iso())
+    line = f"- {stamp} [{stage}] {q} **{a}**" + (f" ({reason})" if reason else "")
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(line + "\n")
+    dcstate.log(root, f"decided on autopilot [{stage}]: {q[:60]} -> {a[:40]}")
+    out(f"Decision recorded ({stamp}).")
+    return 0
+
+
 def cmd_freeze(root: Path, as_json: bool) -> int:
     data = load(root)
     proto = data.get("prototype") or {}
@@ -550,6 +576,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("name", parents=[common], help="deliverable file name")
     p.add_argument("kind", choices=list(dcstate.DELIVERABLES))
     p.add_argument("--path", action="store_true", help="print the full path instead")
+    sub.add_parser("mode", parents=[common], help="print autopilot or guided")
+    p = sub.add_parser("decide", parents=[common], help="autopilot: record a choice made without asking")
+    p.add_argument("stage")
+    p.add_argument("question")
+    p.add_argument("answer")
+    p.add_argument("--why")
     p = sub.add_parser("set", parents=[common], help="set a value in project.json")
     p.add_argument("key")
     p.add_argument("value")
@@ -564,6 +596,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_next(root)
     if args.cmd == "feedback":
         return cmd_feedback(root, " ".join(args.text))
+    if args.cmd == "mode":
+        return cmd_mode(root)
+    if args.cmd == "decide":
+        return cmd_decide(root, args.stage, args.question, args.answer, args.why)
     if args.cmd == "freeze":
         return cmd_freeze(root, args.json)
     if args.cmd == "name":

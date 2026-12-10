@@ -47,6 +47,12 @@ or fixed, and never use the word legacy for it.
 evidence (DESIGN 18). Intake infers it from the documents, research adds evidence, the plan
 confirms it with the salesperson in one question, and only a confirmed type is treated as final.
 
+**Autopilot or guided.** `mode` in project.json (`dc mode`). On **autopilot**, which is the default for new
+projects, read `references/autopilot.md` now and follow it for every stage skill you invoke this
+session. It turns each question with a recommended answer into a logged decision (`dc decide`) and
+each checkpoint into a self-review round, so the run goes from intake to handover without waiting.
+On **guided**, every checkpoint waits for the salesperson as described below.
+
 ## 0. Before anything
 
 1. No `.demo-builder/project.json` in this folder: invoke `demo-builder:new-demo` and follow it
@@ -122,8 +128,9 @@ changed files:
 
 ## 4. The loop (it drives itself)
 
-1. Once per conversation, before the first stage you run, one line: "I'll keep going by myself
-   and stop only when I need you to look or choose. Say pause at any time."
+1. Once per conversation, before the first stage you run, one line. Guided: "I'll keep going by myself
+   and stop only when I need you to look or choose. Say pause at any time." Autopilot: the line in
+   `references/autopilot.md` section 5.
 2. `dc next` prints a stage id, or `none` (then section 6).
 3. Find the stage in the table below and invoke its skill with the Skill tool as
    `demo-builder:<skill>`. Follow it completely: it marks its stage `doing`, does the work, runs
@@ -171,7 +178,8 @@ The Instant Expert pack is one of those extras (`artefacts.instantExpert`); it r
 the customer's files when web search is off. On a project started before the Instant Expert
 existed, `dc next` can say `expert` after the plan is done: run it anyway, then carry on.
 
-**When the inputs folder is empty.** If `dc next` is `intake` and `00_Inputs` holds nothing but
+**When the inputs folder is empty.** On autopilot, follow `references/autopilot.md` section 4
+(build from the onboarding answers and the research). Guided: if `dc next` is `intake` and `00_Inputs` holds nothing but
 its README, stop and say: "Put the customer's files (briefs, notes, spreadsheets, and screenshots of
 any system they use now) in the 00_Inputs folder in this project, then press Continue." For a new
 build say "anything that describes how they work today" instead of screenshots. If they say there
@@ -215,7 +223,9 @@ When `dc next` prints `none` at the start of a turn (everything was finished ear
 2. `dc status` and read the "Ready to open" list. Add the internal pieces that were made (they are
    not on that list): `dc name instantExpert --path` and `dc name solutionBlueprint --path`.
 3. One line that it is all done, then a table of every deliverable with its full path.
-4. One reminder line: the For PDX briefing, the Instant Expert pack and the Solution Blueprint are
+4. On autopilot, or when `.demo-builder/decisions.md` exists: the decisions table and the review
+   line from `references/autopilot.md` section 5.
+5. One reminder line: the For PDX briefing, the Instant Expert pack and the Solution Blueprint are
    internal, and the prototype says "Prepared by PhoenixDX" and "All data is fictional" so it is
    safe to show. If the presenter has not taken the quiz, offer it: "Say quiz me for a five minute
    quiz before the demo."

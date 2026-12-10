@@ -102,11 +102,13 @@ export const EMPTY_FORM: DemoForm = {
   sizingWorkbook: false,
   webResearch: true,
   neuralVoice: false,
+  autopilot: true,
+  inputsFrom: '',
   error: null,
 }
 
-type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'demoDate' | 'existingSystem'
-type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice'
+type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'demoDate' | 'existingSystem' | 'inputsFrom'
+type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot'
 type PickField = 'projectType' | 'engagement' | 'releaseModel'
 
 /** The fields of "About the customer", in order; existingSystem sits under the project type instead. */
@@ -643,6 +645,10 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
     },
     consents: { webResearch: form.webResearch, neuralVoice: form.neuralVoice },
     engagement: engagementOf(form.engagement),
+    // Autopilot runs every stage without stopping; guided stops at each checkpoint (build-demo/references/autopilot.md).
+    mode: form.autopilot ? 'autopilot' : 'guided',
+    // The scaffold copies this folder into 00_Inputs at setup, once, and never changes the original.
+    ...(cleanPath(form.inputsFrom) !== '' ? { inputsFrom: cleanPath(form.inputsFrom) } : {}),
     createdAt: stamp,
     updatedAt: stamp,
     createdBy: 'onboarding-panel',
@@ -2480,6 +2486,24 @@ const PERMISSION_TOGGLES: readonly ToggleSpec[] = [
   },
 ]
 
+const RUN_TOGGLES: readonly ToggleSpec[] = [
+  {
+    key: 'autopilot',
+    label: 'Autopilot',
+    on: 'Runs start to finish by itself, taking the recommended answer at each step and logging why. You review it all at the end.',
+    off: 'Stops at each checkpoint so you can look, choose and refine.',
+  },
+]
+
+/** A folder path as typed: quotes and outer spaces gone, everything else kept (backslashes included). */
+export function cleanPath(value: unknown): string {
+  if (typeof value !== 'string') {
+    return ''
+  }
+
+  return value.replace(CONTROL, ' ').trim().replace(/^["']+|["']+$/g, '').trim().slice(0, 500)
+}
+
 /** What a toggle says beside it, given the rest of the form. */
 export function toggleSays(spec: ToggleSpec, form: DemoForm): string {
   if (spec.key === 'neuralVoice' && !form.forPdxBriefing) {
@@ -2524,6 +2548,7 @@ const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = 
   audience: { label: 'Audience', placeholder: 'optional: who will watch, by role, not name' },
   demoDate: { label: 'Demo date', placeholder: 'optional: e.g. 20 October 2026' },
   existingSystem: { label: 'Adds to', placeholder: 'what they already have, e.g. their client portal' },
+  inputsFrom: { label: 'Files folder', placeholder: 'optional: the folder holding everything they sent, e.g. C:/Users/me/Downloads/Northwind' },
 }
 
 function sectionHead(kit: Kit, number: number, title: string, aside: string, width: number): RenderElement {
@@ -2635,7 +2660,23 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, today: st
         ) : null}
       </Box>
 
-      {sectionHead(kit, 2, 'What to build', 'The core of the demo is always made; choose the extras.', width)}
+      {sectionHead(kit, 2, 'Their files', 'Point me at the folder they sent; I copy it and never change it.', width)}
+      <Box flexDirection="column" paddingLeft={indent}>
+        <Input
+          key="inputsFrom"
+          label={label(FIELD_LABELS.inputsFrom.label)}
+          placeholder={FIELD_LABELS.inputsFrom.placeholder}
+          value={form.inputsFrom}
+          submitLabel="next"
+          onInput={actions.text('inputsFrom')}
+          onSubmit={actions.enter('inputsFrom')}
+        />
+        {says('inputsFrom-says', cleanPath(form.inputsFrom) === ''
+          ? 'Empty is fine: drop files in the 00_Inputs folder later, or just describe the brief to me.'
+          : 'Briefs, transcripts, decks, spreadsheets, screenshots, recordings, zips and source code all work.')}
+      </Box>
+
+      {sectionHead(kit, 3, 'What to build', 'The core of the demo is always made; choose the extras.', width)}
       <Box flexDirection="column" paddingLeft={indent}>
         <Select
           key="projectType"
@@ -2677,9 +2718,14 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, today: st
         {toggleRows(kit, BUILD_TOGGLES, form, isWide, actions)}
       </Box>
 
-      {sectionHead(kit, 3, 'Permissions', 'What I may do on your behalf.', width)}
+      {sectionHead(kit, 4, 'Permissions', 'What I may do on your behalf.', width)}
       <Box flexDirection="column" paddingLeft={indent}>
         {toggleRows(kit, PERMISSION_TOGGLES, form, isWide, actions)}
+      </Box>
+
+      {sectionHead(kit, 5, 'How to run', 'One click to a finished demo, or step by step.', width)}
+      <Box flexDirection="column" paddingLeft={indent}>
+        {toggleRows(kit, RUN_TOGGLES, form, isWide, actions)}
       </Box>
 
       {form.error !== null ? (

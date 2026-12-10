@@ -231,7 +231,7 @@ for (const surface of SURFACES) {
       const ui = await $.ui.mount({ ...pane(100), surface })
 
       expect(await ui.find({ type: 'Text', text: 'Start a new demo' })).toBeDefined()
-      for (const head of ['About the customer', 'What to build', 'Permissions']) {
+      for (const head of ['About the customer', 'Their files', 'What to build', 'Permissions', 'How to run']) {
         expect(await ui.find({ type: 'Text', text: head })).toBeDefined()
       }
 
@@ -734,6 +734,15 @@ test('buildProject stores the date as YYYY-MM-DD, the Instant Expert toggle, and
   expect(data.artefacts).toMatchObject({ instantExpert: true })
   expect(buildProject({ ...EMPTY_FORM, customer: 'A', project: 'B' }, NOW, 600).demoDate).toBeNull()
   expect(Object.keys(buildProject(EMPTY_FORM, NOW, 600).stages as object)).toEqual(STAGE_ORDER)
+})
+
+test('buildProject writes autopilot by default, guided when it is off, and the files folder only when given', () => {
+  const ready = { ...EMPTY_FORM, customer: 'A', project: 'B' }
+
+  expect(buildProject(ready, NOW, 600).mode).toBe('autopilot')
+  expect(buildProject({ ...ready, autopilot: false }, NOW, 600).mode).toBe('guided')
+  expect(buildProject(ready, NOW, 600)).not.toHaveProperty('inputsFrom')
+  expect(buildProject({ ...ready, inputsFrom: '  "C:\\Users\\me\\Downloads\\Acme"  ' }, NOW, 600).inputsFrom).toBe('C:\\Users\\me\\Downloads\\Acme')
 })
 
 test('summarise mirrors dcstate.normalise over twelve stages, and the lines read plainly', () => {

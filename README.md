@@ -82,6 +82,12 @@ Research covers eight lenses: the customer, their customers and users, the indus
 In Claude Code:
 
 ```
+/plugin install demo-builder --marketplace ganeshbhat-pdx/presales-demo-builder
+```
+
+On older Claude Code versions:
+
+```
 /plugin marketplace add ganeshbhat-pdx/presales-demo-builder
 /plugin install demo-builder
 ```
@@ -93,9 +99,18 @@ Needs Python 3.10 or later and Google Chrome or Microsoft Edge (for screenshots 
 ## Use
 
 1. Make an empty folder named after the customer and open Claude Code in it.
-2. Fill in the **Start a new demo** panel, or say `start a new demo`.
-3. Put the customer's files in `00_Inputs/`.
-4. Press **Continue** (or say `continue building my demo`).
+2. Fill in the **Start a new demo** panel, or say `start a new demo`. Point **Their files** at the folder the customer sent. It is copied, never changed.
+3. Leave **Autopilot** on and press **Create my demo project**. It runs from start to finish and shows you everything at the end, including a list of every decision it made for you.
+4. Want to steer as you go? Turn Autopilot off, or say `switch to guided`, and it stops at each checkpoint for your notes.
+
+```mermaid
+flowchart LR
+    F["Customer folder<br/>(transcripts, docs,<br/>screenshots, code)"] --> P["Panel: name, files,<br/>Autopilot ON"]
+    P --> A["Autopilot run<br/>recommended answers +<br/>self-review at each checkpoint"]
+    A --> O["Prototype, script, Instant Expert,<br/>BRD, sizing + decisions log"]
+    O --> R["You review once,<br/>change anything"]
+    style A fill:#E5653E,color:#fff,stroke:#E5653E
+```
 
 Useful commands: `status`, `open my demo studio`, `quiz me`, `pause`.
 

@@ -156,6 +156,8 @@ def new_project(args, name: str) -> dict:
         "notes": clean_text(args.notes),
         **({"existingSystem": existing} if existing else {}),
         "engagement": engagement_answer(args.engagement),
+        "mode": mode_answer(args.mode),
+        **({"inputsFrom": str(Path(args.inputs_from).expanduser())} if clean_text(args.inputs_from) else {}),
         "artefacts": {"prototype": True, "demoScript": True, "runSheet": True,
                       "forPdxBriefing": briefing, "instantExpert": yes_no(args.expert, True), "brd": True,
                       "sizingWorkbook": yes_no(args.sizing, False)},
@@ -168,6 +170,66 @@ def new_project(args, name: str) -> dict:
         "prototype": {"file": None, "version": 0, "frozenAt": None},
         "toolchain": {},
     }
+
+
+def mode_answer(raw) -> str:
+    """autopilot (the default for a new project) or guided."""
+    text = (raw or "autopilot").strip().lower()
+    if text in ("guided", "step", "steps", "manual", "no", "off"):
+        return "guided"
+    if text in ("autopilot", "auto", "yes", "on"):
+        return "autopilot"
+    raise SystemExit("--mode must be autopilot or guided.")
+
+
+# Never copied from a customer's folder: version control, caches and OS clutter.
+SKIP_DIRS = {".git", ".svn", ".hg", "node_modules", "__pycache__", ".venv", "venv", ".idea", ".vs", "bin", "obj"}
+SKIP_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+
+
+def import_inputs(root: Path, data: dict, report: dict) -> None:
+    """Copy the folder named in inputsFrom into 00_Inputs once (DESIGN autopilot 2).
+
+    The original is only read. A file that already sits in 00_Inputs under the same relative path
+    is kept, never overwritten. Success stamps inputsImportedAt, so later runs skip it; to read the
+    folder again, set inputsImportedAt to null.
+    """
+    src_raw = clean_text(data.get("inputsFrom"))
+    if not src_raw or data.get("inputsImportedAt"):
+        return
+    src = Path(src_raw).expanduser()
+    if not src.is_absolute():
+        src = (root / src)
+    try:
+        src = src.resolve()
+    except OSError:
+        pass
+    dest = root / "00_Inputs"
+    if not src.is_dir():
+        report["warnings"].append(f"The customer files folder was not found, so nothing was copied: {src}")
+        return
+    if src == root or root in src.parents or src in root.parents:
+        report["warnings"].append("The customer files folder overlaps this project folder, so nothing was copied. "
+                                  "Pick a folder outside the project.")
+        return
+    copied = kept = 0
+    for path in sorted(src.rglob("*")):
+        rel = path.relative_to(src)
+        if any(part in SKIP_DIRS for part in rel.parts[:-1]) or (path.is_dir() and path.name in SKIP_DIRS):
+            continue
+        if not path.is_file() or path.is_symlink() or path.name in SKIP_FILES or path.name.startswith("~$"):
+            continue
+        target = dest / rel
+        if target.exists():
+            kept += 1
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, target)
+        copied += 1
+    data["inputsImportedAt"] = dcstate.now_iso()
+    report["inputs"] = {"from": str(src), "copied": copied, "kept": kept}
+    report["created"].append(f"00_Inputs ({copied} customer files copied)")
+    dcstate.log(root, f"scaffold: copied {copied} files from the customer files folder ({kept} already there)")
 
 
 # ---------------------------------------------------------------- pieces
@@ -458,6 +520,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sizing")
     ap.add_argument("--research")
     ap.add_argument("--voice")
+    ap.add_argument("--mode", help="autopilot (default: runs every stage without stopping) or guided")
+    ap.add_argument("--inputs-from", dest="inputs_from",
+                    help="a folder of the customer's files, copied into 00_Inputs at setup (never changed)")
     ap.add_argument("--force-tools", action="store_true", help="refresh _tools even if VERSION matches")
     ap.add_argument("--allow-any-folder", action="store_true", help="skip the home-folder guard")
     ap.add_argument("--json", action="store_true", help="print a JSON report")
@@ -502,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
         report["created"].append(".demo-builder/log.md")
     dcstate.normalise(data)
     make_folders(root, report)
+    import_inputs(root, data, report)
     if write_new(root / "CLAUDE.md", render_claude_md(data)):
         report["created"].append("CLAUDE.md")
     else:

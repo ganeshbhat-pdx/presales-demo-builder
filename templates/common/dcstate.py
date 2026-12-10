@@ -124,6 +124,9 @@ def normalise(data: dict) -> dict:
     data["stages"] = stages
     data.setdefault("prototype", {"file": None, "version": 0, "frozenAt": None})
     data.setdefault("toolchain", {})
+    # Projects made before autopilot existed keep stopping at checkpoints.
+    if data.get("mode") not in ("autopilot", "guided"):
+        data["mode"] = "guided"
     eng = {**DEFAULT_ENGAGEMENT, **(data.get("engagement") or {})}
     if eng["type"] in ENGAGEMENT_TYPES and not eng["label"]:
         eng["label"] = ENGAGEMENT_TYPES[eng["type"]]["label"]

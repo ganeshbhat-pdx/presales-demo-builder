@@ -114,6 +114,9 @@ and the publishing rules: `references/artifact.md`.
 
 ## 6. Has the presenter taken the quiz? (Instant Expert pack only)
 
+On autopilot (`dc mode`), do not ask. Say in the final tour that the quiz is ready ("say quiz me
+before the demo") and record that with `dc decide handover "Quiz taken?" "Not yet, offered at handover"`.
+
 When `artefacts.instantExpert` is true, the checklist asks this every time.
 
 1. Read `04_Demo/expert/summary.json`. The chat quiz (`demo-builder:quiz-me`) records there
