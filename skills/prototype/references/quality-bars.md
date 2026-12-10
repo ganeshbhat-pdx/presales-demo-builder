@@ -53,7 +53,7 @@ defect even if nothing else is wrong.
     minute (`DATA.nowMin`), so no request, event or photo is later than the board's now line.
     Totals on an illustrated old screen match the live data (the same job count as the band).
 16. **People by role.** Personas are invented; never a real person from the inputs (check
-    `.demo-creator/private-names.txt`). No contact details anywhere, even fictional emails or
+    `.demo-builder/private-names.txt`). No contact details anywhere, even fictional emails or
     phone numbers.
 
 ## CSS and layout traps (each one has bitten before)

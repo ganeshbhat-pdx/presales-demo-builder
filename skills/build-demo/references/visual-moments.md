@@ -99,7 +99,7 @@ measured text colour, the ratio and AA verdict under it, copied from `palette.js
 
 ### 4. The Demo Studio in the browser pane
 
-The Studio is `.demo-creator/studio/index.html`: the whole demo on one page (countdown, the 12
+The Studio is `.demo-builder/studio/index.html`: the whole demo on one page (countdown, the 12
 steps with notes, numbers, decisions waiting, colours, screens, documents with Open buttons).
 Open it:
 
@@ -110,7 +110,7 @@ Open it:
    - Otherwise `preview_start` with `name: "studio"` (the scaffold wrote it into
      `.claude/launch.json`; if it is missing, run the scaffold refresh in `SKILL.md` section 1).
    - `navigate` to the url `build_studio.py` printed:
-     `http://127.0.0.1:<preview port>/.demo-creator/studio/index.html`.
+     `http://127.0.0.1:<preview port>/.demo-builder/studio/index.html`.
    - After a rebuild, `navigate` to the same url again; the page refreshes itself only while
      research runs (below).
 2. Anywhere else (terminal, VS Code), or if `preview_start` fails:
@@ -210,14 +210,14 @@ colours. Pin anything you would change, or tell me here." Then its refine loop (
 
 ## Make everyone an expert: the quiz
 
-The `/demo-creator:quiz-me` skill asks a short quiz in the chat from the Instant Expert pack
+The `/demo-builder:quiz-me` skill asks a short quiz in the chat from the Instant Expert pack
 (four options per question) and records the score as readiness, which the Studio shows on the
 Instant Expert card. Offer it, in one line and never as a wall of text, at two moments:
 
 - **End of `expert`**, after its refine loop: "Want a five minute quiz to lock it in? Say quiz me."
 - **Handover**, as part of the final checks: when `04_Demo/expert/summary.json` holds no `quiz`
   result yet, ask "Has the presenter taken the quiz?" (the handover skill's section 6 has the
-  options), and invoke `demo-creator:quiz-me` on "Quiz me now".
+  options), and invoke `demo-builder:quiz-me` on "Quiz me now".
 
 ## Stage by stage
 

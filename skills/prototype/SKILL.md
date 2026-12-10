@@ -12,7 +12,7 @@ and becomes the customer's app. The human checkpoint is **look at it**: the refi
 notes, every round is fixed and shown as a before and after, until they say it is perfect.
 
 Commands run from the project root. `python` means `toolchain.python` in
-`.demo-creator/project.json` (normally `python`). Never `python -I` for our own tools.
+`.demo-builder/project.json` (normally `python`). Never `python -I` for our own tools.
 
 | Reference (load when you reach that step) | What is in it |
 |---|---|
@@ -41,7 +41,7 @@ Commands run from the project root. `python` means `toolchain.python` in
    visible. Never claim any build platform. Never the customer's logo.
 3. Roles come from the customer's sources; each role sees only its own job, in its own words.
    One persona per role (invented names, never a real person's; check
-   `.demo-creator/private-names.txt`). Signing in as a persona lands as them.
+   `.demo-builder/private-names.txt`). Signing in as a persona lands as them.
 4. Every number on screen is computed from the data or labelled with its source. Invented
    figures are labelled illustrative. No hand-typed counts.
 5. Later-phase and AI features appear only as marked chips. The seed tells one coherent story
@@ -61,9 +61,9 @@ Commands run from the project root. `python` means `toolchain.python` in
 ### 1. Start
 
 1. `python _tools/scaffold/dc.py stage prototype doing`
-2. Read all of `.demo-creator/feedback.md`, `.demo-creator/project.json` (customer, appName,
+2. Read all of `.demo-builder/feedback.md`, `.demo-builder/project.json` (customer, appName,
    projectType, existingSystem, engagement, demoDate, audience, `prototype.version`,
-   `prototype.frozenAt`) and `.demo-creator/private-names.txt` if it exists.
+   `prototype.frozenAt`) and `.demo-builder/private-names.txt` if it exists.
 3. If `prototype.frozenAt` is set, the prototype is frozen: change nothing unless the
    salesperson asks in this conversation, and say so in one line.
 4. If the prototype file already exists, this is a feedback round: go to step 7 (the refine
@@ -156,7 +156,7 @@ set `legacy.shot` to null and the hero shows the live app on its own.
    opening and two people on different screens, from the step 6 screenshots), sent with
    `SendUserFile` (`display: "render"`). If the card fails, skip the picture silently. Give the
    full path (`dc.py name prototype --path`).
-2. Invoke `demo-creator:refine` with args `prototype <screen>` (`welcome` after the first build;
+2. Invoke `demo-builder:refine` with args `prototype <screen>` (`welcome` after the first build;
    otherwise the screen the person was last looking at). Its `references/prototype.md` opens the
    demo app beside the chat with the Feedback button, says what to try, and runs every round:
    `dc.py feedback` for standing corrections, `refine snapshot`, the change through fragments and

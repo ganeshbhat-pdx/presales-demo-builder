@@ -21,7 +21,7 @@ pack.
 ## 0. Start
 
 1. `dc stage handover doing`
-2. Read `.demo-creator/feedback.md` and follow every line in it.
+2. Read `.demo-builder/feedback.md` and follow every line in it.
 3. `dc status --json`: note which artefacts are on, each stage's status, `prototype.frozenAt`.
    A stage that is not `done` or `skipped` (other than this one) means something was never
    finished: tell the person plainly which step, and run that step's skill first if they agree.
@@ -63,10 +63,10 @@ is clean. Details of each check and how to clear each failure: `references/gate.
   (`python _tools/prototype/splice.py`), never by hand. Motion fixes follow the verify skill's
   `references/motion.md` (`../verify/references/motion.md` from this skill's base directory).
 - **The Instant Expert pack** is fixed in its content, never in the page: invoke the
-  `demo-creator:instant-expert` skill (a broken link after a prototype change: its refresh
+  `demo-builder:instant-expert` skill (a broken link after a prototype change: its refresh
   mode; a wording finding: change `04_Demo/expert/expert.json`, then build and check again).
 - **The Solution Blueprint** is fixed in `02_Requirements/blueprint.json`, never in the page:
-  the `demo-creator:solution-design` skill's steps 6 and 7 (a gallery failure after a prototype
+  the `demo-builder:solution-design` skill's steps 6 and 7 (a gallery failure after a prototype
   change usually needs only a rebuild with `python _tools/blueprint/build_blueprint.py --shots`).
 - **A review overlay in a deliverable**: rebuild that deliverable from its source with its own
   stage's build (never strip the overlay by hand); review copies stay in their `review/` folders.
@@ -116,7 +116,7 @@ and the publishing rules: `references/artifact.md`.
 
 When `artefacts.instantExpert` is true, the checklist asks this every time.
 
-1. Read `04_Demo/expert/summary.json`. The chat quiz (`demo-creator:quiz-me`) records there
+1. Read `04_Demo/expert/summary.json`. The chat quiz (`demo-builder:quiz-me`) records there
    `readiness` (0 to 100: the share of the core questions last answered right) and `quiz`
    (`best` and `last` round scores in per cent, `at` the time of the last round, `rounds`,
    `mastered` of `core` core questions, `bank`, `source: "chat quiz (quiz-me)"`);
@@ -128,7 +128,7 @@ When `artefacts.instantExpert` is true, the checklist asks this every time.
 2. Otherwise ask with AskUserQuestion, "Has the presenter taken the quiz?", with the consequence
    beside each option:
    - **Quiz me now (Recommended)** - "Five questions a round here in the chat, four answers each,
-     a few minutes. The score is saved with the pack." Then invoke the `demo-creator:quiz-me`
+     a few minutes. The score is saved with the pack." Then invoke the `demo-builder:quiz-me`
      skill and come back here when it ends.
    - **They took it in the pack** - "The pack keeps their score in their own browser. Nothing
      more to do."

@@ -20,9 +20,9 @@ Checks
             effort only in documents, not inside the app's own data)
   personal  email addresses and Australian phone numbers (reserved fictional ranges and
             example/test domains are allowed)
-  name      any name listed in .demo-creator/private-names.txt
+  name      any name listed in .demo-builder/private-names.txt
   leak      presenter, internal or scope wording in customer-visible prototype text (the For
-            PDX briefing slots are internal and skipped), plus .demo-creator/codenames.txt
+            PDX briefing slots are internal and skipped), plus .demo-builder/codenames.txt
   external  http(s) addresses in the prototype (it must run offline)
   counts    "<n> requirements / roles / work packages / decisions ..." where n is not a
             count from 02_Requirements/reqs.json
@@ -457,8 +457,8 @@ class Sweep:
         self.findings: list[dict] = []
         self.notes: list[str] = []
         self.files_read = 0
-        self.names = self._list(root / ".demo-creator" / "private-names.txt")
-        self.codenames = self._list(root / ".demo-creator" / "codenames.txt")
+        self.names = self._list(root / ".demo-builder" / "private-names.txt")
+        self.codenames = self._list(root / ".demo-builder" / "codenames.txt")
         self.name_re = self._alt(self.names)
         self.code_re = self._alt(self.codenames)
         proto = (data.get("prototype") or {}).get("file")

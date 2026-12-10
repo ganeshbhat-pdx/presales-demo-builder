@@ -13,11 +13,11 @@ builds from. Nothing in `00_Inputs/` is ever changed, moved or renamed.
 | `00_Inputs/_extracted/` | text copies, pictures of scanned pages, unpacked archives, `manifest.json` | the digesters, plan |
 | `01_Research/digests/<file>.md` | one digest per input file (first line ties it to that copy of the file) | this stage, plan |
 | `01_Research/input-digests.md` | the consolidated digest, 12 fixed sections | research, plan, prototype, BRD |
-| `.demo-creator/private-names.txt` | real people's names found in the inputs, one per line (local only) | every check that sweeps for names |
+| `.demo-builder/private-names.txt` | real people's names found in the inputs, one per line (local only) | every check that sweeps for names |
 | `01_Research/board.jsonl` (`inputs` lines) | their files' key facts, roles, words and questions, the research board's first angle | the research board, research, Instant Expert |
-| `engagement` in `.demo-creator/project.json` | the kind of engagement worked out from the files (type, likely stack, confidence, evidence), not yet confirmed | research, the plan (confirms it), solution design, prototype, BRD |
+| `engagement` in `.demo-builder/project.json` | the kind of engagement worked out from the files (type, likely stack, confidence, evidence), not yet confirmed | research, the plan (confirms it), solution design, prototype, BRD |
 
-Commands run from the project root. `python` means the interpreter in `.demo-creator/project.json`
+Commands run from the project root. `python` means the interpreter in `.demo-builder/project.json`
 under `toolchain.python` (normally `python`). Never run our tools with `python -I`.
 
 ## Talking to the salesperson
@@ -36,7 +36,7 @@ under `toolchain.python` (normally `python`). Never run our tools with `python -
 2. **Never edit `00_Inputs/`.** The only file this stage may add there is a notes file the
    salesperson dictates in chat when they have no files (step 2).
 3. **People by role.** No real person's name, email, phone or address goes in any digest. Names
-   go only to `.demo-creator/private-names.txt`.
+   go only to `.demo-builder/private-names.txt`.
 4. **Never the customer's logo.** Note that it exists; never copy or describe it for reuse.
 5. **Exact names.** Screens, fields, statuses and systems are quoted as the customer wrote them.
 6. No em dashes or en dashes anywhere. Australian English. Dates as DD Month YYYY.
@@ -46,9 +46,9 @@ under `toolchain.python` (normally `python`). Never run our tools with `python -
 ### 1. Start
 
 1. `python _tools/scaffold/dc.py stage intake doing`
-2. Read `.demo-creator/feedback.md` (all of it), `.demo-creator/project.json` (customer, project,
+2. Read `.demo-builder/feedback.md` (all of it), `.demo-builder/project.json` (customer, project,
    appName, projectType, existingSystem, releaseModel, demoDate, audience, notes, engagement) and,
-   if it exists, `.demo-creator/private-names.txt`.
+   if it exists, `.demo-builder/private-names.txt`.
 
 ### 2. Extract
 
@@ -85,7 +85,7 @@ files that are no longer in the inputs. With 0 jobs, go to step 6.
 
 ### 5. Digest in parallel
 
-1. For each job, start one subagent with the Agent tool, `subagent_type: "demo-creator:input-digester"`,
+1. For each job, start one subagent with the Agent tool, `subagent_type: "demo-builder:input-digester"`,
    no model override. Put up to 8 Agent calls in one message so they run in parallel; send further
    waves for the rest. Write each brief from `references/digester-brief.md`.
    If that agent type is not available, use `general-purpose` and paste the instructions from

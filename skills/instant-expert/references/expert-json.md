@@ -20,7 +20,7 @@ A complete, real example: the Harbourline Freight test project used to build thi
   building, find a source or replace the flag with `"illustrative": true` and a `"note"`. Any
   `unverified` key anywhere fails the check.
 - **People by role only.** "the head of operations", never a name; no email addresses or phone
-  numbers. Names in `.demo-creator/private-names.txt` and honorific plus name ("Ms Smith") fail.
+  numbers. Names in `.demo-builder/private-names.txt` and honorific plus name ("Ms Smith") fail.
 - **No em or en dashes**, in any form: the character itself, its escape code or its HTML entity. Use a comma, a colon or "to"
   for ranges ("90 to 98 per cent"). Australian English. Hyphens in words are fine.
 - **Dates** are `YYYY-MM-DD`, `YYYY-MM` or `YYYY`; the page shows them as `1 July 2026`,

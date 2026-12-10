@@ -21,7 +21,7 @@ It opens **blank**: no effort, rate or cost is ever filled in. The architects ty
 does the arithmetic. openpyxl cannot calculate, so the formulas only show results once the file is
 opened in Microsoft Excel (they recalculate on open).
 
-Commands run from the project root. `python` means `toolchain.python` from `.demo-creator/project.json`.
+Commands run from the project root. `python` means `toolchain.python` from `.demo-builder/project.json`.
 
 ## Talking to the salesperson
 
@@ -34,7 +34,7 @@ Commands run from the project root. `python` means `toolchain.python` from `.dem
 ### 1. Start
 
 1. `python _tools/scaffold/dc.py stage sizing doing`
-2. Read `.demo-creator/feedback.md` and `.demo-creator/project.json`. If `artefacts.sizingWorkbook` is
+2. Read `.demo-builder/feedback.md` and `.demo-builder/project.json`. If `artefacts.sizingWorkbook` is
    false: `python _tools/scaffold/dc.py stage sizing skipped --note "workbook switched off"`, say so in
    one line, stop.
 3. The BRD should be built first (`05_BRD/brd.json` gives the workbook its version line, package

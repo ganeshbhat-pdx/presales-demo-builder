@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Presenter run-sheet builder and Demo Script checker (Demo Creator stage "script").
+"""Presenter run-sheet builder and Demo Script checker (Demo Builder stage "script").
 
-Reads 04_Demo/presenter-script.json (docs/DESIGN.md section 9) and .demo-creator/project.json
+Reads 04_Demo/presenter-script.json (docs/DESIGN.md section 9) and .demo-builder/project.json
 and writes the root deliverable "<Customer> <App> - Presenter Run-Sheet.html": one offline
 file in the PhoenixDX brand for the presenter's own screen.
 
@@ -296,7 +296,7 @@ if(document.readyState==='complete'){tick();}else{addEventListener('load',tick);
 </script>"""
 
 DEMO_REASONS = {
-    "no-demo": "the prototype has no window.DEMO, so it does not follow the Demo Creator runtime contract",
+    "no-demo": "the prototype has no window.DEMO, so it does not follow the Demo Builder runtime contract",
     "not-ready": "the prototype never finished loading (DEMO.ready stayed false)",
     "unreadable": "the prototype's roles, screens and scenes could not be read",
 }
@@ -1391,7 +1391,7 @@ def main(argv: list[str] | None = None) -> int:
     except (AttributeError, ValueError):
         pass
     ap = argparse.ArgumentParser(description="Build the presenter run-sheet and check the Demo Script.")
-    ap.add_argument("--project", help="project root (default: the folder holding .demo-creator above here)")
+    ap.add_argument("--project", help="project root (default: the folder holding .demo-builder above here)")
     ap.add_argument("--script", help="presenter script JSON (default: 04_Demo/presenter-script.json)")
     ap.add_argument("--check-only", action="store_true", help="run every check, write nothing")
     ap.add_argument("--draft-md", action="store_true", help="write a first draft of the Demo Script from the JSON")
@@ -1407,7 +1407,7 @@ def main(argv: list[str] | None = None) -> int:
 
     root = Path(args.project).resolve() if args.project else dcstate.require_root()
     if not dcstate.state_path(root).is_file():
-        print(f"Not a Demo Creator project: no .demo-creator/project.json in {root}.")
+        print(f"Not a Demo Builder project: no .demo-builder/project.json in {root}.")
         return 1
     data = dcstate.normalise(dcstate.load(root))
     proto_name = (data.get("prototype") or {}).get("file") or dcstate.deliverable_name(data, "prototype")

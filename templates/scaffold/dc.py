@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Demo Creator state CLI (docs/DESIGN.md section 4). Every skill changes project state through this.
+"""Demo Builder state CLI (docs/DESIGN.md section 4). Every skill changes project state through this.
 
   python _tools/scaffold/dc.py status [--json]        one-screen plain summary + next stage
   python _tools/scaffold/dc.py stage <id> <status> [--note "..."]
@@ -130,8 +130,8 @@ def resolve_root(arg: str | None) -> Path:
         found = dcstate.find_root(Path(arg))
         if found is None:
             raise SystemExit(
-                f"Not a Demo Creator project: no .demo-creator/project.json in {Path(arg).resolve()} "
-                "or above. Start one with /demo-creator:new-demo."
+                f"Not a Demo Builder project: no .demo-builder/project.json in {Path(arg).resolve()} "
+                "or above. Start one with /demo-builder:new-demo."
             )
         return found
     found = dcstate.find_root()
@@ -534,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     common.add_argument("--project", default=argparse.SUPPRESS,
                         help="project folder (default: found from the current folder)")
     ap = argparse.ArgumentParser(prog="dc.py", parents=[common],
-                                 description="Demo Creator project state.")
+                                 description="Demo Builder project state.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("status", parents=[common], help="plain summary")
     p.add_argument("--json", action="store_true")

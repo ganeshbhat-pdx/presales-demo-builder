@@ -5,7 +5,7 @@ integrations as the BRD, so the two cannot disagree. It opens blank: the
 solution architects type effort (low, likely, high days) and a day rate into the
 yellow cells, and Excel does the arithmetic. No estimate is ever pre-filled.
 
-Reads:  .demo-creator/project.json, 02_Requirements/reqs.json (+ counts.json),
+Reads:  .demo-builder/project.json, 02_Requirements/reqs.json (+ counts.json),
         05_BRD/brd.json (optional: version, package notes, decision notes, screens and overlays, components),
         02_Requirements/blueprint.json (optional: the components and what each work package builds)
 

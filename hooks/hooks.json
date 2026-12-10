@@ -1,5 +1,5 @@
 {
-  "description": "Demo Creator: onboarding panel, progress band and status line (mod), plus a SessionStart context hook that tells Claude where a demo project stands.",
+  "description": "Demo Builder: onboarding panel, progress band and status line (mod), plus a SessionStart context hook that tells Claude where a demo project stands.",
   "hooks": {
     "SessionStart": [
       {

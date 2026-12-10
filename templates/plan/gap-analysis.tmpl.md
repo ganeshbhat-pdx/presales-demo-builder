@@ -6,7 +6,7 @@
 
 <!-- guide: How to fill this template.
 - Replace every {{...}} and delete every guide comment, including this one.
-- Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-creator/project.json (a project that extends an existing product is a new build), delete the other, then delete every marker line.
+- Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-builder/project.json (a project that extends an existing product is a new build), delete the other, then delete every marker line.
 - Measure, do not guess: line counts, contrast ratios, viewport overflow, keyboard paths. Give the number.
 - Every gap traces to requirement ids and to a source document and place.
 - When nothing exists yet (a new build from an empty folder), the question becomes "does the plan cover everything the sources ask for?": the Coverage table checks every source want, pain, rule, role and success criterion has a requirement, a screen and, if it is demoed, a scene. Drop the sections that only apply to existing software.

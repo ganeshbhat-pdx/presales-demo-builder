@@ -115,7 +115,7 @@ python _tools/plan/reqs_check.py
 ```
 
 Prints `OK` with totals and writes `counts.json`, or `FAIL` with one line per problem, each starting with
-the offending id. It also fails on em or en dashes and on any name from `.demo-creator/private-names.txt`.
+the offending id. It also fails on em or en dashes and on any name from `.demo-builder/private-names.txt`.
 It never writes `counts.json` when there are errors. `counts.json` carries `reqsSha256`, the hash of the
 `reqs.json` it was made from, so any later step can tell when it is stale.
 

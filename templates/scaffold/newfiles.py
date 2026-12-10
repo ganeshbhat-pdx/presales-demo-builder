@@ -6,7 +6,7 @@
   python _tools/scaffold/newfiles.py --mark    remember the current files as read
 
 The build-demo skill runs --mark right after the intake stage finishes, and runs the plain check
-at the start of every later session. The record is .demo-creator/inputs-seen.json. With no record
+at the start of every later session. The record is .demo-builder/inputs-seen.json. With no record
 yet, a file counts as new when it was created or modified after the intake stage was last
 updated. Ignored: 00_Inputs/README.md, 00_Inputs/_extracted/, hidden files, Office lock files.
 """

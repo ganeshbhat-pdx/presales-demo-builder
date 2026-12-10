@@ -3,7 +3,7 @@
 The guide is made from exactly what the walkthrough plays from, so the two can never disagree:
 04_Demo/briefing/briefing.json (every sentence, in order), the screen pictures and measured pins
 embed_briefing.py --capture wrote to 04_Demo/briefing/shots/, 04_Demo/presenter-script.json,
-04_Demo/expert/expert.json, 02_Requirements/reqs.json and .demo-creator/project.json.
+04_Demo/expert/expert.json, 02_Requirements/reqs.json and .demo-builder/project.json.
 
 Every sentence of a chapter about the app (a screen or steps picture, a chapter naming a demo part,
 or a chapter that gives frames) is an "app sentence". It becomes a numbered step with the exact

@@ -25,15 +25,15 @@ follow it themselves; this skill adds the Demo Studio in the browser pane, secti
 
 **Commands.** Run everything from the project folder (where Claude Code was opened). `dc` below
 means `python _tools/scaffold/dc.py`; `refine` means `python _tools/refine/refine_log.py`. If
-setup recorded a different Python command (`toolchain.python` in `.demo-creator/project.json`),
-use that instead of `python`. Never edit `.demo-creator/project.json` by hand; only `dc` changes it.
+setup recorded a different Python command (`toolchain.python` in `.demo-builder/project.json`),
+use that instead of `python`. Never edit `.demo-builder/project.json` by hand; only `dc` changes it.
 
 **The plugin folder.** When this skill loaded, Claude Code printed "Base directory for this
 skill". The plugin folder (PLUGIN below) is two levels above it (`<base>/../..`). Write it with
-forward slashes. If no base directory was shown, Glob `~/.claude/plugins/**/demo-creator/**/templates/scaffold/scaffold.py`
+forward slashes. If no base directory was shown, Glob `~/.claude/plugins/**/demo-builder/**/templates/scaffold/scaffold.py`
 (only under `~/.claude/plugins`, never the whole home folder) and use the highest version.
 
-**Every kind of project is first class.** `projectType` in `.demo-creator/project.json` says
+**Every kind of project is first class.** `projectType` in `.demo-builder/project.json` says
 which. A **modernisation** replaces a system they use now: the opening shows what you gave us,
 what you told us, and what is kept, fixed and new, with their real screenshots. A **new build** is
 something they do not have yet (also one that adds to a product they keep, noted as
@@ -49,12 +49,12 @@ confirms it with the salesperson in one question, and only a confirmed type is t
 
 ## 0. Before anything
 
-1. No `.demo-creator/project.json` in this folder: invoke `demo-creator:new-demo` and follow it
+1. No `.demo-builder/project.json` in this folder: invoke `demo-builder:new-demo` and follow it
    instead (it hands back here when the project exists).
-2. Read `.demo-creator/feedback.md` now and follow every line for the rest of the session. Those
+2. Read `.demo-builder/feedback.md` now and follow every line for the rest of the session. Those
    are the salesperson's own corrections; they override defaults.
 3. `refine status --json` (once `_tools/refine/` exists). `"open": true` means a checkpoint is
-   waiting on them: their message belongs to that loop. Invoke `demo-creator:refine` with args
+   waiting on them: their message belongs to that loop. Invoke `demo-builder:refine` with args
    `<its stage>` and follow it instead of section 4, except for the Status and Open studio prompts
    below, which change nothing and leave the loop open.
 
@@ -65,11 +65,11 @@ type them, or anything like them.
 
 | they press or say | do |
 |---|---|
-| "Continue building my demo" (Continue) | no loop open: section 4. A loop open: `demo-creator:refine` with its stage (it reads their notes, or asks "Perfect, or another round?") |
-| "Where is my demo up to?" (Status) | invoke `demo-creator:status`; change nothing |
+| "Continue building my demo" (Continue) | no loop open: section 4. A loop open: `demo-builder:refine` with its stage (it reads their notes, or asks "Perfect, or another round?") |
+| "Where is my demo up to?" (Status) | invoke `demo-builder:status`; change nothing |
 | "Open my demo studio" (Open studio) | section 5 |
 | "Open research board" (typed; the band's button opens the board itself and sends nothing) | rebuild the Studio, open it at its research wall (section 7, the url with `#research-wall` on the end) and say: "Press Open research board above the prompt, or type /demo research, to watch it beside the chat." |
-| "Read my review notes", "Here are my notes", "Perfect, carry on", "Undo the last round" (the Refine band) | `demo-creator:refine` with the open loop's stage, or the stage that is `doing` |
+| "Read my review notes", "Here are my notes", "Perfect, carry on", "Undo the last round" (the Refine band) | `demo-builder:refine` with the open loop's stage, or the stage that is `doing` |
 | "Pause", "Pause after this step", "stop for now" | section 4, step 6 |
 
 ## 1. Refresh the folder (every time, quietly)
@@ -113,7 +113,7 @@ message, fix what you can, and tell the salesperson in one plain line only if th
 Only when the intake stage is done: `python _tools/scaffold/newfiles.py`. If it lists new or
 changed files:
 1. Tell them in one line ("I see 2 new files in your inputs. Reading them now.").
-2. Invoke `demo-creator:intake` and tell it to read only those files (it updates the digests and
+2. Invoke `demo-builder:intake` and tell it to read only those files (it updates the digests and
    checks whether they change the kind of engagement).
 3. `python _tools/scaffold/newfiles.py --mark`
 4. If the new files change something already approved (the plan, the blueprint, the prototype,
@@ -126,7 +126,7 @@ changed files:
    and stop only when I need you to look or choose. Say pause at any time."
 2. `dc next` prints a stage id, or `none` (then section 6).
 3. Find the stage in the table below and invoke its skill with the Skill tool as
-   `demo-creator:<skill>`. Follow it completely: it marks its stage `doing`, does the work, runs
+   `demo-builder:<skill>`. Follow it completely: it marks its stage `doing`, does the work, runs
    its own self-check, runs its checkpoint's refine loop, and marks the stage `done` with a note.
    - Never skip a self-check, and never mark a stage done on its behalf.
    - A stage its skill did not mark `done` or `skipped` is waiting on the salesperson (a refine
@@ -222,7 +222,7 @@ When `dc next` prints `none` at the start of a turn (everything was finished ear
 
 ## 7. The Demo Studio in the browser pane
 
-The Studio (`.demo-creator/studio/index.html`) is the whole demo on one page: the countdown, the
+The Studio (`.demo-builder/studio/index.html`) is the whole demo on one page: the countdown, the
 twelve steps with their notes, the research wall, the numbers, decisions waiting on them, the
 Solution Blueprint, screens and every document with an Open button.
 `python _tools/studio/build_studio.py` rebuilds it in about a second and prints the url to use

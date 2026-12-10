@@ -1,4 +1,4 @@
-/* Demo Creator review overlay (templates/refine/review_overlay.js), docs/DESIGN.md section 17.2.
+/* Demo Builder review overlay (templates/refine/review_overlay.js), docs/DESIGN.md section 17.2.
 
    Review copies only: make_review.py inlines this (and review_overlay.css) into a copy of an HTML
    artefact. It never ships in a deliverable. Classic script, no imports, no network.

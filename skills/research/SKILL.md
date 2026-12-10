@@ -17,10 +17,10 @@ the refine loop (checkpoint `research`, DESIGN 17.2), and on to the next stage b
 | `01_Research/research-notes.md` | your own words: In short, What this means for the prototype, Gaps | `board.py` (merged into research.md) |
 | `01_Research/palette.json`, `site-colours.json` | the prototype's measured colours; colours measured on their home page | plan, prototype, QA, Studio |
 | `01_Research/inbox/` | each researcher's reply, saved as returned (the audit trail) | `board.py --append-file` |
-| `engagement` evidence in `.demo-creator/project.json` | what the technology angle found about the platform this would be built on (still not confirmed) | the plan, solution design |
+| `engagement` evidence in `.demo-builder/project.json` | what the technology angle found about the platform this would be built on (still not confirmed) | the plan, solution design |
 
 Commands run from the project root. `python` means `toolchain.python` in
-`.demo-creator/project.json` (normally `python`). Never `python -I`. `board` means
+`.demo-builder/project.json` (normally `python`). Never `python -I`. `board` means
 `python _tools/research/board.py`; `dc` means `python _tools/scaffold/dc.py`. The board's line
 format and every `board` command are in `references/board.md`.
 
@@ -50,7 +50,7 @@ format and every `board` command are in `references/board.md`.
    the salesperson has a login-only source, ask them for an export for the inputs folder.
 3. **Never the logo.** No picture is saved, downloaded or redrawn.
 4. **People by role.** No names or contact details anywhere; `board.py` refuses lines that name
-   anyone in `.demo-creator/private-names.txt` or hold an email address or phone number.
+   anyone in `.demo-builder/private-names.txt` or hold an email address or phone number.
 5. **One writer.** Only `board.py` writes the board, `board.json` and `research.md`. Your own
    words go in `research-notes.md`; never edit `research.md` by hand (it is rebuilt).
 6. **Accessible by measurement.** Colours come from `contrast.py`, never picked by eye.
@@ -63,7 +63,7 @@ format and every `board` command are in `references/board.md`.
 ### 1. Start
 
 1. `dc stage research doing`
-2. Read `.demo-creator/feedback.md`, `.demo-creator/project.json` (customer, project, appName,
+2. Read `.demo-builder/feedback.md`, `.demo-builder/project.json` (customer, project, appName,
    website, projectType, audience, consents, engagement) and `01_Research/input-digests.md`.
    If there is no input digest, run the intake skill first.
 3. Note in three lines for the briefs: what the app does, its kind (for example "a dispatch
@@ -105,8 +105,8 @@ website" to switch it on (`dc set consents.webResearch true`, then this skill ag
 3. Start eight researchers with the Agent tool, no model override, one per angle, briefs from
    `references/lenses.md` (the shared block carries the engagement worked out at intake, so the
    technology angle looks for evidence of the stack):
-   `subagent_type: "demo-creator:customer-researcher"` for customer, users, peers, ux, brand;
-   `subagent_type: "demo-creator:industry-expert"` for industry, processes, technology.
+   `subagent_type: "demo-builder:customer-researcher"` for customer, users, peers, ux, brand;
+   `subagent_type: "demo-builder:industry-expert"` for industry, processes, technology.
    If the Agent tool offers `run_in_background`, start each in the background so you can add
    each angle the moment it finishes; otherwise start all eight in **one** message.
    If a plugin agent type is not available, use `general-purpose` and paste the whole of
@@ -169,7 +169,7 @@ current with the board and your notes, and that every angle is done or honestly 
 
 ### 11. Show it and check with them (the refine loop)
 
-Use the Skill tool with `demo-creator:refine` and args `research`. Its `references/research.md`
+Use the Skill tool with `demo-builder:refine` and args `research`. Its `references/research.md`
 opens a review copy of the research wall beside the chat, sends the research card
 (`python _tools/studio/card.py research`, the one picture of this stage) and asks the question in
 `references/checkpoint.md` ("Here is what we learnt about <customer>. Anything wrong or
@@ -188,7 +188,7 @@ yourself.
    customer. Their teal and yellow become the prototype's accents, at colours everyone can read.
    Next I build your crash course on their industry." (Instant Expert off: "Next I plan the demo
    with you.")
-3. Hand back: the demo carries on to the next stage by itself (`demo-creator:build-demo`).
+3. Hand back: the demo carries on to the next stage by itself (`demo-builder:build-demo`).
 
 **Two brand colours could equally lead** (step 8, rare): ask once with AskUserQuestion before
 writing the palette, one option per candidate, recommended first, each with the swatch

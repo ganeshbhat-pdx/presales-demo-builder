@@ -18,7 +18,7 @@ person a menu of defects to choose from.
 ## 0. Start
 
 1. `dc stage verify doing`
-2. Read `.demo-creator/feedback.md` and follow every line in it.
+2. Read `.demo-builder/feedback.md` and follow every line in it.
 3. `dc status --json`: note `prototype` (`file`, `version`, `frozenAt`) and `previewPort`.
    If `frozenAt` is set the prototype is frozen: measure and report only, make no
    edits, and ask with AskUserQuestion whether to unfreeze to fix what you found (options:

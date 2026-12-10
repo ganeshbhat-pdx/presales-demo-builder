@@ -49,9 +49,9 @@ def now_iso() -> str:
 def find_root(start: str | None) -> Path:
     here = Path(start or os.getcwd()).resolve()
     for p in [here, *here.parents]:
-        if (p / ".demo-creator" / "project.json").is_file():
+        if (p / ".demo-builder" / "project.json").is_file():
             return p
-    raise SystemExit("Not a Demo Creator project: no .demo-creator/project.json here or above.")
+    raise SystemExit("Not a Demo Builder project: no .demo-builder/project.json here or above.")
 
 
 def plain(s) -> str:

@@ -58,7 +58,7 @@ Work through every line. Fix what you find; do not report a list of defects to t
 - [ ] Every open question in `reqs.json` is asked in the close.
 - [ ] Later-phase and AI items are called options wherever they appear.
 - [ ] No platform claim (no OutSystems, ODC or any product name for how it was built).
-- [ ] No real person's name (check `.demo-creator/private-names.txt`); personas are the
+- [ ] No real person's name (check `.demo-builder/private-names.txt`); personas are the
       prototype's fictional ones.
 - [ ] No cost or price talk, no estimates, no headcounts, no competitor names, no claims
       about what their current systems cannot do.

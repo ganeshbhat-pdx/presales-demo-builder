@@ -174,7 +174,7 @@ does not have, so copy markup from the prototype's own renderers.
 `offline`, `scale`. `verdict`: `good`, `workable`, `risk` or `open` (still to confirm; the only one
 that may have no source). Notes say what it means for this customer, in plain words.
 
-The target follows the engagement in `.demo-creator/project.json` (DESIGN 18): `outsystems-odc` is
+The target follows the engagement in `.demo-builder/project.json` (DESIGN 18): `outsystems-odc` is
 `odc`, `outsystems-o11` is `o11`, `outsystems-agentic` is `agentic` (AI agents built on ODC: its
 building blocks use the ODC names), `ai-first` is `ai-first` (set `name` to the solution's own
 words, for example "AI-first agentic solution on <the framework in the stack>"), `other` is

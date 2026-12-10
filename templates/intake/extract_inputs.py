@@ -1302,7 +1302,7 @@ def main(argv: list[str] | None = None) -> int:
     except AttributeError:
         pass
     ap = argparse.ArgumentParser(description="Extract 00_Inputs into 00_Inputs/_extracted (delta by sha1).")
-    ap.add_argument("--project", help="project root (default: the Demo Creator project around the current folder)")
+    ap.add_argument("--project", help="project root (default: the Demo Builder project around the current folder)")
     ap.add_argument("--force", action="store_true", help="re-extract every file, ignoring the previous manifest")
     ap.add_argument("--json", action="store_true", help="print the summary as JSON instead of plain lines")
     a = ap.parse_args(argv)

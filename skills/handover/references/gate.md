@@ -33,8 +33,8 @@ they are never handed over. `--json` gives the same findings as data.
 | `phrase` (contract speak) | hereby, herein, whereas, notwithstanding, pursuant to, indemnify, binding commitment | plain English; the BRD describes, it does not contract |
 | `phrase` (price framing) | "cost drivers" anywhere; in documents also prices, dollar amounts, day rates, person-days, FTE, headcount, pricing | "considerations"; relative S/M/L size only; no money and no effort numbers in client documents (the sizing workbook's own input cells are the one exception and are not flagged) |
 | `personal` | an email address or an Australian phone number | remove it; refer to the role. Fictional seed data may use `@<name>.example` addresses and the reserved fictional numbers (0491 570 xxx, 0491 571 xxx, 0491 572 xxx, (0x) 5550 xxxx, (0x) 7010 xxxx) |
-| `name` | a name from `.demo-creator/private-names.txt` (real people found in the inputs) | describe the person by role, in every copy (BRD, script, narration, prototype) |
-| `leak` | presenter, internal or scope wording on a customer-visible prototype screen (presenter notes, talk track, internal, For PDX, BRD, work package ids, Build Plan, Success Agreement), or a codename from `.demo-creator/codenames.txt` | take it out of the product; presenter text belongs in the demo script, scope in the BRD. The For PDX briefing slots are internal by design and are not checked for this |
+| `name` | a name from `.demo-builder/private-names.txt` (real people found in the inputs) | describe the person by role, in every copy (BRD, script, narration, prototype) |
+| `leak` | presenter, internal or scope wording on a customer-visible prototype screen (presenter notes, talk track, internal, For PDX, BRD, work package ids, Build Plan, Success Agreement), or a codename from `.demo-builder/codenames.txt` | take it out of the product; presenter text belongs in the demo script, scope in the BRD. The For PDX briefing slots are internal by design and are not checked for this |
 | `external` | an http(s) address in the prototype | inline it or remove it: the prototype must run offline |
 | `counts` | "<n> requirements / roles / work packages / decisions / open questions / rules / integrations / screens / areas" where n is not a count in the register (any total or per-area, per-class, per-phase, per-role, per-screen, per-work-package count is accepted) | the number was typed by hand or the register changed: rebuild the file from the register, or write the sentence so the number is computed |
 | `unreadable` | a file the sweep could not open | rebuild it; a broken PDF or workbook cannot be handed over |
@@ -93,7 +93,7 @@ one line about them in the notes (below) and leave the pages alone.
 
 The refine loop (DESIGN 17.2) reviews HTML pieces through review copies in `review/` folders
 (`03_Prototype/review/`, `04_Demo/review/`, `04_Demo/expert/review/`, `02_Requirements/review/`,
-`.demo-creator/studio/review/`), each carrying a Feedback overlay. Those copies never leave the
+`.demo-builder/studio/review/`), each carrying a Feedback overlay. Those copies never leave the
 machine. This check fails (exit 1, `Result: FAIL`, naming the file) when a deliverable at the
 root, in `_superseded/` or the Demo Studio page carries the overlay. Clear it by rebuilding that
 deliverable with its own stage's build (the prototype from its fragments and `splice.py`, the

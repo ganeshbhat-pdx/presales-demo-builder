@@ -1,4 +1,4 @@
-/* Demo Creator review overlay styles (templates/refine/review_overlay.css).
+/* Demo Builder review overlay styles (templates/refine/review_overlay.css).
    Review copies only: make_review.py inlines this beside review_overlay.js. Never in a deliverable.
    Every rule is scoped under #dcr-root so the page's own styles cannot reach in and ours cannot
    leak out. Motion uses the shared tokens of docs/DESIGN.md section 16.4. */

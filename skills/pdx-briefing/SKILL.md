@@ -21,7 +21,7 @@ the traps and the likely questions.
 | the prototype deliverable | Gets the player, the script and the voice embedded in its three briefing slots |
 
 Commands run from the project root. `python` means the interpreter recorded in
-`.demo-creator/project.json` under `toolchain.python` (normally `python`). Never `python -I`.
+`.demo-builder/project.json` under `toolchain.python` (normally `python`). Never `python -I`.
 
 **Args.** `after briefing` (the refine loop handing back in a later turn): go to step 9.
 
@@ -43,7 +43,7 @@ paused): go to step 8b.
    avoid); label those "keep this to yourself" in the narration.
 2. **People by role, never by name**, ours or theirs: "the Head of Operations", "their IT
    manager", "the presales lead". Personas are the prototype's invented people and may be named
-   as such ("Sam, the fictional dispatcher"). Nothing from `.demo-creator/private-names.txt`.
+   as such ("Sam, the fictional dispatcher"). Nothing from `.demo-builder/private-names.txt`.
    The tools refuse a script that contains one of those names.
 3. **Numbers come from `02_Requirements/counts.json`** or the prototype's own data, never typed
    from memory. Invented figures are called illustrative.
@@ -63,7 +63,7 @@ paused): go to step 8b.
 
 ### 1. Start
 
-1. Read `.demo-creator/project.json` and all of `.demo-creator/feedback.md`.
+1. Read `.demo-builder/project.json` and all of `.demo-builder/feedback.md`.
 2. If `artefacts.forPdxBriefing` is false: run `python _tools/briefing/embed_briefing.py --clear`
    (removes any old briefing from the prototype; it is a no-op when there is none), then
    `python _tools/scaffold/dc.py stage briefing skipped --note "not wanted"` and stop. Say one
@@ -162,7 +162,7 @@ again, then this step. If the salesperson agreed in step 1 to add it to a frozen
 
 ### 8b. Look at it together (the refine loop, checkpoint `briefing`)
 
-Use the Skill tool with `demo-creator:refine` and args `briefing`. Its `references/briefing.md`
+Use the Skill tool with `demo-builder:refine` and args `briefing`. Its `references/briefing.md`
 opens a review copy of the demo app with the player inside, beside the chat: they press For PDX,
 pin anything in a chapter or type notes, and say if a word sounds wrong (you cannot hear audio).
 Each round changes `briefing.json`, records the voice again only for changed sentences (with

@@ -1,6 +1,6 @@
 ---
 name: solution-architect
-description: Researches one lens of how a Demo Creator prototype would really be built, from public documentation only - platform fit for this customer and app, UI patterns and components for this kind of app on the target platform, integration patterns for the customer's systems, security, roles and data residency, or the build approach and its risks - for the confirmed kind of engagement (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems with AI agents on ODC, an AI-first agentic solution, or another platform), including the agent design for the agentic kinds, and returns blueprint.json fragments with every claim cited (url and date) or flagged. Relative sizes only. Used by the demo-creator solution-design skill.
+description: Researches one lens of how a Demo Builder prototype would really be built, from public documentation only - platform fit for this customer and app, UI patterns and components for this kind of app on the target platform, integration patterns for the customer's systems, security, roles and data residency, or the build approach and its risks - for the confirmed kind of engagement (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems with AI agents on ODC, an AI-first agentic solution, or another platform), including the agent design for the agentic kinds, and returns blueprint.json fragments with every claim cited (url and date) or flagged. Relative sizes only. Used by the demo-builder solution-design skill.
 tools: WebSearch, WebFetch, Read
 ---
 

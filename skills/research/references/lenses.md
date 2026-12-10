@@ -7,14 +7,14 @@ names from the inputs.
 
 | angle (`lens`) | agent type | the brief's focus line |
 |---|---|---|
-| `customer` | `demo-creator:customer-researcher` | the organisation, its scale in words, strategy and dated news |
-| `users` | `demo-creator:customer-researcher` | the people who use the app and the people it serves, as personas by role |
-| `industry` | `demo-creator:industry-expert` | economics, value chain, regulation, trends, 15 to 30 words, 4 to 7 measures |
-| `processes` | `demo-creator:industry-expert` | the 3 to 5 processes the app touches, step by step, and where they fail |
-| `peers` | `demo-creator:customer-researcher` | how others do this work now, genericised |
-| `technology` | `demo-creator:industry-expert` | systems, integrations, standards, privacy and security duties, and evidence of the platform this would be built on |
-| `ux` | `demo-creator:customer-researcher` | 8 to 12 patterns and 3 to 5 anti-patterns for this kind of app |
-| `brand` | `demo-creator:customer-researcher` | which measured colours are the brand, type, tone, accessibility duties |
+| `customer` | `demo-builder:customer-researcher` | the organisation, its scale in words, strategy and dated news |
+| `users` | `demo-builder:customer-researcher` | the people who use the app and the people it serves, as personas by role |
+| `industry` | `demo-builder:industry-expert` | economics, value chain, regulation, trends, 15 to 30 words, 4 to 7 measures |
+| `processes` | `demo-builder:industry-expert` | the 3 to 5 processes the app touches, step by step, and where they fail |
+| `peers` | `demo-builder:customer-researcher` | how others do this work now, genericised |
+| `technology` | `demo-builder:industry-expert` | systems, integrations, standards, privacy and security duties, and evidence of the platform this would be built on |
+| `ux` | `demo-builder:customer-researcher` | 8 to 12 patterns and 3 to 5 anti-patterns for this kind of app |
+| `brand` | `demo-builder:customer-researcher` | which measured colours are the brand, type, tone, accessibility duties |
 
 ## Shared context block (top of every brief)
 

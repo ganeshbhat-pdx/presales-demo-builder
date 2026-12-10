@@ -15,7 +15,7 @@ Checks, each printed as PASS, WARN or FAIL:
   sources       sources exist, every claim points at one, nothing is left unverified
   gallery       every class the live gallery uses exists in the prototype's CSS (the drift check);
                 classes starting bpx- are token-styled supplements and are listed, not failed
-  names         no name from .demo-creator/private-names.txt in the JSON or the page
+  names         no name from .demo-builder/private-names.txt in the JSON or the page
   dashes        no em or en dash in the JSON or the page
   page          the deliverable exists, is newer than blueprint.json and the prototype, is offline
                 (no CDN, webfonts or module scripts), says "Internal: solution design", and

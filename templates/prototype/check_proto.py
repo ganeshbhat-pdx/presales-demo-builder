@@ -1,4 +1,4 @@
-"""Check a Demo Creator prototype file before anyone sees it.
+"""Check a Demo Builder prototype file before anyone sees it.
 
     python _tools/prototype/check_proto.py                 # the project's prototype
     python _tools/prototype/check_proto.py <file.html>     # any file
@@ -299,7 +299,7 @@ def static_checks(path: Path, root: Path | None, rep: Report) -> dict:
 
     # private names (real people found in the inputs)
     if root:
-        pn = Path(root) / ".demo-creator" / "private-names.txt"
+        pn = Path(root) / ".demo-builder" / "private-names.txt"
         if pn.is_file():
             names = [x.strip() for x in pn.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
             found = [nm for nm in names if re.search(r"(?<![\w])" + re.escape(nm) + r"(?![\w])", text, re.I)]
@@ -744,7 +744,7 @@ def run(path: Path, root: Path | None = None, use_browser: bool = True, scenes: 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description="Check a Demo Creator prototype file.")
+    ap = argparse.ArgumentParser(description="Check a Demo Builder prototype file.")
     ap.add_argument("file", nargs="?", help="prototype HTML (default: the project's prototype)")
     ap.add_argument("--project", help="project root (default: found from the current folder)")
     ap.add_argument("--no-browser", action="store_true", help="static checks only")

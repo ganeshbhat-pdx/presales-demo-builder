@@ -36,7 +36,7 @@ line with `"lens": "inputs"`:
    never with a person's name.
 
 Every non-source line cites the file it came from (`"sourceId": "L1"` and so on). People by
-role only; `board.py` refuses lines that name anyone in `.demo-creator/private-names.txt` or
+role only; `board.py` refuses lines that name anyone in `.demo-builder/private-names.txt` or
 hold contact details. No em or en dashes.
 
 ## Add them

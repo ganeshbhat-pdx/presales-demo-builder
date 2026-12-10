@@ -965,7 +965,7 @@ def main() -> int:
             import tempfile
             view = out
             if len(str(out)) >= 240:   # a browser cannot open a path past the Windows limit: open a copy
-                view = Path(tempfile.gettempdir()) / "demo-creator-blueprint.html"
+                view = Path(tempfile.gettempdir()) / "demo-builder-blueprint.html"
                 shutil.copyfile(bl.long_path(out), view)
             webbrowser.open(view.resolve().as_uri())
             print(f"Opened: {view}")

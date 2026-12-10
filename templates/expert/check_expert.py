@@ -9,7 +9,7 @@ Content gates: the schema; every fact carries a source or is marked illustrative
 source exists, nothing is still flagged unverified; quiz answers are real options; process
 steps name a real lane; the cheat sheet's words are real jargon terms.
 Safety gates: no em or en dashes (literal or escaped), no names from
-.demo-creator/private-names.txt, no email addresses or phone numbers, people by role.
+.demo-builder/private-names.txt, no email addresses or phone numbers, people by role.
 Prototype gates: every deep link (process steps, KPIs, demo bridge) is a scene in the
 prototype's window.DEMO.scenes, read in a headless browser; before a prototype exists they
 are compared with the scenes the requirement register plans.

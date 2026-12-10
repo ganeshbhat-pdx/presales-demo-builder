@@ -1,5 +1,5 @@
 /**
- * Demo Creator mod: the onboarding pane, the progress band above the prompt,
+ * Demo Builder mod: the onboarding pane, the progress band above the prompt,
  * the status line and the /demo command (docs/DESIGN.md section 12, with the
  * round 2 additions in docs/DESIGN-v2.md: twelve stages with Expert, the
  * Open studio button, the demo date and the visual progress strip), and the
@@ -7,7 +7,7 @@
  * 01_Research/board.json as the research runs, its Open research board
  * button, `/demo research`, and the rotating insight line in the band.
  * Round 6 (section 17): the Refine band while a refine loop is open (read
- * from .demo-creator/refine.jsonl by refine_log.py's own rule), the band's
+ * from .demo-builder/refine.jsonl by refine_log.py's own rule), the band's
  * Pause and "Carrying on to <next stage>" for the self-driving pipeline; the
  * onboarding pane's third project type ("Adds to what they already have")
  * and the engagement type (section 18), shown as a chip on the band.
@@ -17,7 +17,7 @@
  * variables, never writes project.json or submits a prompt a second time.
  * The mod writes project.json once, at Create; after that only dcstate.py
  * (through `python _tools/scaffold/dc.py ...`) writes it and the mod reads it.
- * The mod never writes anything under 01_Research or .demo-creator/refine:
+ * The mod never writes anything under 01_Research or .demo-builder/refine:
  * the research skill appends board.jsonl and templates/research/board.py
  * collates board.json; templates/refine/refine_log.py writes refine.jsonl.
  */
@@ -50,9 +50,9 @@ import type {
 
 // ------------------------------------------------------------------ contract
 
-export const PLUGIN = 'demo-creator'
-export const PANE_ID = 'demo-creator-onboarding'
-export const STATE_DIR = '.demo-creator'
+export const PLUGIN = 'demo-builder'
+export const PANE_ID = 'demo-builder-onboarding'
+export const STATE_DIR = '.demo-builder'
 export const STATE_FILE = 'project.json'
 
 type ArtefactKey = 'prototype' | 'demoScript' | 'runSheet' | 'forPdxBriefing' | 'instantExpert' | 'brd' | 'sizingWorkbook'
@@ -197,7 +197,7 @@ export const STATUS_PROMPT = 'Where is my demo up to?'
 export const STUDIO_PROMPT = 'Open my demo studio'
 const CREATE_LEAD = 'Set up my new demo for '
 
-export const STUDIO_PAGE = '.demo-creator/studio/index.html'
+export const STUDIO_PAGE = '.demo-builder/studio/index.html'
 
 // The Refine band's prompts (DESIGN.md 17.2) and the band's Pause (17.3): what
 // each button submits as the person's words. The refine skill's description
@@ -223,20 +223,20 @@ export type PromptNote = { note: string; fallback: string }
 /** The open loop a refine prompt is about: its checkpoint, label and round. */
 export type RefineAbout = Pick<DemoRefineLoop, 'stage' | 'label' | 'round'>
 
-/** How a refine note names the loop and the skill: demo-creator:refine with args "prototype". */
+/** How a refine note names the loop and the skill: demo-builder:refine with args "prototype". */
 function refineCall(loop: RefineAbout | null): { which: string; skill: string; fallback: string } {
   if (loop === null) {
     return {
       which: 'the refine loop that is open',
-      skill: 'Use the Skill tool with demo-creator:refine; `python _tools/refine/refine_log.py status --json` names the loop that is open.',
-      fallback: '/demo-creator:refine',
+      skill: 'Use the Skill tool with demo-builder:refine; `python _tools/refine/refine_log.py status --json` names the loop that is open.',
+      fallback: '/demo-builder:refine',
     }
   }
 
   return {
     which: `the refine loop on ${loop.label} (checkpoint ${loop.stage}, round ${loop.round})`,
-    skill: `Use the Skill tool with demo-creator:refine and args "${loop.stage}"; the loop for that checkpoint is already open, so do not open another.`,
-    fallback: `/demo-creator:refine ${loop.stage}`,
+    skill: `Use the Skill tool with demo-builder:refine and args "${loop.stage}"; the loop for that checkpoint is already open, so do not open another.`,
+    fallback: `/demo-builder:refine ${loop.stage}`,
   }
 }
 
@@ -249,14 +249,14 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
     const call = refineCall(loop)
     const note =
       text === NOTES_PROMPT
-        ? `The person pressed Send my notes on the Demo Creator Refine band, for ${call.which}. ${call.skill} ` +
+        ? `The person pressed Send my notes on the Demo Builder Refine band, for ${call.which}. ${call.skill} ` +
           'Carry the loop on from its step 3: read the review pins on the page in the browser pane and anything typed in the chat, ' +
           'make every change, then show before and after. If there are no pins and nothing was typed, ask in one plain line what to change.'
         : text === PERFECT_PROMPT
-          ? `The person pressed Perfect, carry on on the Demo Creator Refine band: the verdict "Perfect, carry on" for ${call.which}. ${call.skill} ` +
+          ? `The person pressed Perfect, carry on on the Demo Builder Refine band: the verdict "Perfect, carry on" for ${call.which}. ${call.skill} ` +
             'Approve it (its step 6, Perfect), hand back so the stage marks its checkpoint passed, then carry straight on to the next stage ' +
             'without waiting for Continue (DESIGN.md 17.3).'
-          : `The person pressed Undo last round on the Demo Creator Refine band: the verdict "Undo the last round" for ${call.which}. ${call.skill} ` +
+          : `The person pressed Undo last round on the Demo Builder Refine band: the verdict "Undo the last round" for ${call.which}. ${call.skill} ` +
             'Put the last round back (its step 6, Undo), rebuild, reload the page on the same screen, then ask the verdict again.'
 
     return { note, fallback: call.fallback }
@@ -266,7 +266,7 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
     return {
       fallback: 'finish the step in hand, then stop',
       note:
-        "The person pressed Pause on the Demo Creator band. This pauses demo-creator:build-demo's self-driving run (DESIGN.md 17.3): " +
+        "The person pressed Pause on the Demo Builder band. This pauses demo-builder:build-demo's self-driving run (DESIGN.md 17.3): " +
         'finish only the step in hand and check it as usual, then stop. Start no new stage, open no new checkpoint or refine loop, and do ' +
         'not carry on by yourself. If the work has already stopped, start nothing new. Then say in one plain line where the demo is up to ' +
         'and that Continue picks it up from there.',
@@ -275,24 +275,24 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
 
   if (text.startsWith(CREATE_LEAD)) {
     return {
-      fallback: '/demo-creator:build-demo',
+      fallback: '/demo-builder:build-demo',
       note:
-        'The Demo Creator onboarding panel has just written .demo-creator/project.json with the answers given in the panel. ' +
-        'Do not run /demo-creator:new-demo and do not ask those questions again. Run /demo-creator:build-demo now; it starts at the setup stage.',
+        'The Demo Builder onboarding panel has just written .demo-builder/project.json with the answers given in the panel. ' +
+        'Do not run /demo-builder:new-demo and do not ask those questions again. Run /demo-builder:build-demo now; it starts at the setup stage.',
     }
   }
 
   if (text === CONTINUE_PROMPT) {
     return {
-      fallback: '/demo-creator:build-demo',
-      note: 'The person pressed Continue on the Demo Creator band. Run /demo-creator:build-demo: it reads the next stage from .demo-creator/project.json and carries on from there.',
+      fallback: '/demo-builder:build-demo',
+      note: 'The person pressed Continue on the Demo Builder band. Run /demo-builder:build-demo: it reads the next stage from .demo-builder/project.json and carries on from there.',
     }
   }
 
   if (text === STATUS_PROMPT) {
     return {
-      fallback: '/demo-creator:status',
-      note: 'The person pressed Status on the Demo Creator band. Run /demo-creator:status and answer in plain words for a salesperson.',
+      fallback: '/demo-builder:status',
+      note: 'The person pressed Status on the Demo Builder band. Run /demo-builder:status and answer in plain words for a salesperson.',
     }
   }
 
@@ -300,9 +300,9 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
     return {
       fallback: 'rebuild it with python _tools/studio/build_studio.py and open it',
       note:
-        'The person pressed Open studio on the Demo Creator band. First rebuild the Demo Studio page with ' +
-        '`python _tools/studio/build_studio.py` from the project folder. Then open .demo-creator/studio/index.html in the browser pane: ' +
-        'call preview_start with the launch configuration named "studio" (it serves this folder; the page is at /.demo-creator/studio/index.html). ' +
+        'The person pressed Open studio on the Demo Builder band. First rebuild the Demo Studio page with ' +
+        '`python _tools/studio/build_studio.py` from the project folder. Then open .demo-builder/studio/index.html in the browser pane: ' +
+        'call preview_start with the launch configuration named "studio" (it serves this folder; the page is at /.demo-builder/studio/index.html). ' +
         'If .claude/launch.json has no "studio" configuration, start the "prototype" one, which serves the same folder, and go to that page. ' +
         'If the browser pane is not available, open the file in the default browser instead. ' +
         'Do not change any stage. Then tell the person in one plain line that the studio is open.',
@@ -314,22 +314,22 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
 
 // ------------------------------------------------------------------- state
 
-const modeAtom = atom({ plugin: 'demo-creator', key: 'mode' } as const, 'none')
-const folderAtom = atom({ plugin: 'demo-creator', key: 'folder' } as const, 'other')
-const projectAtom = atom({ plugin: 'demo-creator', key: 'project' } as const, null)
-const formAtom = atom({ plugin: 'demo-creator', key: 'form' } as const, EMPTY_FORM)
-const draftAtom = atom({ plugin: 'demo-creator', key: 'draft' } as const, {})
-const claimAtom = atom({ plugin: 'demo-creator', key: 'claim' } as const, null)
-const paneOpenAtom = atom({ plugin: 'demo-creator', key: 'paneOpen' } as const, false)
-const paneOfferedAtom = atom({ plugin: 'demo-creator', key: 'paneOffered' } as const, false)
-const bandHiddenAtom = atom({ plugin: 'demo-creator', key: 'bandHidden' } as const, false)
-const studioAtom = atom({ plugin: 'demo-creator', key: 'studio' } as const, false)
-const researchAtom = atom({ plugin: 'demo-creator', key: 'research' } as const, null)
-const researchOpenAtom = atom({ plugin: 'demo-creator', key: 'researchOpen' } as const, false)
-const researchOfferedAtom = atom({ plugin: 'demo-creator', key: 'researchOffered' } as const, false)
-const insightAtAtom = atom({ plugin: 'demo-creator', key: 'insightAt' } as const, 0)
-const refineAtom = atom({ plugin: 'demo-creator', key: 'refine' } as const, null)
-const pauseAtom = atom({ plugin: 'demo-creator', key: 'pause' } as const, null)
+const modeAtom = atom({ plugin: 'demo-builder', key: 'mode' } as const, 'none')
+const folderAtom = atom({ plugin: 'demo-builder', key: 'folder' } as const, 'other')
+const projectAtom = atom({ plugin: 'demo-builder', key: 'project' } as const, null)
+const formAtom = atom({ plugin: 'demo-builder', key: 'form' } as const, EMPTY_FORM)
+const draftAtom = atom({ plugin: 'demo-builder', key: 'draft' } as const, {})
+const claimAtom = atom({ plugin: 'demo-builder', key: 'claim' } as const, null)
+const paneOpenAtom = atom({ plugin: 'demo-builder', key: 'paneOpen' } as const, false)
+const paneOfferedAtom = atom({ plugin: 'demo-builder', key: 'paneOffered' } as const, false)
+const bandHiddenAtom = atom({ plugin: 'demo-builder', key: 'bandHidden' } as const, false)
+const studioAtom = atom({ plugin: 'demo-builder', key: 'studio' } as const, false)
+const researchAtom = atom({ plugin: 'demo-builder', key: 'research' } as const, null)
+const researchOpenAtom = atom({ plugin: 'demo-builder', key: 'researchOpen' } as const, false)
+const researchOfferedAtom = atom({ plugin: 'demo-builder', key: 'researchOffered' } as const, false)
+const insightAtAtom = atom({ plugin: 'demo-builder', key: 'insightAt' } as const, 0)
+const refineAtom = atom({ plugin: 'demo-builder', key: 'refine' } as const, null)
+const pauseAtom = atom({ plugin: 'demo-builder', key: 'pause' } as const, null)
 
 type Dollar = EngineInterface
 
@@ -604,7 +604,7 @@ export function engagementOf(choice: DemoEngagementChoice): Record<string, unkno
 
 // ---------------------------------------------------------- project.json
 
-/** The initial .demo-creator/project.json, field for field as DESIGN.md section 3. */
+/** The initial .demo-builder/project.json, field for field as DESIGN.md section 3. */
 export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: number): Record<string, unknown> {
   const stamp = isoLocal(nowMs, offsetMinutes)
   const customer = cleanText(form.customer)
@@ -827,7 +827,7 @@ export function nextHint(project: DemoProject, isWorking: boolean, hasStudio: bo
 
 // --------------------------------------------------------- folder reading
 
-const IGNORED = new Set(['.claude', '.demo-creator', '.ds_store', 'thumbs.db', 'desktop.ini', '.localized', '.vscode', '.idea'])
+const IGNORED = new Set(['.claude', '.demo-builder', '.ds_store', 'thumbs.db', 'desktop.ini', '.localized', '.vscode', '.idea'])
 
 const CODE_NAMES = new Set([
   '.git', '.hg', '.svn', '.github', '.gitignore', 'node_modules', 'package.json', 'package-lock.json',
@@ -901,7 +901,7 @@ export function classifyFolder(entries: ReadonlyArray<{ name: string; kind: stri
 // knows (lens labels and minimums, finished lenses, themes, curated insights),
 // so the board moves as each finding lands. Everything here is pure.
 
-export const RESEARCH_PANE_ID = 'demo-creator-research'
+export const RESEARCH_PANE_ID = 'demo-builder-research'
 export const RESEARCH_TITLE = 'Research board'
 export const RESEARCH_DIR = '01_Research'
 /** The insight line moves on every this many milliseconds, never faster. */
@@ -1396,7 +1396,7 @@ export function touchesResearch(input: Readonly<Record<string, unknown>>): boole
 // ---------------------------------------------------------- the refine loop
 //
 // DESIGN.md 17.2. templates/refine/refine_log.py appends one JSON object per
-// event to .demo-creator/refine.jsonl: {ts, event, stage, round, notes[],
+// event to .demo-builder/refine.jsonl: {ts, event, stage, round, notes[],
 // changes[], pins{open,done}, approved, ...}, event open | snapshot | pins |
 // round | next | undo | approved | closed. A loop for a checkpoint is open
 // from its "open" until its "approved" or "closed". The mod reads the file
@@ -2573,7 +2573,7 @@ function titleCard(kit: Kit, form: DemoForm, width: number): RenderElement {
           <Text color={BRAND}>◆ </Text>
           <Text bold>Start a new demo</Text>
         </Text>
-        {width >= 56 ? <Text dimColor>PhoenixDX Demo Creator</Text> : null}
+        {width >= 56 ? <Text dimColor>PhoenixDX Demo Builder</Text> : null}
       </Box>
       <Text dimColor wrap="wrap">A few answers and I will do the rest. Here is what you will get:</Text>
       <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
@@ -3230,7 +3230,7 @@ async function offerResearch($: Dollar, project: DemoProject): Promise<void> {
 }
 
 /**
- * Reads .demo-creator/refine.jsonl whenever it changed (one stat otherwise);
+ * Reads .demo-builder/refine.jsonl whenever it changed (one stat otherwise);
  * keeps what the band last showed while the file is unreadable. Returns the
  * refine state before and after, so a loop being approved can be toasted.
  */
@@ -3831,7 +3831,7 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   // After a call that may have written (Bash running dc.py or build_studio.py, a Write or Edit
-  // under .demo-creator, a finding appended to 01_Research/board.jsonl, board.py collating,
+  // under .demo-builder, a finding appended to 01_Research/board.jsonl, board.py collating,
   // refine_log.py moving a refine loop on), compare the files' times with the last read:
   // cheap, and silent when nothing changed.
   on('tool.call', async ($, e, next) => {

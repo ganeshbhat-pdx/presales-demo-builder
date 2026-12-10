@@ -7,20 +7,20 @@ description: Where is my demo up to? Shows each of the twelve steps of the demo,
 
 Tell the salesperson where their demo stands. Read only; change nothing in the project and do not
 start the next step unless they ask. (Rebuilding the Demo Studio page and its picture is fine: it
-only writes inside `.demo-creator/studio/`.)
+only writes inside `.demo-builder/studio/`.)
 
 ## 1. Read it
 
 Run from the folder Claude Code was opened in:
 
-- No `.demo-creator/project.json` here: say "There's no demo in this folder yet. Say 'start a new
+- No `.demo-builder/project.json` here: say "There's no demo in this folder yet. Say 'start a new
   demo' to set one up." and stop.
 - Otherwise: `python _tools/scaffold/dc.py status`
 - If that fails because `_tools` is not there yet (setup has not run), use the plugin's copy. The
   plugin folder is two levels above this skill's base directory (Claude Code printed "Base
   directory for this skill" when it loaded): `python "<plugin>/templates/scaffold/dc.py" status
   --project .` (forward slashes).
-- If it fails for any other reason, do not show the error. Read `.demo-creator/project.json`
+- If it fails for any other reason, do not show the error. Read `.demo-builder/project.json`
   yourself and build the same list from `stages`, in this order: Set up, Read inputs, Research,
   Expert, Plan, Prototype, Test, Demo script, For PDX, BRD, Sizing, Handover (`python
   _tools/scaffold/dc.py next` still names the next step). Count only steps that are not "not

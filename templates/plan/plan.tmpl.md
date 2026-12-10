@@ -6,7 +6,7 @@
 <!-- guide: How to fill this template.
 - This file is internal (PhoenixDX only). It records the direction the salesperson approved; the prototype, the demo script and the run-sheet are built from it.
 - Every number comes from 02_Requirements/counts.json, or from brief.md section 2 for the day today and with the app.
-- Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-creator/project.json (a project that extends an existing product is a new build), delete the other, then delete every marker line.
+- Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-builder/project.json (a project that extends an existing product is a new build), delete the other, then delete every marker line.
 - Replace every {{...}} and delete every guide comment. No em or en dashes. Dates as DD Month YYYY. Roles, never people's names.
 - docs_check.py --final needs: Status "Approved", a filled "Direction agreed" table and a "Contradictions found" section. -->
 

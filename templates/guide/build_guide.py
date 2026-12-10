@@ -11,7 +11,7 @@ Usage (from the project folder, after embed_briefing.py has captured the walkthr
 Made from the same files as the For PDX walkthrough, so the two cannot disagree:
 04_Demo/briefing/briefing.json, its pictures and measured pins (04_Demo/briefing/shots/),
 04_Demo/presenter-script.json, 04_Demo/expert/expert.json, 02_Requirements/reqs.json and
-.demo-creator/project.json. Without briefing.json it builds from the presenter script and the
+.demo-builder/project.json. Without briefing.json it builds from the presenter script and the
 register alone, and says so on its first page.
 
 Writes 04_Demo/guide/guide.html (with img/), 04_Demo/guide/build/guide.pdf, page renders and a
@@ -89,7 +89,7 @@ def main(argv=None) -> int:
 
     root = Path(a.project).resolve() if a.project else dcstate.require_root()
     if not dcstate.state_path(root).is_file():
-        gl.say(f"Not a Demo Creator project: {root}")
+        gl.say(f"Not a Demo Builder project: {root}")
         return 2
     t0 = time.time()
     g = gl.Guide(root)
@@ -156,8 +156,8 @@ def main(argv=None) -> int:
         gl.say("The contents page numbers did not settle; the PDF may show wrong page numbers.")
     title = f"{g.customer()} {g.app()} - For PDX Guide"
     meta = {"title": title, "author": "PhoenixDX", "subject": f"For PDX Guide to the {g.app()} demo (internal)",
-            "keywords": "pdx-guide; internal; prepared by PhoenixDX", "creator": "PhoenixDX Demo Creator",
-            "producer": "PhoenixDX Demo Creator"}
+            "keywords": "pdx-guide; internal; prepared by PhoenixDX", "creator": "PhoenixDX Demo Builder",
+            "producer": "PhoenixDX Demo Builder"}
     outline = [[lvl, f"{num} {ttl}", pages[anchor]] for anchor, num, ttl, lvl in doc.toc if anchor in pages]
     final = brd_pdf.optimise(pdf, gdir / "build" / "guide.pdf", meta, outline)
     qa = gdir / "qa"

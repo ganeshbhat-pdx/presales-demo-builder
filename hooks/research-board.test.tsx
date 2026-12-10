@@ -40,9 +40,9 @@ import {
   touchesResearch,
 } from './register.tsx'
 
-const PLUGIN = 'demo-creator'
+const PLUGIN = 'demo-builder'
 const CWD = 'C:/demos/harbourline'
-const PROJECT_PATH = `${CWD}/.demo-creator/project.json`
+const PROJECT_PATH = `${CWD}/.demo-builder/project.json`
 const BOARD_PATH = `${CWD}/01_Research/board.json`
 const LINES_PATH = `${CWD}/01_Research/board.jsonl`
 const SURFACES = ['terminal', 'desktop'] as const

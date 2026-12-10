@@ -2,7 +2,7 @@
   "about": "The demo project folder tree (docs/DESIGN.md section 2). scaffold.py creates each folder. 'readme' is a short note written as README.md when the folder would otherwise be empty; 'always' writes it even when the folder already holds files. null means no note.",
   "folders": [
     {
-      "path": ".demo-creator",
+      "path": ".demo-builder",
       "readme": null
     },
     {

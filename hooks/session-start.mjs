@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Demo Creator: classic SessionStart hook (docs/DESIGN.md section 12; the
+// Demo Builder: classic SessionStart hook (docs/DESIGN.md section 12; the
 // twelve stages of docs/DESIGN-v2.md section A).
 //
 // Reads the hook's JSON from stdin and tells Claude where the folder stands:
-//   - a demo project (.demo-creator/project.json): five lines of context
+//   - a demo project (.demo-builder/project.json): five lines of context
 //     (customer with the project type and engagement type, project and demo
 //     date, current stage, next step, read feedback.md); while a refine loop
-//     is open (.demo-creator/refine.jsonl, read by refine_log.py's rule) the
-//     next step is that loop, through demo-creator:refine (DESIGN.md 17.2);
+//     is open (.demo-builder/refine.jsonl, read by refine_log.py's rule) the
+//     next step is that loop, through demo-builder:refine (DESIGN.md 17.2);
 //   - an empty folder, or one holding only customer files: one line
-//     suggesting /demo-creator:new-demo;
+//     suggesting /demo-builder:new-demo;
 //   - anything else: prints nothing.
 // Plain node, no dependencies. Never throws; always exits 0.
 
@@ -57,7 +57,7 @@ const REFINE_LABELS = {
 const PHASE_WORDS = { collecting: 'collecting notes', applying: 'making the changes', applied: 'changes made, waiting for the verdict' }
 
 // The same folder rule as the mod's classifyFolder (hooks/register.tsx).
-const IGNORED = new Set(['.claude', '.demo-creator', '.ds_store', 'thumbs.db', 'desktop.ini', '.localized', '.vscode', '.idea'])
+const IGNORED = new Set(['.claude', '.demo-builder', '.ds_store', 'thumbs.db', 'desktop.ini', '.localized', '.vscode', '.idea'])
 const CODE_NAMES = new Set([
   '.git', '.hg', '.svn', '.github', '.gitignore', 'node_modules', 'package.json', 'package-lock.json',
   'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', 'pipfile', 'poetry.lock', 'cargo.toml',
@@ -150,14 +150,14 @@ function kindText(data) {
 }
 
 /**
- * The open refine loop, read from .demo-creator/refine.jsonl by refine_log.py's
+ * The open refine loop, read from .demo-builder/refine.jsonl by refine_log.py's
  * rule (a loop is open from its "open" until its "approved" or "closed"): the
  * newest one's stage, label, round and phase; null when none is open.
  */
 function openRefineLoop(cwd) {
   let text = ''
   try {
-    text = readFileSync(join(cwd, '.demo-creator', 'refine.jsonl'), 'utf8')
+    text = readFileSync(join(cwd, '.demo-builder', 'refine.jsonl'), 'utf8')
   } catch {
     return null
   }
@@ -221,7 +221,7 @@ function projectContext(data, cwd = '') {
   const project = clean(data.project) || 'not recorded'
   const app = clean(data.appName)
   const lines = [
-    `Demo Creator project for the customer ${customer}.${kindText(data)}`,
+    `Demo Builder project for the customer ${customer}.${kindText(data)}`,
     `Project: ${project}${app ? ` (the prototype is called ${app})` : ''}.${demoDateText(data.demoDate)}`,
   ]
   const loop = cwd ? openRefineLoop(cwd) : null
@@ -230,7 +230,7 @@ function projectContext(data, cwd = '') {
     const where = current === undefined ? '' : ` (stage ${counted.indexOf(current) + 1} of ${counted.length})`
     lines.push(`Current stage: ${current === undefined ? 'none; every stage is done' : `${current.label}, ${STATUS_WORDS[current.status]}`}${where}; the ${loop.label} review is open, round ${loop.round}, ${PHASE_WORDS[loop.phase]}.`)
     lines.push(
-      `Next step: carry the review on with the Skill tool, demo-creator:refine with args "${loop.stage}" (the loop is already open, do not open another); ` +
+      `Next step: carry the review on with the Skill tool, demo-builder:refine with args "${loop.stage}" (the loop is already open, do not open another); ` +
         'when the person says it is perfect, carry on to the next stage by yourself (DESIGN.md 17.3).',
     )
   } else if (current === undefined) {
@@ -242,18 +242,18 @@ function projectContext(data, cwd = '') {
     lines.push(`Current stage: ${current.label}, ${STATUS_WORDS[current.status]}${why} (${where}).`)
     lines.push(
       current.status === 'blocked'
-        ? `Next step: ask the person what ${current.label} is waiting on, then run /demo-creator:build-demo to carry on.`
-        : `Next step: run /demo-creator:build-demo to carry on from ${current.label}; /demo-creator:status gives a plain summary.`,
+        ? `Next step: ask the person what ${current.label} is waiting on, then run /demo-builder:build-demo to carry on.`
+        : `Next step: run /demo-builder:build-demo to carry on from ${current.label}; /demo-builder:status gives a plain summary.`,
     )
   }
 
-  lines.push('Before any work, read .demo-creator/feedback.md and follow every correction recorded there.')
+  lines.push('Before any work, read .demo-builder/feedback.md and follow every correction recorded there.')
   return lines.join('\n')
 }
 
 /** What to tell Claude about this folder, or null for nothing. */
 function contextFor(cwd, onboarding = 'auto') {
-  const statePath = join(cwd, '.demo-creator', 'project.json')
+  const statePath = join(cwd, '.demo-builder', 'project.json')
   let text = null
   try {
     if (statSync(statePath).isFile()) text = readFileSync(statePath, 'utf8')
@@ -269,7 +269,7 @@ function contextFor(cwd, onboarding = 'auto') {
       // fall through to the unreadable-file note
     }
     return [
-      'Demo Creator project, but .demo-creator/project.json could not be read (it is not valid JSON).',
+      'Demo Builder project, but .demo-builder/project.json could not be read (it is not valid JSON).',
       'Run python _tools/scaffold/dc.py status to see what is wrong before doing any other work, and tell the person in plain words.',
     ].join('\n')
   }
@@ -284,10 +284,10 @@ function contextFor(cwd, onboarding = 'auto') {
   }
 
   if (kind === 'empty') {
-    return 'This folder is empty. If the person wants to build a customer demo here, suggest /demo-creator:new-demo: it asks a few questions and sets everything up.'
+    return 'This folder is empty. If the person wants to build a customer demo here, suggest /demo-builder:new-demo: it asks a few questions and sets everything up.'
   }
   if (kind === 'inputs') {
-    return 'This folder holds only customer files and no demo project yet. If the person wants a customer demo from them, suggest /demo-creator:new-demo: it asks a few questions and sets everything up.'
+    return 'This folder holds only customer files and no demo project yet. If the person wants a customer demo from them, suggest /demo-builder:new-demo: it asks a few questions and sets everything up.'
   }
   return null
 }

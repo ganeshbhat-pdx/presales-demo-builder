@@ -18,7 +18,7 @@ Kinds:
   stage      any stage: its name and up to three facts from --facts    (project.json)
 
 Every kind degrades gracefully: when its inputs are missing it draws an invitation card saying
-what will appear and when, never an error picture. The PNG goes to .demo-creator/studio/cards/
+what will appear and when, never an error picture. The PNG goes to .demo-builder/studio/cards/
 <kind>.png unless --out is given; the script prints its path for SendUserFile (display "render").
 """
 from __future__ import annotations
@@ -565,7 +565,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="card.py", description="Render a 1200 x 630 PNG summary card for the chat.")
     ap.add_argument("kind", choices=KINDS)
     ap.add_argument("--project", help="project root (default: found from the current folder)")
-    ap.add_argument("--out", help="PNG to write (default .demo-creator/studio/cards/<kind>.png)")
+    ap.add_argument("--out", help="PNG to write (default .demo-builder/studio/cards/<kind>.png)")
     ap.add_argument("--stage", help="stage card: which stage (default: the one finished most recently)")
     ap.add_argument("--facts", nargs="+", help="stage card: up to three short facts, each in quotes")
     ap.add_argument("--title", help="replace the card's title")
@@ -576,7 +576,7 @@ def main(argv: list[str] | None = None) -> int:
         a.facts = [f.strip() for f in a.facts[0].split("|")]
     root = Path(a.project).resolve() if a.project else dcstate.require_root()
     if not dcstate.state_path(root).is_file():
-        raise SystemExit(f"Not a Demo Creator project: no .demo-creator/project.json in {root}.")
+        raise SystemExit(f"Not a Demo Builder project: no .demo-builder/project.json in {root}.")
     m = L.gather(root)
     out = Path(a.out).resolve() if a.out else root / dcstate.STATE_DIR / "studio" / "cards" / f"{a.kind}.png"
     with tempfile.TemporaryDirectory(prefix="dc-card-") as d:

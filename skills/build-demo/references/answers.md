@@ -1,6 +1,6 @@
 # Changing the onboarding answers
 
-The answers live in `.demo-creator/project.json`. Change them only with `dc set` (that is
+The answers live in `.demo-builder/project.json`. Change them only with `dc set` (that is
 `python _tools/scaffold/dc.py set <dotted.key> <json-value>`), then confirm in one plain line.
 `true`, `false`, `null` and numbers are read as JSON; anything else is taken as plain text, so
 names and dates need only ordinary double quotes. Dates are `YYYY-MM-DD`.

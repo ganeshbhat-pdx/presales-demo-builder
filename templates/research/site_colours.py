@@ -36,7 +36,7 @@ from common import dcstate  # noqa: E402
 import contrast as cx  # noqa: E402
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/131.0 Safari/537.36 DemoCreatorColourCheck/1")
+      "Chrome/131.0 Safari/537.36 DemoBuilderColourCheck/1")
 MAX_BYTES = 4 * 1024 * 1024
 BRANDISH = re.compile(r"brand|primary|accent|secondary|theme|main|highlight|corporate", re.I)
 HEX = re.compile(r"(?<!url\()(?<![\w&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])")

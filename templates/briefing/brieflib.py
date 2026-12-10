@@ -35,7 +35,7 @@ COUNTABLE = ("requirements", "roles", "rules", "integrations", "decisions", "are
 DAY_COUNTS = ("day.today.steps", "day.today.handoffs", "day.today.waits", "day.app.steps", "day.app.handoffs", "day.app.waits")
 REQS = Path("02_Requirements") / "reqs.json"
 BRIEF = Path("02_Requirements") / "brief.md"
-PROJECT = Path(".demo-creator") / "project.json"
+PROJECT = Path(".demo-builder") / "project.json"
 MAX_BYTES = 16_000_000
 
 _ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,23}$")
@@ -220,7 +220,7 @@ def mp3_duration(data: bytes) -> float:
 # ---------------------------------------------------------------- checks
 
 def private_names(root: Path | str) -> list[str]:
-    p = Path(root) / ".demo-creator" / "private-names.txt"
+    p = Path(root) / ".demo-builder" / "private-names.txt"
     if not p.is_file():
         return []
     names = []
@@ -303,7 +303,7 @@ def count_of(reqs: dict, spec: str) -> int:
 # ---------------------------------------------------------------- the project, and a new build's day
 
 def project_info(root: Path | str | None) -> dict:
-    """.demo-creator/project.json, or {} when it cannot be read."""
+    """.demo-builder/project.json, or {} when it cannot be read."""
     if root is None:
         return {}
     pth = Path(root) / PROJECT

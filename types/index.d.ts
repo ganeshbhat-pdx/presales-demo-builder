@@ -1,4 +1,4 @@
-// Demo Creator mod: the $.state contract (plugin.json "types").
+// Demo Builder mod: the $.state contract (plugin.json "types").
 // Every value the hooks module keeps for the session lives here, so a hot
 // reload (which resets the module's own variables) never loses where the
 // onboarding form, the pane or the create guard stood.
@@ -27,7 +27,7 @@ export type DemoEngagement = {
   confirmed: boolean
 }
 
-/** What the band and the status line need from .demo-creator/project.json. */
+/** What the band and the status line need from .demo-builder/project.json. */
 export type DemoProject = {
   customer: string
   project: string
@@ -179,7 +179,7 @@ export type DemoResearch = {
 export type DemoRefinePhase = 'collecting' | 'applying' | 'applied'
 
 /**
- * The open refine loop (DESIGN.md 17.2), read from .demo-creator/refine.jsonl
+ * The open refine loop (DESIGN.md 17.2), read from .demo-builder/refine.jsonl
  * by the same rule `refine_log.py status --json` uses, field for field; notes
  * and changes are capped for $.state.
  */
@@ -224,7 +224,7 @@ export type DemoRefine = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'demo-creator': {
+    'demo-builder': {
       mode: DemoMode
       folder: DemoFolderKind
       project: DemoProject | null
@@ -238,7 +238,7 @@ declare module 'claude-code' {
       paneOffered: boolean
       /** The person closed the onboarding band with "Not now". */
       bandHidden: boolean
-      /** .demo-creator/studio/index.html exists, so the band offers Open studio. */
+      /** .demo-builder/studio/index.html exists, so the band offers Open studio. */
       studio: boolean
       /** The Research board's data, from 01_Research/board.json or board.jsonl; null before any research. */
       research: DemoResearch | null
@@ -248,7 +248,7 @@ declare module 'claude-code' {
       researchOffered: boolean
       /** Which insight the band shows; moved on by the insight clock, never faster than every 9 seconds. */
       insightAt: number
-      /** The refine log (.demo-creator/refine.jsonl), read by refine_log.py's rule; null before any loop. */
+      /** The refine log (.demo-builder/refine.jsonl), read by refine_log.py's rule; null before any loop. */
       refine: DemoRefine | null
       /**
        * The stage the person pressed Pause on, while that pause stands: the band

@@ -1,6 +1,6 @@
 ---
 name: customer-researcher
-description: Researches one lens of a Demo Creator project from public web sources only - the customer, their customers and users, peers and alternatives, best in class UX for the kind of app, or brand and accessibility - and returns sourced findings as research board lines (JSON) with a url and date for every source. Describes people by role, never logs in anywhere, never saves or reuses the customer's logo. Used by the demo-creator research skill.
+description: Researches one lens of a Demo Builder project from public web sources only - the customer, their customers and users, peers and alternatives, best in class UX for the kind of app, or brand and accessibility - and returns sourced findings as research board lines (JSON) with a url and date for every source. Describes people by role, never logs in anywhere, never saves or reuses the customer's logo. Used by the demo-builder research skill.
 tools: WebSearch, WebFetch, Read
 ---
 

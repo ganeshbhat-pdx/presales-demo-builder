@@ -1,10 +1,10 @@
 """The refine loop's log, snapshots and undo (docs/DESIGN.md 17.2).
 
-One JSON line per event in .demo-creator/refine.jsonl:
+One JSON line per event in .demo-builder/refine.jsonl:
   {ts, event, stage, round, notes[], changes[], pins:{open,done}, approved, ...}
 event is open | snapshot | pins | round | next | undo | approved | closed. A loop for a checkpoint is open
 from its "open" until its "approved" or "closed". Snapshots live in
-.demo-creator/refine/<stage>/<loop>/round-<n>/ (the files the stage builds from plus its deliverable),
+.demo-builder/refine/<stage>/<loop>/round-<n>/ (the files the stage builds from plus its deliverable),
 so "Undo the last round" puts every one of them back.
 
   python _tools/refine/refine_log.py open --stage prototype            start a loop (round 1)
@@ -44,11 +44,11 @@ LABELS = {"research": "Research", "expert": "Instant Expert", "plan": "Plan", "b
 # what a snapshot holds per checkpoint: "@kind" is a root deliverable, anything else a project path
 SNAP = {
     "research": ["01_Research/research.md", "01_Research/board.json", "01_Research/palette.json",
-                 "01_Research/site-colours.json", ".demo-creator/studio/index.html"],
+                 "01_Research/site-colours.json", ".demo-builder/studio/index.html"],
     "expert": ["@instantExpert", "04_Demo/expert/expert.json", "04_Demo/expert/expert.md",
                "04_Demo/expert/summary.json"],
     "plan": ["02_Requirements/brief.md", "02_Requirements/plan.md", "02_Requirements/reqs.json",
-             "02_Requirements/counts.json", "02_Requirements/gap-analysis.md", ".demo-creator/studio/index.html"],
+             "02_Requirements/counts.json", "02_Requirements/gap-analysis.md", ".demo-builder/studio/index.html"],
     "blueprint": ["02_Requirements/blueprint.json", "@solutionBlueprint"],
     "prototype": ["@prototype"],
     "script": ["04_Demo/presenter-script.json", "@demoScript", "@runSheet"],

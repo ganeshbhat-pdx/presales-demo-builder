@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check that this computer has what Demo Creator needs, and record it in project.json.
+"""Check that this computer has what Demo Builder needs, and record it in project.json.
 
   python _tools/scaffold/doctor.py              plain summary
   python _tools/scaffold/doctor.py --json       the same as JSON
@@ -296,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
-    ap = argparse.ArgumentParser(prog="doctor.py", description="Check the Demo Creator toolchain.")
+    ap = argparse.ArgumentParser(prog="doctor.py", description="Check the Demo Builder toolchain.")
     ap.add_argument("--project", help="project folder (default: found from the current folder)")
     ap.add_argument("--json", action="store_true", help="print JSON")
     ap.add_argument("--install", action="store_true", help="pip install --user any missing packages")

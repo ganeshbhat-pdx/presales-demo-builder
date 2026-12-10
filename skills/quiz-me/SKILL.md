@@ -12,7 +12,7 @@ saved, so readiness grows round by round and shows in the Demo Studio.
 
 `quiz` below means `python "<this skill's base directory>/scripts/quiz.py" --project "<project root>"`
 (the base directory is printed when this skill loads). `python` is `toolchain.python` in
-`.demo-creator/project.json` (normally `python`). Never `python -I`.
+`.demo-builder/project.json` (normally `python`). Never `python -I`.
 
 ## Talking to them
 

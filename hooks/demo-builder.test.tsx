@@ -36,10 +36,10 @@ import {
   todayOf,
 } from './register.tsx'
 
-const PLUGIN = 'demo-creator'
+const PLUGIN = 'demo-builder'
 const CWD = 'C:/demos/northwind'
-const PROJECT_PATH = `${CWD}/.demo-creator/project.json`
-const STUDIO_PATH = `${CWD}/.demo-creator/studio/index.html`
+const PROJECT_PATH = `${CWD}/.demo-builder/project.json`
+const STUDIO_PATH = `${CWD}/.demo-builder/studio/index.html`
 const SURFACES = ['terminal', 'desktop'] as const
 const NOW = Date.UTC(2026, 9, 8, 7, 0, 0)
 const TODAY = '2026-10-08'
@@ -363,7 +363,7 @@ for (const surface of SURFACES) {
       expect(w.toasts).toContain('Your demo project is already being set up.')
       expect(w.submitted).toEqual(['Set up my new demo for Northwind Logistics (Dispatch Modernisation) and start building it.'])
       expect(w.notes()).toHaveLength(1)
-      expect(w.notes()[0]).toContain('Run /demo-creator:build-demo now')
+      expect(w.notes()[0]).toContain('Run /demo-builder:build-demo now')
 
       // The band is now the progress strip: Expert skipped (switched off), so eleven stages count.
       const rail = await $.ui.mount({ ...band(140), surface })
@@ -384,7 +384,7 @@ for (const surface of SURFACES) {
     })
 
     test('a twelve-stage project draws the progress strip, the note, the hint and the countdown', async ($, on) => {
-      const w = world(on, [dir('00_Inputs'), dir('.demo-creator')], {
+      const w = world(on, [dir('00_Inputs'), dir('.demo-builder')], {
         [PROJECT_PATH]: projectJson(MID_BUILD, { sizingWorkbook: true }, '2026-10-20'),
         [STUDIO_PATH]: '<!doctype html>',
       })
@@ -469,7 +469,7 @@ for (const surface of SURFACES) {
       await ui.press({ key: 'continue' })
       expect(w.submitted.at(-1)).toBe(CONTINUE_PROMPT)
       expect(w.notes().at(-1)).toContain('pressed Continue')
-      expect(w.notes().at(-1)).toContain('/demo-creator:build-demo')
+      expect(w.notes().at(-1)).toContain('/demo-builder:build-demo')
 
       await ui.press({ key: 'studio' })
       expect(w.submitted.at(-1)).toBe('Open my demo studio')
@@ -478,12 +478,12 @@ for (const surface of SURFACES) {
       expect(studioNote).toContain('python _tools/studio/build_studio.py')
       expect(studioNote).toContain('preview_start')
       expect(studioNote).toContain('\\"studio\\"')
-      expect(studioNote).toContain('/.demo-creator/studio/index.html')
+      expect(studioNote).toContain('/.demo-builder/studio/index.html')
       expect(studioNote).toContain('default browser')
 
       await ui.press({ key: 'status' })
       expect(w.submitted.at(-1)).toBe(STATUS_PROMPT)
-      expect(w.notes().at(-1)).toContain('/demo-creator:status')
+      expect(w.notes().at(-1)).toContain('/demo-builder:status')
       expect(w.submitted).toHaveLength(3)
     })
 
@@ -601,7 +601,7 @@ test('when the session refuses the hidden note, a pointer rides in the visible p
   await ui.press({ key: 'continue' })
   await ui.press({ key: 'studio' })
   expect(w.submitted).toEqual([
-    `${CONTINUE_PROMPT} (/demo-creator:build-demo)`,
+    `${CONTINUE_PROMPT} (/demo-builder:build-demo)`,
     `${STUDIO_PROMPT} (rebuild it with python _tools/studio/build_studio.py and open it)`,
   ])
 })
@@ -641,7 +641,7 @@ test('the stage list is the twelve of DESIGN-v2, Expert after Research', () => {
 
 test('classifyFolder tells empty, inputs and other apart', () => {
   expect(classifyFolder([])).toBe('empty')
-  expect(classifyFolder([dir('.claude'), file('.DS_Store'), dir('.demo-creator')])).toBe('empty')
+  expect(classifyFolder([dir('.claude'), file('.DS_Store'), dir('.demo-builder')])).toBe('empty')
   expect(classifyFolder([dir('00_Inputs'), file('brief.pdf'), file('screens.png')])).toBe('inputs')
   expect(classifyFolder([dir('Customer documents')])).toBe('inputs')
   expect(classifyFolder([dir('.git')])).toBe('other')
@@ -653,8 +653,8 @@ test('classifyFolder tells empty, inputs and other apart', () => {
 
 test('text and paths are cleaned the way the contract wants', () => {
   expect(cleanText(`  Acme ${EM} Freight ${EN} Ops  `)).toBe('Acme - Freight - Ops')
-  expect(joinPath('C:\\demos\\acme', '.demo-creator', 'project.json')).toBe('C:\\demos\\acme\\.demo-creator\\project.json')
-  expect(joinPath('/Users/sam/acme/', '.demo-creator', 'project.json')).toBe('/Users/sam/acme/.demo-creator/project.json')
+  expect(joinPath('C:\\demos\\acme', '.demo-builder', 'project.json')).toBe('C:\\demos\\acme\\.demo-builder\\project.json')
+  expect(joinPath('/Users/sam/acme/', '.demo-builder', 'project.json')).toBe('/Users/sam/acme/.demo-builder/project.json')
   expect(normaliseWebsite('northwind.com.au')).toBe('https://northwind.com.au')
   expect(normaliseWebsite('http://northwind.example/about')).toBe('http://northwind.example/about')
   expect(normaliseWebsite('')).toBe('')

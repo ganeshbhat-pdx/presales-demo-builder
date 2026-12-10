@@ -16,7 +16,7 @@ description: Write the Business Requirements Document (the BRD) for the customer
 The human checkpoint is the **freeze**: the screenshots and the BRD must match the prototype exactly,
 so nothing in the prototype changes after this stage starts unless the salesperson says so.
 
-Commands run from the project root. `python` means `toolchain.python` from `.demo-creator/project.json`
+Commands run from the project root. `python` means `toolchain.python` from `.demo-builder/project.json`
 (normally `python`). Never run our tools with `python -I`.
 
 **Args.** `after brd` (the refine loop handing back in a later turn): go to step 9.
@@ -56,7 +56,7 @@ paused): go to step 8b.
 ### 1. Start
 
 1. `python _tools/scaffold/dc.py stage brd doing`
-2. Read `.demo-creator/feedback.md` (all of it) and `.demo-creator/project.json`. If
+2. Read `.demo-builder/feedback.md` (all of it) and `.demo-builder/project.json`. If
    `artefacts.brd` is false: `python _tools/scaffold/dc.py stage brd skipped --note "BRD switched off"`,
    tell the salesperson in one line, and stop.
 3. Load the brand: use the Skill tool for `anthropic-skills:phoenixdx-brand` and read it before
@@ -112,7 +112,7 @@ Follow `references/brd-json.md` field by field. Read, in this order:
 | `01_Research/research.md` | context and accelerator fit (no claims about the customer's systems) |
 | `02_Requirements/brief.md`, `plan.md`, `gap-analysis.md` | purpose, journeys, scope, what is out |
 | `02_Requirements/blueprint.json` (when the Solution Blueprint was made) | each component's name, purpose, states, `platformMapping.buildingBlock` and size; each integration's pattern, frequency and notes; each work package's approach and components; for an agentic engagement, the agents (job, tools, data access, where a person checks). Its sources are internal research: never print them as BRD sources unless a customer file already says the same |
-| `.demo-creator/project.json` `engagement` | the confirmed kind of engagement and likely stack, for the delivery wording (only when `confirmed` is true) |
+| `.demo-builder/project.json` `engagement` | the confirmed kind of engagement and likely stack, for the delivery wording (only when `confirmed` is true) |
 | the demo script and `04_Demo/presenter-script.json` | journeys in the order the demo tells them (reader wording, not presenter wording) |
 | the prototype and `05_BRD/build/demo-model.json` | every screen's controls, states, overlays and rules |
 
@@ -150,7 +150,7 @@ Appendix A and the closing page at full size (`05_BRD/qa/page-NN.png`). Follow
 
 ### 8b. Look at it together (the refine loop, checkpoint `brd`)
 
-Use the Skill tool with `demo-creator:refine` and args `brd`. The BRD is a PDF, so its
+Use the Skill tool with `demo-builder:refine` and args `brd`. The BRD is a PDF, so its
 `references/brd.md` sends the cover and the key pages as pictures (from `05_BRD/qa/`) and takes
 notes in the chat, by page. Each round fixes the source (`reqs.json` with `reqs_check.py`, or
 `brd.json`), rebuilds with steps 6 and 7, and shows the changed pages before and after. Record

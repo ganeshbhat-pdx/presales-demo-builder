@@ -33,7 +33,7 @@ When the Instant Expert pack exists, `04_Demo/expert/expert.md` (written by the 
 an input: the industry's real processes and words shape the hero journeys and the screen names
 (step 2), and for a new build its processes are how the work is done today.
 
-Commands run from the project root. `python` means the interpreter recorded in `.demo-creator/project.json` under `toolchain.python` (normally `python`). Never run our own tools with `python -I`.
+Commands run from the project root. `python` means the interpreter recorded in `.demo-builder/project.json` under `toolchain.python` (normally `python`). Never run our own tools with `python -I`.
 
 ## Talking to the salesperson
 
@@ -43,7 +43,7 @@ Commands run from the project root. `python` means the interpreter recorded in `
 
 ## Two kinds of project
 
-`projectType` in `.demo-creator/project.json` decides how the plan tells the story. Both are first class.
+`projectType` in `.demo-builder/project.json` decides how the plan tells the story. Both are first class.
 
 | | Modernisation | New build (also one that extends a product they have) |
 |---|---|---|
@@ -68,7 +68,7 @@ These come from the user's own corrections on earlier demos. The plan is where t
 3. **Computed numbers.** Every count in the brief, plan, prototype, script and BRD comes from `counts.json`, from counting the rows of a table in the brief, or is computed from the prototype's data. Invented figures are labelled illustrative. Never type a total from memory.
 4. **Later phases as chips only.** Phase 2 or later and AI ideas we bring appear only as clearly marked chips where they would live, never as working features. In an Agentic OutSystems or AI-first engagement the AI the customer asked for is in this release, shown as a scripted interaction marked illustrative with a person approving (round 1 decides how), never a live model.
 5. **Audience separation.** Opening page = the client's story. App screens = product only (no ids, scope tooling, presenter wording or internal notes). For PDX = internal. Requirements and scope = the BRD. Demo-direction choices stay in `plan.md`, never in the register's decisions (those print in the BRD).
-6. **Honesty and privacy.** Never claim the prototype was built on a platform (what we would build it on is the confirmed engagement: a proposal). Never the customer's logo. People by role, never by name (`.demo-creator/private-names.txt` lists names that must never appear). No claims about what the customer's systems cannot do. Competitors genericised. A step of "today" that no customer file or research states is marked illustrative.
+6. **Honesty and privacy.** Never claim the prototype was built on a platform (what we would build it on is the confirmed engagement: a proposal). Never the customer's logo. People by role, never by name (`.demo-builder/private-names.txt` lists names that must never appear). No claims about what the customer's systems cannot do. Competitors genericised. A step of "today" that no customer file or research states is marked illustrative.
 7. **Language.** No em or en dashes anywhere, including file names. Australian English. Dates as DD Month YYYY in anything a person reads. No AI speak, contract speak or cost framing ("considerations", not "cost drivers").
 
 ## Steps
@@ -76,7 +76,7 @@ These come from the user's own corrections on earlier demos. The plan is where t
 ### 1. Start
 
 1. `python _tools/scaffold/dc.py stage plan doing`
-2. Read all of `.demo-creator/feedback.md` and `.demo-creator/project.json` (customer, project, appName, projectType, existingSystem, releaseModel, demoDate, audience, artefacts, engagement). Read `.demo-creator/private-names.txt` if it exists.
+2. Read all of `.demo-builder/feedback.md` and `.demo-builder/project.json` (customer, project, appName, projectType, existingSystem, releaseModel, demoDate, audience, artefacts, engagement). Read `.demo-builder/private-names.txt` if it exists.
 3. If `02_Requirements/reqs.json` already exists, this is an update (new inputs, or the customer answered questions). Follow "Updating an approved plan" in `references/register.md` instead of starting again.
 
 ### 2. Read what we have
@@ -145,12 +145,12 @@ Follow `references/direction-rounds.md`. In short:
 ### 8. "Go ahead with this plan?" (the refine loop, checkpoint `plan`)
 
 1. The final plan in under 12 lines: what we would build it on, hero journeys (for a new build, the day it tells), roles shown, demo length, what stays as "coming later", questions still open for the customer.
-2. Use the Skill tool with `demo-creator:refine` and args `plan`. Its `references/plan.md` opens the plan on the Demo Studio beside the chat, shows this table, and asks the go-ahead straight away: "Yes, build it (Recommended)", "Change something first" (a round: pins or typed notes, changes, both checks, a before and after, then the question again) and, after a round, "Undo the last round". "Not yet" pauses: the loop closes, the stage stays doing, and they press Continue when ready; stop here.
+2. Use the Skill tool with `demo-builder:refine` and args `plan`. Its `references/plan.md` opens the plan on the Demo Studio beside the chat, shows this table, and asks the go-ahead straight away: "Yes, build it (Recommended)", "Change something first" (a round: pins or typed notes, changes, both checks, a before and after, then the question again) and, after a round, "Undo the last round". "Not yet" pauses: the loop closes, the stage stays doing, and they press Continue when ready; stop here.
 3. Yes (the loop approves and hands back here): set `**Status:** Approved <DD Month YYYY>` in `plan.md` and add the go-ahead to "Direction agreed", then step 8b. If the refine skill is not available, ask the go-ahead yourself as `references/direction-rounds.md` ("The go-ahead") shows.
 
 ### 8b. How we would build it (Solution Blueprint)
 
-After "Yes, build it" (and only then), run the `solution-design` skill before step 9: use the Skill tool with `demo-creator:solution-design` (or follow `../solution-design/SKILL.md` from this skill's base directory). It builds on the engagement confirmed in step 7 (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first or another platform, and asks what we would build on, each with its consequence, only if that is not confirmed), researches the design system, the components and their states, platform fit, architecture, the AI agents for an agentic engagement, and build approach with five `solution-architect` agents, writes `02_Requirements/blueprint.json`, builds the internal `<Customer> <App> - Solution Blueprint.html`, opens it in the browser pane and refines it with the salesperson until they say it is perfect, then hands back here. The `plan` stage stays `doing` throughout; the stage list does not change. If the salesperson says not now, record it with `python _tools/scaffold/dc.py feedback "<their words>"`, say in one line that it can be made later with "update the blueprint", and carry on to step 9.
+After "Yes, build it" (and only then), run the `solution-design` skill before step 9: use the Skill tool with `demo-builder:solution-design` (or follow `../solution-design/SKILL.md` from this skill's base directory). It builds on the engagement confirmed in step 7 (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first or another platform, and asks what we would build on, each with its consequence, only if that is not confirmed), researches the design system, the components and their states, platform fit, architecture, the AI agents for an agentic engagement, and build approach with five `solution-architect` agents, writes `02_Requirements/blueprint.json`, builds the internal `<Customer> <App> - Solution Blueprint.html`, opens it in the browser pane and refines it with the salesperson until they say it is perfect, then hands back here. The `plan` stage stays `doing` throughout; the stage list does not change. If the salesperson says not now, record it with `python _tools/scaffold/dc.py feedback "<their words>"`, say in one line that it can be made later with "update the blueprint", and carry on to step 9.
 
 ### 9. Self-check and finish
 

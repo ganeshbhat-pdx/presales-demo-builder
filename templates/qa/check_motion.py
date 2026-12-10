@@ -138,7 +138,7 @@ class Page:
 
     def detect_kind(self) -> str:
         t, p, head = self.text, self.path.as_posix().lower(), self.text[:6000].lower()
-        if "/.demo-creator/studio/" in p or "demo studio" in head:
+        if "/.demo-builder/studio/" in p or "demo studio" in head:
             return "studio"
         if "data-expert-ready" in t or "instant expert" in head and "dc-expert:v1" in t:
             return "expert"
@@ -1529,7 +1529,7 @@ def main(argv=None) -> int:
     else:
         root = Path(args.project).resolve() if args.project else dcstate.require_root()
         if not dcstate.state_path(root).is_file():
-            raise SystemExit(f"Not a Demo Creator project: {root}")
+            raise SystemExit(f"Not a Demo Builder project: {root}")
         paths, notes = project_pages(root)
     use_browser = not args.no_browser
     if use_browser and not browser.find_browser():

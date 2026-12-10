@@ -1,7 +1,7 @@
 /**
  * claude plugin test: round 6 on the terminal and desktop surfaces. The Refine
  * band while a refine loop is open (DESIGN.md 17.2), read from
- * .demo-creator/refine.jsonl by refine_log.py's own rule; the band's Pause and
+ * .demo-builder/refine.jsonl by refine_log.py's own rule; the band's Pause and
  * "Carrying on to <next stage>" for the self-driving pipeline (17.3); the
  * onboarding pane's third project type and the engagement type (18), with its
  * chip on the band. The world beneath the plugin is answered from memory by the
@@ -41,10 +41,10 @@ import {
   EMPTY_FORM,
 } from './register.tsx'
 
-const PLUGIN = 'demo-creator'
+const PLUGIN = 'demo-builder'
 const CWD = 'C:/demos/harbourline'
-const PROJECT_PATH = `${CWD}/.demo-creator/project.json`
-const REFINE_PATH = `${CWD}/.demo-creator/refine.jsonl`
+const PROJECT_PATH = `${CWD}/.demo-builder/project.json`
+const REFINE_PATH = `${CWD}/.demo-builder/refine.jsonl`
 const SURFACES = ['terminal', 'desktop'] as const
 const NOW = Date.UTC(2026, 9, 12, 2, 0, 0)
 const EM = String.fromCharCode(0x2014)
@@ -57,7 +57,7 @@ const exact = (text: string): RegExp => new RegExp(`^${text.replace(/[.*+?^${}()
 // ------------------------------------------------------------- the refine log
 
 /**
- * .demo-creator/refine.jsonl exactly as templates/refine/refine_log.py wrote it
+ * .demo-builder/refine.jsonl exactly as templates/refine/refine_log.py wrote it
  * through one real loop (open, pins, snapshot, round, next, pins, snapshot,
  * round, undo, approve on the prototype; open and close on the blueprint; open
  * on the plan and on the research, then approve the research). The tool only
@@ -290,7 +290,7 @@ for (const surface of SURFACES) {
       await ui.press({ key: 'refine-notes' })
       expect(w.submitted.at(-1)).toBe(NOTES_PROMPT)
       expect(w.notes().at(-1)).toContain('pressed Send my notes')
-      expect(w.notes().at(-1)).toContain('demo-creator:refine')
+      expect(w.notes().at(-1)).toContain('demo-builder:refine')
       expect(w.notes().at(-1)).toContain('args \\"prototype\\"')
       await ui.press({ key: 'refine-perfect' })
       expect(w.submitted.at(-1)).toBe(PERFECT_PROMPT)
@@ -406,7 +406,7 @@ for (const surface of SURFACES) {
       await ui.press({ key: 'pause' })
       expect(w.submitted).toEqual([PAUSE_PROMPT])
       expect(w.notes().at(-1)).toContain('pressed Pause')
-      expect(w.notes().at(-1)).toContain('demo-creator:build-demo')
+      expect(w.notes().at(-1)).toContain('demo-builder:build-demo')
       expect(w.notes().at(-1)).toContain('Start no new stage')
 
       // The button gives way to the words: nothing to press twice.
@@ -643,11 +643,11 @@ test('the refine and pause notes name their skill and never carry a banned dash'
     const named = noteFor(prompt, loop)
     const plain = noteFor(prompt)
 
-    expect(named?.note).toContain('demo-creator:refine and args "blueprint"')
+    expect(named?.note).toContain('demo-builder:refine and args "blueprint"')
     expect(named?.note).toContain('Solution Blueprint (checkpoint blueprint, round 2)')
-    expect(named?.fallback).toBe('/demo-creator:refine blueprint')
+    expect(named?.fallback).toBe('/demo-builder:refine blueprint')
     expect(plain?.note).toContain('refine_log.py status --json')
-    expect(plain?.fallback).toBe('/demo-creator:refine')
+    expect(plain?.fallback).toBe('/demo-builder:refine')
 
     for (const text of [JSON.stringify(named), JSON.stringify(plain)]) {
       expect(text.includes(EM) || text.includes(EN)).toBe(false)
@@ -655,7 +655,7 @@ test('the refine and pause notes name their skill and never carry a banned dash'
   }
 
   const pause = noteFor(PAUSE_PROMPT)
-  expect(pause?.note).toContain('demo-creator:build-demo')
+  expect(pause?.note).toContain('demo-builder:build-demo')
   expect(pause?.note).toContain('Continue picks it up')
   expect(JSON.stringify(pause).includes(EM) || JSON.stringify(pause).includes(EN)).toBe(false)
   expect(noteFor('Perfect, carry on please')).toBeNull()

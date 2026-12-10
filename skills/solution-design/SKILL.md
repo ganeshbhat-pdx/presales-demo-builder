@@ -12,7 +12,7 @@ description: Work out how we would really build the app - how it is designed (th
 | `02_Requirements/qa/blueprint-1440.png`, `blueprint-375.png` | pictures to send in the chat | this skill |
 
 Commands run from the project root. `python` means `toolchain.python` in
-`.demo-creator/project.json` (normally `python`); never `python -I`. `dc` means
+`.demo-builder/project.json` (normally `python`); never `python -I`. `dc` means
 `python _tools/scaffold/dc.py`. The build and check commands (the refine loop uses the same two):
 
 ```
@@ -52,7 +52,7 @@ check = python _tools/blueprint/check_blueprint.py
    the stack or a source supports, or "to confirm"; never a benchmark or a price.
 4. **Internal only**: PhoenixDX branding, never the customer's logo, never on a shared screen.
    Never claim the prototype was built on the platform: it is a clickable mock-up.
-5. People by role, never by name (check `.demo-creator/private-names.txt`). No em or en dashes.
+5. People by role, never by name (check `.demo-builder/private-names.txt`). No em or en dashes.
    Australian English. No cost framing. Competitors genericised.
 6. The gallery uses the prototype's own classes; a class the prototype lacks fails the check.
 7. **Only a confirmed engagement is final.** Build on `engagement` in project.json only once
@@ -62,7 +62,7 @@ check = python _tools/blueprint/check_blueprint.py
 
 ### 1. Start
 
-1. Read `.demo-creator/feedback.md` (apply every line), `.demo-creator/project.json` (customer,
+1. Read `.demo-builder/feedback.md` (apply every line), `.demo-builder/project.json` (customer,
    app, projectType, existingSystem, engagement, consents.webResearch, preview.port),
    `02_Requirements/plan.md` (approved?), `reqs.json`, `brief.md`, `01_Research/research.md`,
    `01_Research/palette.json`, and `04_Demo/expert/expert.md` sections 3 and 4 when they exist.
@@ -100,7 +100,7 @@ inventory, one row per screen, role, integration and work package, and for `agen
 Say one line first: "Working out how we would build <App> on <platform>: five angles at once."
 
 - **Web research on** (`consents.webResearch` true): start five `solution-architect` agents in
-  **one** message with the Agent tool, `subagent_type: "demo-creator:solution-architect"`, no model
+  **one** message with the Agent tool, `subagent_type: "demo-builder:solution-architect"`, no model
   override, one per lens: `platform`, `ux`, `integration`, `security`, `build`. Each brief gives:
   the lens; the customer and country; three lines on what the app does; the engagement type, its
   target and the likely stack; the roles; the screens (ids and titles); the integrations (ids,
@@ -158,7 +158,7 @@ parts only you can write, from the prototype and the brief (`references/patterns
    The dispatch board is the one bespoke piece; everything else uses building blocks OutSystems
    already has. Pin anything you would change, or tell me here." (Agentic: name the agents and
    where a person approves their work.)
-4. **The refine loop** (DESIGN 17.2): use the Skill tool with `demo-creator:refine` and args
+4. **The refine loop** (DESIGN 17.2): use the Skill tool with `demo-builder:refine` and args
    `blueprint`. Its `references/blueprint.md` reopens the page as a review copy with pins, applies
    every note to `02_Requirements/blueprint.json`, rebuilds with `bp --shots`, checks with `check`
    and shows a before and after, round after round. Carry on to step 8 only after "Perfect, carry
@@ -171,7 +171,7 @@ parts only you can write, from the prototype and the brief (`references/patterns
 1. `check` ends `Result: PASS`.
 2. `dc stage plan doing --note "Solution blueprint ready: <n> components, <platform>"` (numbers
    from the `Contents:` line of `bp`).
-3. Return to the plan skill's step 9, which finishes the stage (invoke `demo-creator:plan` with
+3. Return to the plan skill's step 9, which finishes the stage (invoke `demo-builder:plan` with
    args `after blueprint` if its instructions are not in this conversation). Tell the salesperson
    in one line what happens next: "Next I build the clickable prototype."
 

@@ -11,7 +11,7 @@ Copy, then replace every `{{...}}` and delete every `<!-- guide: ... -->` commen
 
 Some parts of each template come in two versions, each between a marker line naming its kind
 (`<!-- variant: modernisation -->` or `<!-- variant: new-build -->`) and `<!-- end variant -->`.
-Keep the version for `projectType` in `.demo-creator/project.json`, delete the other version, then
+Keep the version for `projectType` in `.demo-builder/project.json`, delete the other version, then
 delete every marker line. A project that extends a product they already have (`existingSystem` in
 project.json) is a new build. `docs_check.py` fails on a leftover marker and on the wrong version: a
 new build with kept or fixed in it, or a modernisation brief with no Kept, Fixed and New examples.
@@ -78,7 +78,7 @@ new build with kept or fixed in it, or a modernisation brief with no Kept, Fixed
    cast against every rule in section 6: a record must never break a rule the app enforces. Pinned
    today: `demoDate` from `project.json` if set, else today's date, written as `DATA.today = "YYYY-MM-DD"`.
 5. **Roles and personas.** One row per role in `reqs.json`, same order, ids identical. Persona names are
-   invented, plausible for the customer's region, and not in `.demo-creator/private-names.txt`. "Can"
+   invented, plausible for the customer's region, and not in `.demo-builder/private-names.txt`. "Can"
    and "Cannot" make each role's view distinct; "Lands on" is that role's own home screen. The "In the
    demo" column follows the direction rounds.
 6. **Core rules.** Every rule the demo touches, with its `BR-` id, how the screen enforces it and how it

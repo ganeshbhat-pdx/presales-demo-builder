@@ -60,7 +60,7 @@ def load_expert(path: Path) -> dict:
 
 
 def private_names(root: Path | str) -> list[str]:
-    p = Path(root) / ".demo-creator" / "private-names.txt"
+    p = Path(root) / ".demo-builder" / "private-names.txt"
     if not p.is_file():
         return []
     return [x.strip() for x in p.read_text(encoding="utf-8").splitlines()

@@ -8,7 +8,7 @@
 
 <!-- guide: How to fill this template.
 - Replace every {{...}} and delete every guide comment, including this one. docs_check.py fails on leftovers.
-- Two kinds of project share this template. Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-creator/project.json, delete the other version, then delete every marker line. A project that extends an existing product is a new build (project.json existingSystem says what it extends). docs_check.py fails on leftover markers and on the wrong version.
+- Two kinds of project share this template. Some parts come in two versions, each between a marker line naming its kind ("variant: modernisation" or "variant: new-build") and an "end variant" marker line. Keep the version for projectType in .demo-builder/project.json, delete the other version, then delete every marker line. A project that extends an existing product is a new build (project.json existingSystem says what it extends). docs_check.py fails on leftover markers and on the wrong version.
 - Numbers come from counts.json, from counting the rows of a table in this brief, or are computed by the prototype from its data. Never type a count from memory.
 - People are described by role, never by name. Persona names are invented.
 - No em or en dashes. Australian English. Dates as DD Month YYYY (code and deep links may use YYYY-MM-DD).

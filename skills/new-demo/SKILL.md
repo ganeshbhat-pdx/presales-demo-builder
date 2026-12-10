@@ -16,7 +16,7 @@ more.
 **Where the plugin is.** When this skill loaded, Claude Code printed "Base directory for this
 skill". The plugin folder is two levels above it (`<base>/../..`). Below it is called PLUGIN.
 Write it with forward slashes. If no base directory was shown, Glob
-`~/.claude/plugins/**/demo-creator/**/templates/scaffold/scaffold.py` (only under
+`~/.claude/plugins/**/demo-builder/**/templates/scaffold/scaffold.py` (only under
 `~/.claude/plugins`) and use the highest version. Run every command from the folder Claude Code
 was opened in (the project folder).
 
@@ -24,9 +24,9 @@ was opened in (the project folder).
 
 Look at the current folder before saying anything.
 
-- `.demo-creator/project.json` exists: a demo already lives here. Say so in one line ("This folder
+- `.demo-builder/project.json` exists: a demo already lives here. Say so in one line ("This folder
   already holds the <customer> demo, so I'll carry on with it.") and invoke the
-  `demo-creator:build-demo` skill. Do not ask the questions again. Answers can be changed later
+  `demo-builder:build-demo` skill. Do not ask the questions again. Answers can be changed later
   with `python _tools/scaffold/dc.py set <key> <value>`.
 - The folder is the home folder or a drive root, or it clearly holds something else (source code,
   a `.git` folder, `package.json`, many unrelated documents): stop and say, plainly: "Demos work
@@ -156,7 +156,7 @@ checks it against their files and the plan confirms it with them in one question
 
 If `python` is not found, try `python3`. If the command refuses the folder (home folder or drive
 root), give the advice from step 1 and stop. Any other error: read it, fix the command, run again.
-Never write `.demo-creator/project.json` yourself.
+Never write `.demo-builder/project.json` yourself.
 
 If the folder already held the customer's files before setup, move them (with their sub-folders,
 names unchanged) into `00_Inputs` and mention it in one line.
@@ -174,5 +174,5 @@ have): "Anything that describes how they work today helps most: notes, briefs, a
 proposal, forms or spreadsheets they use." Modernisation: "Screenshots of the system they use now
 help most, with any notes, briefs or spreadsheets." 
 
-Then invoke the `demo-creator:build-demo` skill straight away (it finishes the setup, opens the
+Then invoke the `demo-builder:build-demo` skill straight away (it finishes the setup, opens the
 Demo Studio and carries on). Do not wait for another message.

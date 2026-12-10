@@ -26,7 +26,7 @@ sounds wrong." Pins work inside the player; a pin's `text` is the chapter's word
 
 1. Before the change, picture the chapter the note is about:
    `python _tools/briefing/check_briefing.py --shot <chapter id>` and copy the picture it saves
-   in `04_Demo/briefing/qa/` to `.demo-creator/refine/briefing/before-<chapter id>.png`.
+   in `04_Demo/briefing/qa/` to `.demo-builder/refine/briefing/before-<chapter id>.png`.
 2. `refine snapshot --stage briefing` (keeps briefing.json and the prototype it is inside).
 3. Edit `04_Demo/briefing/briefing.json`.
 4. Voice consent given (`consents.neuralVoice`): `python _tools/briefing/tts_gen.py`.
@@ -35,7 +35,7 @@ sounds wrong." Pins work inside the player; a pin's `text` is the chapter's word
 
 ## Before and after
 
-`python _tools/refine/compare.py --stage briefing --before .demo-creator/refine/briefing/before-<chapter id>.png --after 04_Demo/briefing/qa/<the new picture>`
+`python _tools/refine/compare.py --stage briefing --before .demo-builder/refine/briefing/before-<chapter id>.png --after 04_Demo/briefing/qa/<the new picture>`
 (two pictures side by side, changed areas outlined).
 
 ## Verdict and hand back

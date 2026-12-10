@@ -7,9 +7,9 @@ traceable. Aim for 1,000 to 3,000 words; tables where they help.
 ## Sources of facts
 
 - Per-file digests in `01_Research/digests/` (the customer's files).
-- `.demo-creator/project.json`: projectType, releaseModel, demoDate, audience, notes (what the
+- `.demo-builder/project.json`: projectType, releaseModel, demoDate, audience, notes (what the
   salesperson told us at the start).
-- `.demo-creator/feedback.md`: corrections the salesperson has made.
+- `.demo-builder/feedback.md`: corrections the salesperson has made.
 - `00_Inputs/_extracted/manifest.json` `summary`: counts, screenshots, logos, what to ask for.
   Every number in the file comes from here or from counting digest bullets; none typed from memory.
 

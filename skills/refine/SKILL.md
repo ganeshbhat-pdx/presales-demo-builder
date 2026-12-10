@@ -12,7 +12,7 @@ one picture, at most **three lines of text per message**. Never show paths (exce
 deliverable's full path), script names, JSON, ids, "selector", "route", "hash" or "snapshot".
 
 Commands run from the project root; `python` is `toolchain.python` in
-`.demo-creator/project.json`. `refine` below means `python _tools/refine/refine_log.py`,
+`.demo-builder/project.json`. `refine` below means `python _tools/refine/refine_log.py`,
 `review` means `python _tools/refine/make_review.py`, `dc` means `python _tools/scaffold/dc.py`.
 If `_tools/refine/` is missing, the project's helpers are older than the plugin: run
 `python "<plugin root>/templates/scaffold/scaffold.py" --project . --force-tools` once (the
@@ -58,7 +58,7 @@ They may also type them, or anything like them.
 
 ## 1. Start or resume the loop
 
-1. Read `.demo-creator/feedback.md`: every earlier correction still holds in every round.
+1. Read `.demo-builder/feedback.md`: every earlier correction still holds in every round.
 2. `refine status --stage <checkpoint> --json`. If `open` is false:
    `refine open --stage <checkpoint> --artefact <what the reference opens>`.
    If a loop is open and its `phase` is `applied`, go straight to step 6 (the verdict); if it is
@@ -97,7 +97,7 @@ They may also type them, or anything like them.
 1. **Pins** (pane only): run the READ expression from `_tools/refine/read_pins.js` with
    `javascript_tool` (action `javascript_exec`, the whole line as `text`; reproduced at the end
    of this file). Save the result with the Write tool to
-   `.demo-creator/refine/<checkpoint>/pins-round-<n>.json` and run
+   `.demo-builder/refine/<checkpoint>/pins-round-<n>.json` and run
    `refine pins --stage <checkpoint> --pins-json <that file>`. Each open pin has `n`, `note`,
    `text` (what the element says), `route` (the screen) and `rect`: use them to find what to
    change; never read a pin's selector out to the person.
@@ -165,7 +165,7 @@ AskUserQuestion, header "This round" (the plan's reference words this question a
    `after <checkpoint>`: every skill that calls this loop jumps to the step after its
    checkpoint when given those args.
 4. When that stage is marked done, keep going without waiting for Continue (DESIGN 17.3): follow
-   `demo-creator:build-demo`'s loop (invoke it if it is not already running this turn) until the
+   `demo-builder:build-demo`'s loop (invoke it if it is not already running this turn) until the
    next checkpoint or the end.
 
 **Another round**: `refine next --stage <checkpoint>`, then step 2.4 (the pane is still open;

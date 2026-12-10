@@ -100,7 +100,7 @@ def load_json(path: Path):
 
 
 def private_names(root: Path) -> list[str]:
-    p = root / ".demo-creator" / "private-names.txt"
+    p = root / ".demo-builder" / "private-names.txt"
     if not p.is_file():
         return []
     return [ln.strip() for ln in p.read_text(encoding="utf-8", errors="replace").splitlines()

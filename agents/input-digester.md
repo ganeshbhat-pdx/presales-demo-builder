@@ -1,6 +1,6 @@
 ---
 name: input-digester
-description: Reads one customer input file (or a small batch of short files, or a set of screenshots) from a Demo Creator project and returns a capped digest with the exact names of screens, fields, statuses and systems, plus roles, rules, integrations, success criteria, non-goals, branding cues, legacy screenshots and open questions, each with its page or section reference. Real people's names come back in a separate private list, never in the digest. Used by the demo-creator intake skill.
+description: Reads one customer input file (or a small batch of short files, or a set of screenshots) from a Demo Builder project and returns a capped digest with the exact names of screens, fields, statuses and systems, plus roles, rules, integrations, success criteria, non-goals, branding cues, legacy screenshots and open questions, each with its page or section reference. Real people's names come back in a separate private list, never in the digest. Used by the demo-builder intake skill.
 tools: Read, Grep, Glob
 ---
 

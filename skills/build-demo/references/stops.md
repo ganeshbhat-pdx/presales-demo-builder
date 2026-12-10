@@ -43,7 +43,7 @@ is beside the chat (`SKILL.md` section 7). End the turn with three parts, under 
   skill whose piece is already built goes straight to its refine loop. Do not mark it `todo` first.
 - The setup stage is re-checked quietly each time (section 1 refreshes the folder). If the helpers
   check fails later (for example a new computer): `dc stage setup todo`, then section 2.
-- Before any stage, re-read `.demo-creator/feedback.md`; it may have grown since the last session.
+- Before any stage, re-read `.demo-builder/feedback.md`; it may have grown since the last session.
 
 ## Plain names for the stages
 

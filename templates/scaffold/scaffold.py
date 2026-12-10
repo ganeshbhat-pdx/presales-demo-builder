@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Create or complete a Demo Creator project folder (docs/DESIGN.md section 2).
+"""Create or complete a Demo Builder project folder (docs/DESIGN.md section 2).
 
 Run it from the plugin, not from a project's _tools copy:
 
@@ -21,16 +21,16 @@ its evidence, not yet confirmed (the plan confirms it). "unsure" (the default) l
 for intake to work out from the customer's files.
 
 The project name may also be given as a second --project after --init (the first --project is
-always the folder). --init writes .demo-creator/project.json only when it is missing.
+always the folder). --init writes .demo-builder/project.json only when it is missing.
 
 Every run (idempotent; an existing file is never overwritten, except _tools/ when its VERSION
 differs from the plugin version, or with --force-tools):
   - the folder tree from layout.json, with a short README.md where a folder would be empty
   - CLAUDE.md from CLAUDE.md.tmpl
-  - .demo-creator/feedback.md and log.md
+  - .demo-builder/feedback.md and log.md
   - .claude/launch.json: preview server on the first free port 8790-8799 on 127.0.0.1
     (recorded as preview.port), as two configurations on that one port: "prototype" and
-    "studio" (the Demo Studio page, /.demo-creator/studio/index.html); an older launch.json
+    "studio" (the Demo Studio page, /.demo-builder/studio/index.html); an older launch.json
     without "studio" gains it, nothing else in it changes
   - _tools/: a copy of the plugin's templates/ tree plus VERSION
   - a plain warning when the folder sits so deep that the longest deliverable path would pass 240
@@ -55,7 +55,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent          # .../templates/scaffold
 TEMPLATES = HERE.parent                         # .../templates
-PLUGIN_ROOT = TEMPLATES.parent                  # .../demo-creator
+PLUGIN_ROOT = TEMPLATES.parent                  # .../demo-builder
 MANIFEST = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
 
 sys.path.insert(0, str(TEMPLATES))
@@ -285,7 +285,7 @@ def server_config(name: str, cmd: str, port: int) -> dict:
 def add_studio_config(path: Path, port: int | None, report: dict) -> bool:
     """An older launch.json gains the 'studio' entry (same server, same port); nothing else changes.
 
-    The Demo Studio page is .demo-creator/studio/index.html under the same project folder, so it
+    The Demo Studio page is .demo-builder/studio/index.html under the same project folder, so it
     is served by the same python http.server as the prototype. Leaves the file alone when it
     cannot be read, already has a 'studio' entry, or has no http.server port to copy.
     """
@@ -324,7 +324,7 @@ def ensure_launch(root: Path, data: dict, report: dict) -> None:
         port = next((p for p in PORTS if port_free(p)), PORTS[0])
     cmd = doctor.python_command()
     # "prototype" stays first (older readers take configurations[0]); "studio" is the same
-    # server, named so Claude can open .demo-creator/studio/index.html with preview_start.
+    # server, named so Claude can open .demo-builder/studio/index.html with preview_start.
     cfg = {"version": "0.0.1", "configurations": [
         server_config("prototype", cmd, port),
         server_config("studio", cmd, port),
@@ -440,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="scaffold.py", description="Create or complete a demo project folder.")
     ap.add_argument("--project", action="append", required=True,
                     help="the project folder; with --init a second --project is the project name")
-    ap.add_argument("--init", action="store_true", help="create .demo-creator/project.json if missing")
+    ap.add_argument("--init", action="store_true", help="create .demo-builder/project.json if missing")
     ap.add_argument("--customer")
     ap.add_argument("--project-name", "--name", dest="project_name")
     ap.add_argument("--app")
@@ -490,16 +490,16 @@ def main(argv: list[str] | None = None) -> int:
         report["projectJson"] = "created"
     else:
         raise SystemExit(
-            "No demo project here yet (.demo-creator/project.json is missing). "
-            "Start one with /demo-creator:new-demo, or run this again with --init and the answers."
+            "No demo project here yet (.demo-builder/project.json is missing). "
+            "Start one with /demo-builder:new-demo, or run this again with --init and the answers."
         )
 
     # Validated: from here on the folder is written. Headers first, so log lines land under them.
     root.mkdir(parents=True, exist_ok=True)
     if dc.ensure_text_file(root / dcstate.STATE_DIR / "feedback.md", dc.FEEDBACK_HEADER):
-        report["created"].append(".demo-creator/feedback.md")
+        report["created"].append(".demo-builder/feedback.md")
     if dc.ensure_text_file(root / dcstate.STATE_DIR / "log.md", dc.LOG_HEADER):
-        report["created"].append(".demo-creator/log.md")
+        report["created"].append(".demo-builder/log.md")
     dcstate.normalise(data)
     make_folders(root, report)
     if write_new(root / "CLAUDE.md", render_claude_md(data)):
@@ -519,11 +519,11 @@ def main(argv: list[str] | None = None) -> int:
         dcstate.save(root, data)
         if report["projectJson"] != "created":
             report["projectJson"] = "updated (defaults filled in)"
-            report["created"].append(".demo-creator/project.json (defaults filled in)")
+            report["created"].append(".demo-builder/project.json (defaults filled in)")
         else:
-            report["created"].append(".demo-creator/project.json")
+            report["created"].append(".demo-builder/project.json")
     if report["projectJson"].startswith("kept"):
-        report["kept"].append(".demo-creator/project.json")
+        report["kept"].append(".demo-builder/project.json")
 
     try:
         refresh_tools(root, args.force_tools, report)

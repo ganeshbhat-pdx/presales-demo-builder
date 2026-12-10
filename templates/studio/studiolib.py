@@ -5,7 +5,7 @@ does not exist yet, so a section can show an invitation instead. A file that exi
 read (bad JSON, say) is reported in model["warnings"] and treated as missing; nothing is invented.
 
 Sources (docs/DESIGN.md and docs/DESIGN-v2.md):
-  .demo-creator/project.json, feedback.md, log.md        header (engagement chip), stages, feedback, activity
+  .demo-builder/project.json, feedback.md, log.md        header (engagement chip), stages, feedback, activity
   02_Requirements/counts.json, reqs.json, plan.md, brief.md   metrics, map, decisions, journeys, personas
   01_Research/palette.json, research.md                   swatches and verdicts, highlights
   01_Research/board.json + board.jsonl                    the research wall (live while research runs)

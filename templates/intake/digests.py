@@ -12,7 +12,7 @@ Usage, from the project root:
       contact details.
   python _tools/intake/digests.py names "First Last" "Another Person"
   python _tools/intake/digests.py names --file people.txt
-      Adds names to .demo-creator/private-names.txt (one per line, deduplicated). Never prints them.
+      Adds names to .demo-builder/private-names.txt (one per line, deduplicated). Never prints them.
 
 Per-file digests live in 01_Research/digests/<name>.md and start with the line that `todo`
 prints, e.g.  <!-- digest-of: 00_Inputs/brief.pdf | sha1: 3f2a... -->
@@ -228,7 +228,7 @@ def check(root: Path) -> tuple[list[str], list[str]]:
     m = manifest(root)
     names = private_names(root)
     if not (root / dcstate.STATE_DIR / "private-names.txt").is_file():
-        problems.append(".demo-creator/private-names.txt is missing (write it even when it is empty)")
+        problems.append(".demo-builder/private-names.txt is missing (write it even when it is empty)")
     path = root / "01_Research" / "input-digests.md"
     if not path.is_file():
         problems.append("01_Research/input-digests.md is missing")
@@ -330,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.file:
             new += Path(a.file).read_text(encoding="utf-8").splitlines()
         added, total = add_names(root, new)
-        print(f"Private names: {added} added, {total} in the list (.demo-creator/private-names.txt).")
+        print(f"Private names: {added} added, {total} in the list (.demo-builder/private-names.txt).")
         return 0
     return 2
 

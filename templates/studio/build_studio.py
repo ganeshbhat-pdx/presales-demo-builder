@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """Build the Demo Studio: one offline page showing everything made so far (docs/DESIGN.md 13 and 16).
 
-  python _tools/studio/build_studio.py                 build .demo-creator/studio/index.html
+  python _tools/studio/build_studio.py                 build .demo-builder/studio/index.html
   python _tools/studio/build_studio.py --open          ...and open it in the default browser
   python _tools/studio/build_studio.py --json          print what each section found, as JSON
   python _tools/studio/build_studio.py --project <root> [--out <file.html>]
 
 Run it at the end of every stage, and while research runs after each batch of findings reaches the
-research board. It reads only the project's own files, never writes outside .demo-creator/studio/
+research board. It reads only the project's own files, never writes outside .demo-builder/studio/
 (the page plus small JPEG thumbnails of the screenshots), never touches the network, and needs no
 browser. Each section appears only when its data exists; until then a "Coming up" tile says what
 will appear there and at which step. While the research stage is under way the page reloads
@@ -15,7 +15,7 @@ itself every 20 seconds when nobody is using it, so the Research wall fills in l
 stage is done it is a still page again.
 
 Open it in the Claude Code Desktop browser pane with the launch.json configuration "studio"
-(preview_start), at http://127.0.0.1:<preview port>/.demo-creator/studio/index.html. Every link
+(preview_start), at http://127.0.0.1:<preview port>/.demo-builder/studio/index.html. Every link
 on the page is relative, so it also works opened straight from the folder.
 """
 from __future__ import annotations
@@ -105,7 +105,7 @@ def ring(done: int, total: int, size: int = 58, label: str | None = None) -> str
 # ---------------------------------------------------------------- thumbnails
 
 class Thumbs:
-    """Small JPEG copies of screenshots in .demo-creator/studio/thumbs/, rebuilt only when the source changes."""
+    """Small JPEG copies of screenshots in .demo-builder/studio/thumbs/, rebuilt only when the source changes."""
 
     def __init__(self, out_dir: Path):
         self.dir = out_dir / "thumbs"
@@ -917,7 +917,7 @@ def render(m: dict, out_dir: Path) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="demo-creator build_studio.py">
+<meta name="generator" content="demo-builder build_studio.py">
 <title>{esc(title)}</title>
 <link rel="icon" href="{data_uri(HERE / "assets" / "pdx-favicon.png")}">
 <style>{css}</style>
@@ -979,13 +979,13 @@ def main(argv: list[str] | None = None) -> int:
         pass
     ap = argparse.ArgumentParser(prog="build_studio.py", description="Build the Demo Studio page.")
     ap.add_argument("--project", help="project root (default: found from the current folder)")
-    ap.add_argument("--out", help="write the page here instead of .demo-creator/studio/index.html")
+    ap.add_argument("--out", help="write the page here instead of .demo-builder/studio/index.html")
     ap.add_argument("--open", action="store_true", help="open the page in the default browser afterwards")
     ap.add_argument("--json", action="store_true", help="print what each section found as JSON")
     a = ap.parse_args(argv)
     root = Path(a.project).resolve() if a.project else dcstate.require_root()
     if not dcstate.state_path(root).is_file():
-        raise SystemExit(f"Not a Demo Creator project: no .demo-creator/project.json in {root}.")
+        raise SystemExit(f"Not a Demo Builder project: no .demo-builder/project.json in {root}.")
     model = L.gather(root)
     out = Path(a.out).resolve() if a.out else root / STUDIO_DIR / "index.html"
     L.xp(out.parent).mkdir(parents=True, exist_ok=True)

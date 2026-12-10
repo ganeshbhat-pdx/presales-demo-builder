@@ -1,8 +1,8 @@
-# {{customer}}: {{project}} (Demo Creator project)
+# {{customer}}: {{project}} (Demo Builder project)
 
-This folder is a PhoenixDX presales demo project made by the demo-creator plugin on {{createdDate}}.
+This folder is a PhoenixDX presales demo project made by the demo-builder plugin on {{createdDate}}.
 Claude loads this file in every session here. It is written once and not regenerated: the live
-state is `.demo-creator/project.json`, and where the two disagree, project.json wins (the
+state is `.demo-builder/project.json`, and where the two disagree, project.json wins (the
 engagement type below is worked out from the customer's files and confirmed with the user in the
 plan; nothing treats an unconfirmed type as final). Read it with
 `python _tools/scaffold/dc.py status`. Change it only through `dc.py`, never by editing the JSON.
@@ -40,11 +40,11 @@ understand a path. You do all of that.
   each option.
 - Ask once, in plain words, before installing anything or sending anything off this computer.
 - When a deliverable is finished, open it and give its full path.
-- "Continue" (or the Continue button) means: run `/demo-creator:build-demo`.
+- "Continue" (or the Continue button) means: run `/demo-builder:build-demo`.
 
 ## How every stage runs
 
-1. Read `.demo-creator/feedback.md` first and follow every line in it. It overrides defaults.
+1. Read `.demo-builder/feedback.md` first and follow every line in it. It overrides defaults.
 2. `python _tools/scaffold/dc.py stage <id> doing`
 3. Do the work with the stage skill. Write tools and generators into this folder, never a temp
    folder.
@@ -110,7 +110,7 @@ The demo audience is: {{audience}}. Write for those roles. Never describe a pers
   genericised.
 - People are described by role, never by name, in anything that leaves this computer (BRD,
   prototype, script, narration, shared pages). No personal contact details anywhere. Names found
-  in the inputs are listed in `.demo-creator/private-names.txt` (local only, never shipped).
+  in the inputs are listed in `.demo-builder/private-names.txt` (local only, never shipped).
 
 ## Where things go
 

@@ -12,7 +12,7 @@
 The copy goes beside the stage's own outputs, never into the project root:
   prototype (and briefing) 03_Prototype/review/   expert 04_Demo/expert/review/
   blueprint 02_Requirements/review/                runsheet 04_Demo/review/
-  studio (and research, plan) .demo-creator/studio/review/   any other page <its folder>/review/
+  studio (and research, plan) .demo-builder/studio/review/   any other page <its folder>/review/
 The overlay (review_overlay.js and .css, beside this script) is inlined before </body>, the page
 title gains "Review copy:", and a REVIEW COPY tag shows bottom right. Relative links and pictures
 are re-pointed so they still resolve from the review folder.
@@ -51,9 +51,9 @@ ARTEFACTS = {
     "expert": {"kind": "instantExpert", "dir": "04_Demo/expert/review", "stage": "expert", "what": "the Instant Expert pack"},
     "blueprint": {"kind": "solutionBlueprint", "dir": "02_Requirements/review", "stage": "plan", "what": "the Solution Blueprint"},
     "runsheet": {"kind": "runSheet", "dir": "04_Demo/review", "stage": "script", "what": "the presenter run-sheet"},
-    "studio": {"file": ".demo-creator/studio/index.html", "dir": ".demo-creator/studio/review", "stage": None, "what": "the Demo Studio"},
-    "research": {"file": ".demo-creator/studio/index.html", "dir": ".demo-creator/studio/review", "stage": "research", "what": "the research wall in the Demo Studio"},
-    "plan": {"file": ".demo-creator/studio/index.html", "dir": ".demo-creator/studio/review", "stage": "plan", "what": "the plan in the Demo Studio"},
+    "studio": {"file": ".demo-builder/studio/index.html", "dir": ".demo-builder/studio/review", "stage": None, "what": "the Demo Studio"},
+    "research": {"file": ".demo-builder/studio/index.html", "dir": ".demo-builder/studio/review", "stage": "research", "what": "the research wall in the Demo Studio"},
+    "plan": {"file": ".demo-builder/studio/index.html", "dir": ".demo-builder/studio/review", "stage": "plan", "what": "the plan in the Demo Studio"},
 }
 ALIASES = {"run-sheet": "runsheet", "runSheet": "runsheet", "instantExpert": "expert", "solutionBlueprint": "blueprint",
            "studio-page": "studio", "pdx": "briefing", "forPdxBriefing": "briefing"}
@@ -79,7 +79,7 @@ def load_project(root: Path) -> dict:
     try:
         return dcstate.normalise(dcstate.load(root))
     except FileNotFoundError:
-        refuse("Not a Demo Creator project: no .demo-creator/project.json here. Pass --project <folder>.")
+        refuse("Not a Demo Builder project: no .demo-builder/project.json here. Pass --project <folder>.")
     except json.JSONDecodeError as e:
         refuse(f"project.json cannot be read ({e}).")
 
@@ -132,7 +132,7 @@ def resolve_source(root: Path, data: dict, artefact: str) -> tuple[Path, Path, d
             continue
         if s2 == src:
             return src, d2, i2
-    folder = src.parent / "review" if src.parent != root else root / ".demo-creator" / "review"
+    folder = src.parent / "review" if src.parent != root else root / ".demo-builder" / "review"
     return src, folder.resolve(), {"name": "page", "stage": None, "what": src.name}
 
 
@@ -379,7 +379,7 @@ def check(root: Path) -> list[str]:
         # still seen (without the prefix Windows reports it as not a file and it would slip through)
         pre = chr(92) * 2 + "?" + chr(92)
         places += [Path(str(p).replace(pre, "", 1)) for p in xp(sup, force=True).rglob("*") if p.is_file()]
-    studio = root / ".demo-creator" / "studio" / "index.html"
+    studio = root / ".demo-builder" / "studio" / "index.html"
     if studio.is_file():
         places.append(studio)
     for p in places:

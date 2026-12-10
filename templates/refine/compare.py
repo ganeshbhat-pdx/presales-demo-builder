@@ -54,8 +54,8 @@ PAPER = (244, 246, 249)
 LINE = (221, 226, 233)
 MAIN = {"prototype": "@prototype", "briefing": "@prototype", "expert": "@instantExpert",
         "blueprint": "@solutionBlueprint", "script": "@runSheet", "brd": "@brd", "sizing": "@sizingWorkbook",
-        "research": ".demo-creator/studio/index.html", "plan": ".demo-creator/studio/index.html",
-        "studio": ".demo-creator/studio/index.html"}
+        "research": ".demo-builder/studio/index.html", "plan": ".demo-builder/studio/index.html",
+        "studio": ".demo-builder/studio/index.html"}
 NOISE = {"shot", "replay", "focus", "r", "v", "dcr"}
 IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 FRIENDLY = {"prototype": "The demo app", "briefing": "The For PDX briefing",

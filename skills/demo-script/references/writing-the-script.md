@@ -26,7 +26,7 @@ Those are the most valuable lines in the script: they shape scope.
   "This is a working prototype of <App>, prepared by PhoenixDX from everything your team
   gave us. It is not slides: you can click anything."
 - Then the opening page, which tells the story from `DATA.opening`. Read `projectType` in
-  `.demo-creator/project.json`:
+  `.demo-builder/project.json`:
   - **modernisation**: what they gave us, what they told us, and what we kept, fixed and made
     new;
   - **new build**: what they told us, the day in the life today (how the work is done now,

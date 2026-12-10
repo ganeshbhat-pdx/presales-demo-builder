@@ -1,0 +1,11 @@
+{
+  "name": "presales-demo-builder",
+  "owner": { "name": "ganeshbhat-pdx" },
+  "plugins": [
+    {
+      "name": "demo-builder",
+      "source": "./",
+      "description": "PhoenixDX presales demo builder: customer folder in, clickable demo, script, Instant Expert, BRD and sizing out."
+    }
+  ]
+}

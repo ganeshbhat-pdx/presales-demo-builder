@@ -6,7 +6,7 @@ Usage (from the project folder):
     python _tools/briefing/tts_gen.py --only c01-0,c02-3
     python _tools/briefing/tts_gen.py --force      record everything again
 
-Runs only when .demo-creator/project.json has consents.neuralVoice = true, because
+Runs only when .demo-builder/project.json has consents.neuralVoice = true, because
 the narration text is sent once to Microsoft's online speech service (edge-tts).
 Writes 04_Demo/briefing/tts/<chapterId>-<n>.mp3 and .json (word timings), one per
 sentence, n being the 0-based index into that chapter's "say" list. A sentence

@@ -26,7 +26,7 @@ Never send a menu of defects you found; fix them before showing.
 
 1. Record every point the moment it is given, in their words, one line each:
    `python _tools/scaffold/dc.py feedback "<their words>"`.
-   Re-read `.demo-creator/feedback.md` before starting the fixes: it holds every earlier
+   Re-read `.demo-builder/feedback.md` before starting the fixes: it holds every earlier
    correction, and a new fix must not undo an old one.
 2. If a point is ambiguous, ask once with AskUserQuestion and record the answer as feedback.
    ("Snap to the page" means fit the screen, not scroll-snap.)

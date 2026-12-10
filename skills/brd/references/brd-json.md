@@ -16,7 +16,7 @@ makes it hard).
 ## Text rules (the build enforces the ones marked *)
 
 - * No em or en dashes anywhere. Use a hyphen, a comma or two sentences.
-- * No real person's name (the build checks `.demo-creator/private-names.txt`). Roles only: "the Head of Operations", "a dispatch team lead".
+- * No real person's name (the build checks `.demo-builder/private-names.txt`). Roles only: "the Head of Operations", "a dispatch team lead".
 - People in the prototype are fictional but still named by role: the build warns when `brd.json` names a
   persona or a seed person ("write 'the Dispatcher' instead"), and captions and alt text taken from scene
   notes say "the Driver's jobs" and "a driver" in place of the names.

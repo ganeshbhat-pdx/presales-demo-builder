@@ -1,7 +1,7 @@
 """Build the PhoenixDX-branded Business Requirements Document (stage "brd").
 
 Reads (project root):
-  .demo-creator/project.json   customer, project, toggles, prototype version
+  .demo-builder/project.json   customer, project, toggles, prototype version
   02_Requirements/reqs.json    the requirement register; every count comes from it
   05_BRD/brd.json              the prose (schema: skills/brd/references/brd-json.md)
   05_BRD/figures.json          figure list (DESIGN.md section 8)
@@ -542,8 +542,8 @@ def main():
     version = doc.version()
     title = f"{doc.customer()} {doc.project()} - Business Requirements Document"
     meta = {"title": title, "author": "PhoenixDX", "subject": f"Business Requirements Document for {doc.customer()}",
-            "keywords": f"brd-version: {version}; prepared by PhoenixDX", "creator": "PhoenixDX Demo Creator",
-            "producer": "PhoenixDX Demo Creator"}
+            "keywords": f"brd-version: {version}; prepared by PhoenixDX", "creator": "PhoenixDX Demo Builder",
+            "producer": "PhoenixDX Demo Builder"}
     outline = [[1, "At a glance", pages["s:glance"]]] if "s:glance" in pages else []
     for key, num, ttl, _, app in doc.sections:
         outline.append([1, f"{'Appendix ' + num if app else num} {ttl}", pages[f"s:{key}"]])

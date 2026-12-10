@@ -1,4 +1,4 @@
-"""Demo Creator project state: <project>/.demo-creator/project.json.
+"""Demo Builder project state: <project>/.demo-builder/project.json.
 
 Every tool imports this module rather than touching project.json by hand, so
 the file has one writer and one shape. See docs/DESIGN.md section 3.
@@ -61,7 +61,7 @@ ENGAGEMENT_TYPES = {
 DEFAULT_ENGAGEMENT = {"type": None, "label": None, "stack": [], "confidence": None,
                       "evidence": [], "confirmed": False, "confirmedAt": None}
 
-STATE_DIR = ".demo-creator"
+STATE_DIR = ".demo-builder"
 STATE_FILE = "project.json"
 
 
@@ -74,7 +74,7 @@ def state_path(root: Path | str) -> Path:
 
 
 def find_root(start: Path | str | None = None) -> Path | None:
-    """Walk up from `start` (default: cwd) to the folder holding .demo-creator/project.json."""
+    """Walk up from `start` (default: cwd) to the folder holding .demo-builder/project.json."""
     here = Path(start or os.getcwd()).resolve()
     for p in [here, *here.parents]:
         if state_path(p).is_file():
@@ -86,8 +86,8 @@ def require_root(start: Path | str | None = None) -> Path:
     root = find_root(start)
     if root is None:
         raise SystemExit(
-            "Not a Demo Creator project: no .demo-creator/project.json here or above. "
-            "Run /demo-creator:new-demo first."
+            "Not a Demo Builder project: no .demo-builder/project.json here or above. "
+            "Run /demo-builder:new-demo first."
         )
     return root
 

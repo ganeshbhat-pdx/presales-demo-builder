@@ -1,1 +1,1 @@
-"""Shared helpers for Demo Creator tools. Scripts add the _tools folder to sys.path, then `from common import dcstate, browser`."""
+"""Shared helpers for Demo Builder tools. Scripts add the _tools folder to sys.path, then `from common import dcstate, browser`."""

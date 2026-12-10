@@ -52,7 +52,7 @@
   prototype's opening tells).
 
 They also refuse any shape error below, an em or en dash anywhere, and any name from
-`.demo-creator/private-names.txt`. They warn on long sentences, more than 8 items (6 steps, 10
+`.demo-builder/private-names.txt`. They warn on long sentences, more than 8 items (6 steps, 10
 process steps), and on phone-heavy pictures: more than 5 numbers, 6 process steps or 6 terms.
 
 `check_briefing.py` also fails, at seven sizes, when a caption or a heading leaves one word alone

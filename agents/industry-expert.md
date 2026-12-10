@@ -1,6 +1,6 @@
 ---
 name: industry-expert
-description: Researches one lens of a customer's industry from public web sources only - the industry (economics, value chain, regulation, trends, jargon and measures), the core processes and where they fail, or the technology landscape - and returns sourced findings as research board lines (JSON), every source with a url and date, doubtful items flagged. Also fills named gaps for the Instant Expert. Describes people by role, never logs in anywhere. Used by the demo-creator research and instant-expert skills.
+description: Researches one lens of a customer's industry from public web sources only - the industry (economics, value chain, regulation, trends, jargon and measures), the core processes and where they fail, or the technology landscape - and returns sourced findings as research board lines (JSON), every source with a url and date, doubtful items flagged. Also fills named gaps for the Instant Expert. Describes people by role, never logs in anywhere. Used by the demo-builder research and instant-expert skills.
 tools: WebSearch, WebFetch, Read
 ---
 

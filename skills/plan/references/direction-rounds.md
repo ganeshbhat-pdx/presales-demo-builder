@@ -30,7 +30,7 @@ those, never about files or formats.
 ## Before round 1: what kind of engagement (one question)
 
 Intake worked out the kind of engagement from their files (`engagement` in
-`.demo-creator/project.json`: type, label, likely stack, confidence, evidence) without confirming
+`.demo-builder/project.json`: type, label, likely stack, confidence, evidence) without confirming
 it. Confirm it now, before round 1, because it shapes the AI question in round 1 and the Solution
 Blueprint. One AskUserQuestion, header `Engagement`, question "What would we build <App> on?
 Their files point to <label>." (with no evidence: "What would we build <App> on?"):

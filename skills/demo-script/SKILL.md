@@ -17,7 +17,7 @@ Both come from ONE source, `04_Demo/presenter-script.json`, so they cannot drift
 against each other before it writes anything. The For PDX briefing stage reads the same JSON,
 so keep it accurate.
 
-Use the Python recorded in `.demo-creator/project.json` under `toolchain.python` (normally
+Use the Python recorded in `.demo-builder/project.json` under `toolchain.python` (normally
 `python`). Run every command from the project root.
 
 **Args.** `after script` (the refine loop handing back in a later turn): go to step 8.
@@ -33,7 +33,7 @@ to step 7.
   prototype to make the script easier.
 - No em dashes or en dashes, anywhere, ever. Australian English. Dates as DD Month YYYY.
 - People by role. Persona names come from the prototype and are fictional; never use the
-  name of a real person from the inputs (check `.demo-creator/private-names.txt`).
+  name of a real person from the inputs (check `.demo-builder/private-names.txt`).
 - Never say the prototype is built on OutSystems, ODC or any platform. It is "a hand-built
   prototype prepared by PhoenixDX".
 - Every number said aloud is on screen (computed by the prototype) or labelled as
@@ -57,8 +57,8 @@ to step 7.
 python _tools/scaffold/dc.py stage script doing
 ```
 
-Read `.demo-creator/feedback.md` first and apply every correction in it. Read
-`.demo-creator/project.json`:
+Read `.demo-builder/feedback.md` first and apply every correction in it. Read
+`.demo-builder/project.json`:
 
 - `artefacts.demoScript` false: this stage is switched off. Tell the user in one line and
   ask whether to switch it on (`dc.py set artefacts.demoScript true`). Stop if they say no.
@@ -152,7 +152,7 @@ Fix everything you find, rebuild, and check again before showing the user.
 
 Only when `artefacts.instantExpert` is true and `04_Demo/expert/expert.json` exists. Now that
 the prototype and the script are settled, the pack's process steps, demo bridge and tough
-questions can point at the real screens. Invoke the `demo-creator:instant-expert` skill with the
+questions can point at the real screens. Invoke the `demo-builder:instant-expert` skill with the
 Skill tool and tell it: "Refresh for the demo script: follow references/refresh.md. The expert
 step is already done; leave its status as it is, no picture, do not open the page." It links
 each process step and measure to its scene, rewrites the bridge in the script's order, adds the
@@ -170,7 +170,7 @@ line: the two must never contradict (change the script, not the pack, if the scr
    progress until they approve), sent with `SendUserFile` (`display: "render"`); if the card
    fails, skip it silently. Give the full path of the Demo Script (it is plain text; the chat is
    fine for its wording).
-2. Use the Skill tool with `demo-creator:refine` and args `script`. Its `references/script.md`
+2. Use the Skill tool with `demo-builder:refine` and args `script`. Its `references/script.md`
    opens the run-sheet beside the chat with the Feedback button, takes pinned or typed notes, and
    runs every round. For a change of length, order or the short version it asks with a timeline
    `preview` ("Demo order and length" in `visual-moments.md`).

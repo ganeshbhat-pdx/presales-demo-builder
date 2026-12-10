@@ -10,7 +10,7 @@ Fails when:
   - a screen picture is missing, or older than the prototype (the app, not the briefing slots)
   - an action (search, filter, drag, drop, approve, assign, submit) has fewer than two frames
   - a deep link is not one of the prototype's scenes
-  - any name from .demo-creator/private-names.txt, or an em or en dash, appears in the HTML or PDF
+  - any name from .demo-builder/private-names.txt, or an em or en dash, appears in the HTML or PDF
   - the PDF is missing or older than its sources (briefing.json, presenter-script.json, expert.json,
     reqs.json, the app), a page lacks the "<n>   Internal" footer or the PhoenixDX mark top right,
     a page is empty, text is under 7.5pt, a font other than Arial or Courier New is embedded, the

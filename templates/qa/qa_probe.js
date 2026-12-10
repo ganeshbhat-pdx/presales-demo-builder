@@ -1,4 +1,4 @@
-/* Demo Creator QA probe (templates/qa/qa_probe.js).
+/* Demo Builder QA probe (templates/qa/qa_probe.js).
  *
  * Measures the page it runs in and returns defects as JSON. Nothing here
  * changes the app except a temporary "no motion" style and scroll positions,
