@@ -9,6 +9,11 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.1.2] - 2026-12-10
+
+### Fixed
+- Started from a Claude Project thread (a cloud session), the plugin used to drop silently into chat questions. Mods, and so the panel, only load in Claude Code on your own computer. `/demo-builder:new-demo` now detects a cloud session and says where the panel opens (desktop app, Code tab, local folder, `/demo-builder`).
+
 ## [1.1.1] - 2026-12-10
 
 ### Fixed

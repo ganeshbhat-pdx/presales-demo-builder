@@ -20,6 +20,16 @@ Write it with forward slashes. If no base directory was shown, Glob
 `~/.claude/plugins`) and use the highest version. Run every command from the folder Claude Code
 was opened in (the project folder).
 
+## 0. Is the panel possible here? (silently)
+
+Run `python -c "import os;print(os.environ.get('CLAUDE_CODE_REMOTE',''))"` (or `python3`). If it
+prints `true`, this is a cloud session (a Claude Project thread or Claude Code on the web). The
+Demo Builder panel is a mod, and mods only load in Claude Code on the person's own computer: the
+Code tab of the Claude desktop app (with a local folder), the terminal, or Cowork. Say, in two
+lines: "The Demo Builder panel can't open here, because this is a cloud thread. Open the Code tab
+in the Claude desktop app, pick an empty local folder, and type /demo-builder to get the panel.
+Or I can take the same answers here in chat." Carry on with step 1 only if they want chat.
+
 ## 1. Check the folder (silently)
 
 Look at the current folder before saying anything.
