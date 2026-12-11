@@ -9,6 +9,13 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.3.1] - 2026-12-11
+
+### Changed
+- The per-stage pictures are back on autopilot without slowing the build. Each stage again ends with its card (research wall, Instant Expert, plan, blueprint, prototype, BRD, handover, or the step card). It renders in a separate process (`card.py --detach`) while the next stage starts, and is sent to the chat at the next pause. Background stages get their card when their agent reports back.
+- Every card is kept, numbered and timestamped, in `.demo-builder/studio/cards/timeline/`, so the whole build can be looked back over.
+- The Demo Studio is rebuilt after every stage again. It takes about a second and needs no browser.
+
 ## [1.3.0] - 2026-12-10
 
 Goal: the one-click build in about a fifth of the time (about 25 minutes instead of about 2 hours

@@ -23,6 +23,7 @@ what will appear and when, never an error picture. The PNG goes to .demo-builder
 """
 from __future__ import annotations
 
+import os
 import sys
 
 sys.dont_write_bytecode = True
@@ -571,7 +572,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--title", help="replace the card's title")
     ap.add_argument("--scale", type=float, default=1.5, help="device pixels per CSS pixel (default 1.5)")
     ap.add_argument("--keep-html", action="store_true", help="also write the card's HTML next to the PNG")
+    ap.add_argument("--detach", action="store_true",
+                    help="render in the background and return at once; prints the PNG path it will write")
     a = ap.parse_args(argv)
+    if a.detach:
+        return detach(a, sys.argv[1:] if argv is None else list(argv))
     if a.facts and len(a.facts) == 1 and "|" in a.facts[0]:
         a.facts = [f.strip() for f in a.facts[0].split("|")]
     root = Path(a.project).resolve() if a.project else dcstate.require_root()
@@ -594,6 +599,39 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  {a.kind}, {W} x {H} at {a.scale:g}x, {L.fmt_size(out.stat().st_size)}")
     for w in m["warnings"]:
         print(f"  Note: {w}")
+    return 0
+
+
+def detach(a, argv: list[str]) -> int:
+    """Start this same card in a separate process and return at once (autopilot keeps building).
+    Every detached card is kept, numbered, in .demo-builder/studio/cards/timeline/."""
+    import subprocess
+    import time
+    root = Path(a.project).resolve() if a.project else dcstate.require_root()
+    timeline = root / dcstate.STATE_DIR / "studio" / "cards" / "timeline"
+    timeline.mkdir(parents=True, exist_ok=True)
+    n = len(list(timeline.glob("*.png"))) + len(list(timeline.glob("*.pending"))) + 1
+    label = a.stage or a.kind
+    out = Path(a.out).resolve() if a.out else timeline / f"{n:02d}-{label}-{time.strftime('%H%M%S')}.png"
+    rest = [x for x in argv if x != "--detach"]
+    if not a.out:
+        rest += ["--out", str(out)]
+    if not a.project:
+        rest += ["--project", str(root)]
+    pending = out.with_suffix(".pending")
+    pending.write_text("rendering\n", encoding="utf-8")
+    log = open(out.with_suffix(".log"), "w", encoding="utf-8")
+    kwargs = {"stdout": log, "stderr": subprocess.STDOUT, "stdin": subprocess.DEVNULL, "cwd": str(root)}
+    if os.name == "nt":
+        kwargs["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    else:
+        kwargs["start_new_session"] = True
+    code = (f"import runpy,sys,pathlib;sys.argv={[str(Path(__file__).resolve())] + rest!r};"
+            f"p=pathlib.Path({str(pending)!r})\n"
+            f"try:\n runpy.run_path(sys.argv[0],run_name='__main__')\n"
+            f"finally:\n p.unlink(missing_ok=True)")
+    subprocess.Popen([sys.executable, "-c", code], **kwargs)
+    print(f"Card (rendering in the background, ready in a few seconds): {out}")
     return 0
 
 

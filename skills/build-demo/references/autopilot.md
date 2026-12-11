@@ -133,9 +133,22 @@ The one-click form leaves some answers to you. `infer` in project.json says whic
 ## 5. Talking to them on autopilot
 
 - At the start, one line: "Autopilot is on: I'll build the whole demo and show you everything at the end. Say pause at any time."
-- Each stage: one progress line and nothing else. No pictures, cards or Studio rebuilds per stage
-  (each costs a browser run), since no one is reviewing yet. The Studio is built three times: at
-  setup, once research is done (the research wall), and at handover.
+- Each stage: one progress line and its one picture from `visual-moments.md`, made **without
+  waiting**. Right after `dc stage <id> done`:
+  1. `python _tools/studio/build_studio.py` (about a second, no browser), so the Studio is always
+     current.
+  2. `python _tools/studio/card.py <kind> [--stage <id>] [--facts ...] --detach`. It returns at
+     once and prints the PNG path it will write; the card renders in its own process while you
+     start the next stage. Every card is kept, numbered, in `.demo-builder/studio/cards/timeline/`.
+  3. Send the PNG (SendUserFile, as `visual-moments.md` says) at your next natural pause, usually
+     after the next tool call or two, once the file exists and no `.pending` file sits beside it.
+     Never wait or poll for it; if it is not there yet, send it after the following step. If it
+     never appears (no browser), say nothing.
+  The kinds: the stage card for setup, intake, verify and sizing; `research` (the wall), `expert`,
+  `plan`, `blueprint`, `prototype`, `brd` and `handover` for their stages. No checkpoint pictures or
+  before and afters on autopilot, since no one is reviewing yet.
+- A background stage (section 7) makes no pictures itself. When its agent reports back done, start
+  its card the same way and send it at the next pause.
 - At the end (the handover), add a short table of the decisions taken on autopilot, read from
   `.demo-builder/decisions.md`, newest last, and one line: "Tell me to change any of these, or say
   'review the prototype' (or the plan, the research, the BRD) to go over any piece together."
@@ -193,8 +206,8 @@ Rules that keep the parallel run safe:
 - If the Agent tool cannot run in the background here, run the same stages in the main session in
   the usual order. Nothing else changes.
 
-**What the fast lane removed, and why it is safe.** No per-stage pictures or Studio rebuilds (no
-one is watching; the Studio is current at handover). Model self-reviews only on the plan, the
+**What the fast lane removed, and why it is safe.** Per-stage pictures stay, but render in the
+background (`card.py --detach`), so they never hold up the next stage. Model self-reviews only on the plan, the
 prototype and the pitch (the other pieces have scripted checks and are cross-checked once at
 handover). Eye-checks at three screen sizes instead of six (all six are still measured). Research
 follow-ups only for the angles the demo is built on. Each researcher has a search budget.

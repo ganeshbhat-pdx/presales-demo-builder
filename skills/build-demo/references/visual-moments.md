@@ -27,7 +27,8 @@ it could not read (fix the file if it is ours).
 python _tools/studio/card.py <kind> [--stage <id>] [--facts "..." "..." "..."]
 ```
 
-It prints `Card: <path>`. Send exactly that file:
+It prints `Card: <path>`. On autopilot add `--detach`: it returns at once with the path it will
+write and renders in the background (see `autopilot.md` section 5). Send exactly that file:
 `SendUserFile` with `files: ["<path>"]`, `display: "render"`, `status: "normal"` (`"proactive"`
 when they were away), and no caption or a caption of a few words. Kinds:
 
