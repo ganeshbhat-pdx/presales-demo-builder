@@ -113,6 +113,8 @@ website" to switch it on (`dc set consents.webResearch true`, then this skill ag
    technology angle looks for evidence of the stack):
    `subagent_type: "demo-builder:customer-researcher"` for customer, users, peers, ux, brand;
    `subagent_type: "demo-builder:industry-expert"` for industry, processes, technology.
+   In the same message, the client persona when there is someone to present to
+   (`../build-demo/references/autopilot.md` section 8, step 1).
    If the Agent tool offers `run_in_background`, start each in the background so you can add
    each angle the moment it finishes; otherwise start all eight in **one** message.
    If a plugin agent type is not available, use `general-purpose` and paste the whole of

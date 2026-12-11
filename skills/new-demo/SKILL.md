@@ -85,7 +85,8 @@ python "PLUGIN/templates/scaffold/scaffold.py" --project . --init --customer "<c
 ```
 
 Add what they gave you: `--need "<what they need, in their words>"`, `--driver`, `--size`,
-`--users` (step 3), `--website "<site>"`, `--audience "<roles>"`, `--inputs-from "<folder>"`,
+`--users` (step 3), `--website "<site>"`, `--person-name "<who they present to>"` and
+`--person-role "<their position>"` (private; the client reviewer is built from them), `--audience "<other roles in the room>"`, `--inputs-from "<folder>"`,
 `--notes "<anything else>"`, and `--type modernisation|new-build` only if they said so plainly.
 
 If they named a folder of files, `--inputs-from` copies it into `00_Inputs` and never changes the

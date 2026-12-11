@@ -76,6 +76,10 @@ export type DemoForm = {
   appName: string
   website: string
   audience: string
+  /** The main person being presented to (optional; private, written as brief.presentingTo.name). */
+  personName: string
+  /** Their position (optional; written as brief.presentingTo.role). */
+  personRole: string
   /** The demo date as typed (DD Month YYYY or YYYY-MM-DD); written to project.json as YYYY-MM-DD. */
   demoDate: string
   projectType: DemoProjectChoice

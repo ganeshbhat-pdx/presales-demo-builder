@@ -93,6 +93,8 @@ export const EMPTY_FORM: DemoForm = {
   appName: '',
   website: '',
   audience: '',
+  personName: '',
+  personRole: '',
   demoDate: '',
   projectType: 'unsure',
   existingSystem: '',
@@ -113,7 +115,7 @@ export const EMPTY_FORM: DemoForm = {
   error: null,
 }
 
-type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'demoDate' | 'existingSystem' | 'inputsFrom' | 'need' | 'notes'
+type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'personName' | 'personRole' | 'demoDate' | 'existingSystem' | 'inputsFrom' | 'need' | 'notes'
 type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot'
 type PickField = 'projectType' | 'engagement' | 'releaseModel' | 'driver' | 'companySize' | 'users'
 
@@ -685,6 +687,11 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
       driver: isOption(DRIVERS, form.driver) ? form.driver : '',
       companySize: isOption(COMPANY_SIZES, form.companySize) ? form.companySize : '',
       users: isOption(USER_GROUPS, form.users) ? form.users : '',
+      // The main person in the room (optional). Private: the client persona reviewer is built from their
+      // public professional profile, and the name never appears in anything the client sees.
+      ...(cleanText(form.personName, 120) !== '' || cleanText(form.personRole, 120) !== ''
+        ? { presentingTo: { name: cleanText(form.personName, 120), role: cleanText(form.personRole, 120) } }
+        : {}),
     },
     // Left for intake and the plan to work out and log as autopilot decisions.
     infer: { projectType: form.projectType === 'unsure', releaseModel: true },
@@ -2514,7 +2521,9 @@ const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = 
   project: { label: 'Project', placeholder: 'e.g. Dispatch Modernisation' },
   appName: { label: 'App name', placeholder: 'what the prototype is called' },
   website: { label: 'Website', placeholder: 'e.g. northwind.com.au' },
-  audience: { label: 'Presenting to', placeholder: 'roles, e.g. COO and ops leads' },
+  audience: { label: 'Also in the room', placeholder: 'roles, e.g. ops leads, IT manager' },
+  personName: { label: 'Presenting to', placeholder: 'their name, e.g. Alex Morgan' },
+  personRole: { label: 'Their position', placeholder: 'e.g. Chief Operating Officer' },
   demoDate: { label: 'Demo date', placeholder: 'e.g. 20 October' },
   existingSystem: { label: 'Adds to', placeholder: 'what they already have' },
   inputsFrom: { label: 'Their files', placeholder: 'a folder of anything they sent' },
@@ -2524,7 +2533,7 @@ const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = 
 
 /** The short words a chip shows: the scale and the pick rows stay on one line at a normal pane width. */
 /** The pane's text fields in the order they are drawn, for Enter to move through. */
-const PANE_ORDER: readonly string[] = ['customer', 'website', 'need', 'existingSystem', 'audience', 'demoDate', 'inputsFrom', 'notes']
+const PANE_ORDER: readonly string[] = ['customer', 'website', 'need', 'existingSystem', 'personName', 'personRole', 'audience', 'demoDate', 'inputsFrom', 'notes']
 
 const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
   companySize: { '1-50': '<50', '51-250': '50–250', '251-1000': '250–1k', '1001-5000': '1k–5k', '5000+': '5k+' },
@@ -2641,7 +2650,13 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
         chips('users', 'Used by', 'blank: I work it out'),
       ])}
 
-      {section('s-room', '03', 'The room', [pair(field('audience', { hint: 'roles, not names' }), field('demoDate'))])}
+      {section('s-room', '03', 'The room', [
+        pair(field('personName', { hint: 'kept private' }), field('personRole')),
+        pair(field('audience', { hint: 'roles' }), field('demoDate')),
+        <Text key="room-note" dimColor wrap="wrap">
+          A client reviewer plays this person during the build, from their public professional profile only.
+        </Text>,
+      ])}
 
       {section('s-files', '04', 'Files and notes', [field('inputsFrom', { hint: 'copied, never changed' }), field('notes', { rows: 3 })])}
 

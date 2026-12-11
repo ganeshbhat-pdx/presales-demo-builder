@@ -156,6 +156,9 @@ the moment step 6 passes (`../build-demo/references/autopilot.md` section 7: `dc
 doing --background`, then the Agent call with `demo-builder:pdx-briefing`). It needs only the
 checked script and the prototype. Then carry on here with 6b and 6c while it runs.
 
+Once the deck and the film exist (step 6c), start the review panel's `pitch` round
+(`../build-demo/references/autopilot.md` section 8) and fix its findings before the stage is done.
+
 ### 6b. Bring the Instant Expert pack in line with the script
 
 Only when `artefacts.instantExpert` is true and `04_Demo/expert/expert.json` exists. Now that

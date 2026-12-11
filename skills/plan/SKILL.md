@@ -143,6 +143,12 @@ Follow `references/direction-rounds.md`. In short:
    - Every correction: `python _tools/scaffold/dc.py feedback "<their words>"`.
 4. Update `brief.md` (drop "(proposed)", sections 2, 5, 7 and 11) and the gap analysis "Decisions taken with the user". Run `reqs_check.py` and `docs_check.py` again.
 
+### 7b. The review panel's plan round
+
+Once the direction is recorded in `plan.md` (hero journeys, roles, length), start the panel's
+`plan` round (`../build-demo/references/autopilot.md` section 8) and merge its findings into your
+review of the plan at step 8.
+
 ### 8. "Go ahead with this plan?" (the refine loop, checkpoint `plan`)
 
 1. The final plan in under 12 lines: what we would build it on, hero journeys (for a new build, the day it tells), roles shown, demo length, what stays as "coming later", questions still open for the customer.

@@ -162,8 +162,8 @@ The one-click form leaves some answers to you. `infer` in project.json says whic
 
 ## 7. The fast lane: parallel stages and the right model for each
 
-Autopilot runs independent work at the same time. Target: about 25 minutes from Build to
-handover for a vague brief with web research on. `dc timings` shows how long each stage took;
+Autopilot runs independent work at the same time. Target: about 35 minutes from Build to
+handover for a vague brief with web research on, review panel included, and never over one hour. `dc timings` shows how long each stage took;
 give the total in the handover message.
 
 **Models.** The main session (Opus) keeps the work where judgement or design quality shows to the
@@ -216,3 +216,62 @@ follow-ups only for the angles the demo is built on. Each researcher has a searc
 they most likely need", the prototype's opening page, the script's opening, the pitch's "What we
 think you need" and the BRD's objectives. They must tell the same story with the same names,
 numbers and roles. Fix any that disagree in its own stage's way, then run the gate.
+
+## 8. The review panel: four roles while it builds
+
+Four roles look at the demo while it is being built, so it is right before anyone sees it. Their
+reviews run in parallel with the build, never one after another, and the whole build stays
+**under one hour** (`dc timings`).
+
+| role | who plays it | model | when |
+|---|---|---|---|
+| **Supervisor** | you, the main session | Opus | throughout: holds all the research (company, topic, industry, aesthetic, audience), briefs the others, decides which findings to act on, and double-checks everything at the end |
+| **Sales pitcher** | `demo-builder:sales-pitcher` | Opus | the plan, the prototype, the pitch |
+| **Designer** | `demo-builder:designer` | Opus | the plan's journeys, the prototype, the pitch |
+| **Client** | `demo-builder:client-persona` | Sonnet to build the persona, `model: "opus"` to review | the plan, the prototype, the pitch |
+
+**1. The client persona (during research).** When `brief.presentingTo` in project.json has a name
+or a position, start `demo-builder:client-persona` in `profile` mode as a ninth background agent
+in the same message as the eight research angles. Give it the name, the position, the company and
+its website. It writes `.demo-builder/private/persona.md` and adds the name to
+`.demo-builder/private-names.txt`, so the sweep blocks the name from every client deliverable. With
+no name or position, skip it; the client reviewer then plays the most senior role in `audience`,
+built from the research.
+
+Privacy, always: public professional information only, never a login, nothing personal, no contact
+details, no sensitive attributes and no inference about them. The persona is private: it never
+appears in the prototype, the pitch, the script, the BRD or any file the client sees. Address the
+person by role in client material.
+
+**2. The supervisor's brief (when research is done).** Write `.demo-builder/panel/brief.md`, one
+page: who the company is (from `company-profile.md`), what they most likely need (the reading
+chosen in 4a and why), the audience and the persona's top three priorities, the brand and palette,
+the engagement, and the three things this demo must get right. Every reviewer reads it first.
+
+**3. Panel rounds.** Each round starts all its reviewers in **one** message, in the background,
+each with: the project folder, the mode (`review` for the client), the piece to look at with its
+paths, and "Return in the format your instructions give, at most 8 findings, within 4 minutes of
+work". Save each answer to `.demo-builder/panel/<round>-<role>.md`.
+
+| round | starts | reviewers look at | you, meanwhile |
+|---|---|---|---|
+| `plan` | when `plan.md` is drafted, before your self-review | `02_Requirements/plan.md`, `interpretation.md`, the hero journeys | do your own self-review of the plan, then merge |
+| `prototype` | in the verify stage, with the QA agents, once the 3-size sheets exist | `03_Prototype/qa/sheets/`, the opening page screenshot, the prototype file | fix the probe, motion and language findings |
+| `pitch` | when the deck and the film are made (script stage 6c) | the deck's slide text and screenshots, the film's storyboard, the HTML pitch if that was the fallback | the Instant Expert alignment (6b); the briefing runs in the background |
+
+**4. Acting on findings.** You, the supervisor, read all three answers together. Fix every `must`
+and every `should` that two reviewers agree on or that the client raised, with the stage's own
+method (the splice method for the prototype), and record what you did in
+`.demo-builder/panel/log.md`: one line per finding, `fixed`, `kept` (with why) or `later`. Taste
+disagreements: the client's view wins on content, the designer's on look and accessibility, the
+sales pitcher's on story and order. Never wait more than 5 minutes for a reviewer; a late answer
+is folded into the next round or the final check. One round per piece: no review loops.
+
+**5. The supervisor's final double check (handover).** Before the gate: the cross-check in
+section 7, then `.demo-builder/panel/log.md` has no `must` left open, the persona's top three
+questions each have an answer in the script or the pitch, and `python _tools/qa/sweep.py` is clean
+(it also proves the persona's name is in no deliverable). The handover message gives each role's
+last score in one line, for example "Panel: sales 9, design 9, client 8 (would sign off)".
+
+**Guided mode.** The same panel runs, and its findings are shown beside each checkpoint as
+"What the panel said" before the salesperson gives their own notes.

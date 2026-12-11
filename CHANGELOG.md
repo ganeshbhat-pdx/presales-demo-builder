@@ -9,6 +9,23 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- **A four-role review panel** that reviews the demo while it is being built (`skills/build-demo/references/autopilot.md` section 8):
+  - **Supervisor**: the main session, on Opus. It holds all the research, writes a one-page panel brief, decides which findings to act on, and double-checks everything at handover.
+  - **Sales pitcher** (new agent `sales-pitcher`, Opus): asks whether we can present it and whether the client will like it.
+  - **Designer** (new agent `designer`, Opus): flow, visual system, motion with purpose, the Motion and Slides pitch, and accessibility.
+  - **Client** (new agent `client-persona`): builds a private persona of the person you present to, on Sonnet, then judges each piece as that person, on Opus.
+- Three panel rounds run in parallel with the build: the plan, the prototype (during Test, alongside QA), and the pitch. The supervisor fixes every "must", records each finding in `.demo-builder/panel/log.md`, and the handover gives each role's score.
+- New demo panel: **Presenting to** (name, kept private) and **Their position** in "03 The room". "Presenting to (roles)" becomes "Also in the room". Scaffold flags `--person-name` and `--person-role` write `brief.presentingTo`.
+
+### Privacy
+- The client persona uses public, professional information only: their role, public talks and posts, the company bio and press. It never logs in (from LinkedIn it uses only what a public search result shows), and it leaves out personal life, contact details and every sensitive attribute, with no inference. With little public material it falls back to the role. The persona file stays in `.demo-builder/private/`, and the person's name goes into `private-names.txt` so the sweep blocks it from every client deliverable.
+
+### Changed
+- Time target: about 35 minutes with the panel, and never over one hour.
+
 ## [1.3.1] - 2026-12-11
 
 ### Changed

@@ -162,7 +162,9 @@ def new_project(args, name: str) -> dict:
         **({"existingSystem": existing} if existing else {}),
         "engagement": engagement_answer(args.engagement),
         "brief": {"need": clean_text(args.need), "driver": clean_text(args.driver),
-                  "companySize": clean_text(args.size), "users": clean_text(args.users)},
+                  "companySize": clean_text(args.size), "users": clean_text(args.users),
+                  **({"presentingTo": {"name": clean_text(args.person_name or ""), "role": clean_text(args.person_role or "")}}
+                     if (args.person_name or args.person_role) else {})},
         "infer": {"projectType": infer_type, "releaseModel": infer_release},
         "mode": mode_answer(args.mode),
         **({"inputsFrom": str(Path(args.inputs_from).expanduser())} if clean_text(args.inputs_from) else {}),
@@ -524,6 +526,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--size", help="company size band: 1-50, 51-250, 251-1000, 1001-5000, 5000+")
     ap.add_argument("--users", help="who uses it: staff, customers, both, partners")
     ap.add_argument("--audience")
+    ap.add_argument("--person-name", dest="person_name", help="the main person being presented to (private)")
+    ap.add_argument("--person-role", dest="person_role", help="their position")
     ap.add_argument("--demo-date")
     ap.add_argument("--notes")
     ap.add_argument("--existing", help="new build only: the product they already have that this extends")

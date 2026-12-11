@@ -173,6 +173,10 @@ def normalise(data: dict) -> dict:
     # The one-click brief (v1) and what is left to infer; older projects have neither.
     brief = data.get("brief") if isinstance(data.get("brief"), dict) else {}
     data["brief"] = {k: brief.get(k) or "" for k in ("need", "driver", "companySize", "users")}
+    person = brief.get("presentingTo")
+    if isinstance(person, dict) and (person.get("name") or person.get("role")):
+        # Private: the client reviewer's subject. Never printed into a deliverable.
+        data["brief"]["presentingTo"] = {"name": person.get("name") or "", "role": person.get("role") or ""}
     infer = data.get("infer") if isinstance(data.get("infer"), dict) else {}
     data["infer"] = {"projectType": bool(infer.get("projectType")), "releaseModel": bool(infer.get("releaseModel"))}
     # Projects made before autopilot existed keep stopping at checkpoints.

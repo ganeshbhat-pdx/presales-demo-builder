@@ -231,7 +231,7 @@ for (const surface of SURFACES) {
       const ui = await $.ui.mount({ ...pane(100), surface })
 
       expect(await ui.find({ type: 'Text', text: 'New demo' })).toBeDefined()
-      for (const key of ['customer', 'website', 'need', 'audience', 'demoDate', 'inputsFrom', 'notes']) {
+      for (const key of ['customer', 'website', 'need', 'personName', 'personRole', 'audience', 'demoDate', 'inputsFrom', 'notes']) {
         const input = await ui.find({ type: 'Input', key })
         expect(input).toBeDefined()
         // Labels sit above the field, and typing is kept as it happens: no inline label, no per-field button.

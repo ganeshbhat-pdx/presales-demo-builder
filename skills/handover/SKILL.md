@@ -38,7 +38,8 @@ pack.
 ## 1. The gate: every check must pass
 
 On autopilot, first make sure no stage is still running in the background (`dc next` must not say
-`wait`), then do the final cross-check in `../build-demo/references/autopilot.md` section 7.
+`wait`), then do the final cross-check in `../build-demo/references/autopilot.md` section 7 and the
+supervisor's double check in section 8, step 5.
 
 Run all of them (seven, plus the Instant Expert and Solution Blueprint checks when those were
 made), collect every failure, then fix (section 2) and run them all again. Repeat until a full pass

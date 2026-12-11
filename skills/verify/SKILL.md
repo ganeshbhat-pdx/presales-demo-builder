@@ -64,8 +64,9 @@ sizes, so the eye pass covers three: `python _tools/qa/shots.py --matrix --viewp
 probe covers their geometry). Do not read the sheets yourself: start the sheet reading and the
 browser pass of section 4 together, in one message, as `demo-builder:prototype-qa` agents in the
 background (they run on Sonnet), one per size for the sheets with the "Looking at the sheets"
-list from `references/checks.md`, and fix the motion and language findings (sections 5 and 6)
-while they work. After a round of fixes, re-shoot only the pages you changed, at one size.
+list from `references/checks.md`, plus the review panel's `prototype` round (sales pitcher,
+designer, client; `../build-demo/references/autopilot.md` section 8), and fix the motion and
+language findings (sections 5 and 6) while they work. Their findings join the fix list in section 7. After a round of fixes, re-shoot only the pages you changed, at one size.
 
 One screenshot per page per size, then labelled contact sheets (6 per sheet) in
 `03_Prototype/qa/sheets/<size>-NN.jpg`. Roughly one second per screenshot with six running at

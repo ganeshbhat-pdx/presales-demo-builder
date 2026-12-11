@@ -109,6 +109,23 @@ flowchart LR
     ID --> CR & IE --> SA --> QA
 ```
 
+### The review panel (1.4.0)
+
+Four roles review the demo while it is being built. Their reviews run in parallel with the build, and the whole build stays under one hour.
+
+```mermaid
+flowchart TB
+    SUP["Supervisor (main session, Opus)<br/>holds all the research, briefs the panel,<br/>decides the fixes, final double check"]
+    SP["Sales pitcher (Opus)<br/>can I present it? will they like it?"]
+    DS["Designer (Opus)<br/>flow, visual system, motion, accessibility"]
+    CL["Client (persona from their public<br/>professional profile, private)"]
+    SUP -->|brief| SP & DS & CL
+    SP & DS & CL -->|findings| SUP
+    SUP --> R1["plan round"] --> R2["prototype round (during Test)"] --> R3["pitch round"] --> F["final double check at handover"]
+```
+
+The client persona uses public professional information only: their role, public talks and posts, the company bio and press. It never logs in anywhere and leaves out personal details and sensitive attributes. The persona stays private, and the plugin's checks block the person's name from every client deliverable.
+
 Research covers eight lenses: the customer, their customers and users, the industry, core processes, peers and alternatives, the technology landscape, best-in-class UX, and brand and accessibility. Findings stream onto a live research board, and every source carries a URL and a date.
 
 ## Install
@@ -179,7 +196,8 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
    | | Why now, Platform | dropdowns | Replace an old system, Not sure |
    | | Starting point | chips (New build, Modernise, Extend) | Modernise |
    | | Used by | chips (Staff, Customers, Both, Partners) | Staff |
-   | 03 The room | Presenting to, Demo date | text | COO and ops leads, 20 October |
+   | 03 The room | Presenting to, Their position | text (private) | the person you present to, Chief Operating Officer |
+   | | Also in the room, Demo date | text | ops leads, 20 October |
    | 04 Files and notes | Their files, Notes | text | the folder they sent you |
 
    Leave a chip unpressed (or press it again) for "not sure", and the build works it out from the research.
