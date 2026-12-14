@@ -1,6 +1,6 @@
 ---
 name: new-demo
-description: Start the Demo Builder - the PhoenixDX presales builder. Four short sections (about them, the need, the room, files and notes), each checked and approved before the next, with anything left blank looked up and shown to you first; then it builds the whole presales pack - research, demo app (after you pick one of three designs), client pitch, script, Instant Expert, BRD and sizing. Also checks a section when the New demo panel's Check button asks (args "check <section>"). Use for "/demo-builder", "start a new demo", "new demo for [customer]", "build a demo", "check section 2 of my new demo", or when the New demo panel did not appear.
+description: Start the Demo Builder - the PhoenixDX presales builder. Four short sections (about them, the need, the room, files and notes), each checked and approved before the next, with anything left blank looked up and shown to you first; then it builds the whole presales pack - research, demo app (after you pick one of three designs), client pitch, script, Instant Expert, BRD and sizing. Also checks a section when the New demo panel's Check button asks (args "check" and the section name). Use for "/demo-builder", "start a new demo", "new demo for [customer]", "build a demo", "check section 2 of my new demo", or when the New demo panel did not appear.
 ---
 
 # Start a new demo
