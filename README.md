@@ -36,7 +36,7 @@ flowchart TD
     S[1. Set up] --> I[2. Read inputs]
     I --> R[3. Research]
     R --> E[4. Instant Expert]
-    E --> P[5. Plan + Solution Blueprint]
+    E --> P[5. Plan + three designs + Solution Blueprint]
     P --> PR[6. Prototype]
     PR --> V[7. Test]
     V --> DS[8. Demo script]
@@ -53,6 +53,8 @@ flowchart TD
     FB -.checkpoint.-> U
     BRD -.checkpoint.-> U
 ```
+
+Before the prototype is built you always pick the look yourself, autopilot or not: a few look and feel questions, then three designs of their main screen side by side.
 
 At each checkpoint the piece opens beside the chat. You pin notes on it or type them, it changes, and when you say "Perfect, carry on" it moves on by itself.
 
@@ -173,7 +175,7 @@ cd C:\Demos\Acme
 claude
 ```
 
-In an **empty folder**, the **New demo** panel opens by itself when Claude Code starts. If it doesn't, type `/demo-builder`, or say `start a new demo`. Fill in what you know and press **Build my demo**.
+In an **empty folder**, the **New demo** panel opens by itself when Claude Code starts. If it doesn't, type `/demo-builder`, or say `start a new demo`. Fill in what you know one section at a time, check and approve each, then press **Build my demo**.
 
 **Panel not showing?**
 - Run `/plugin` and check that demo-builder is installed and enabled. Restart Claude Code after installing.
@@ -181,12 +183,12 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
 - If Asaf's demo-creator is also enabled, turn it off under **Customize › Plugins** while you test, so the two panels don't compete.
 - Run `node --version`. Without Node, the start-up hook can't tell the panel to open.
 
-## Use (v1: one click)
+## Use (1.5: a section at a time)
 
 1. Make an empty folder named after the customer and open Claude Code in it. The **New demo** panel appears.
-2. Fill in whatever you know. Nothing is compulsory apart from the company or what they need.
+2. Fill in whatever you know, one section at a time. Nothing is compulsory apart from the company or what they need.
 
-   The panel is one clean column in four sections. Labels sit above each field, and there are no per-field buttons: what you type is kept as you type it.
+   The panel shows one section, then **Check this section**: Claude checks your answers, looks up anything you left blank and tells you what it found in the chat. The panel fills the blanks with what research found (marked, and you can change them), and you press **Approve and continue** (or say "looks good" in the chat) to get the next section. **Back** goes to the one before.
 
    | Section | Field | Kind | Example |
    |---|---|---|---|
@@ -202,11 +204,11 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
 
    Leave a chip unpressed (or press it again) for "not sure", and the build works it out from the research.
 
-3. Press **Build my demo**. It runs from start to finish with no chat back and forth, and hands you everything at the end with a list of the decisions it made.
+3. After the fourth section, one page shows every answer. Press **Build my demo** to approve it and start. It runs by itself, stopping once before the demo app is built so you can pick one of three designs, and hands you everything at the end with a list of the decisions it made.
 
 ```mermaid
 flowchart LR
-    M["Discovery meeting"] --> P["New demo panel<br/>whatever you know"]
+    M["Discovery meeting"] --> P["New demo panel<br/>four sections, each checked,<br/>researched and approved"]
     P --> B["Build my demo"]
     B --> R["Company background check<br/>look, products, audience,<br/>scale, leadership by role"]
     R --> D["Demo app in their<br/>logo and colours"]
@@ -231,7 +233,7 @@ Want to steer as you go? Say `switch to guided`, and it stops at each checkpoint
 ```
 .claude-plugin/plugin.json   plugin manifest (name: demo-builder)
 agents/                      the five subagents
-skills/                      the 17 skills, one folder each (SKILL.md + references/)
+skills/                      the 18 skills, one folder each (SKILL.md + references/)
 hooks/                       onboarding panel, progress band and status line, plus tests
 templates/                   Python and HTML tooling copied into each demo project as _tools/
 types/                       type definitions for the hooks module

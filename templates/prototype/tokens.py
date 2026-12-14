@@ -11,7 +11,10 @@ Tokens live in the "tokens" region of the prototype's CSS (--accent, --accent-te
 
 --from reads the research stage's palette.json (roles accent, onAccent, accentText, ink,
 muted, surface, subtle, fontStack) and maps them onto the tokens; it also accepts keys
-named after the tokens themselves, at the top level or under "tokens". When the accent or
+named after the tokens themselves, at the top level or under "tokens". A file marked
+"final": true (02_Requirements/design/chosen.json, the design the salesperson picked) is
+applied exactly as it is: every token it names, radii and heading face included, and
+nothing derived over it. When the accent or
 the ink changes, the tints that depend on them (accent-soft, accent-line, accent-bright,
 canvas, bar, glow) are derived again so the page stays in one family. --set always wins.
 
@@ -39,6 +42,8 @@ import splice  # noqa: E402
 
 TOKEN_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
 HEX_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+# A token value from a final design file: a colour, a length, a font stack; never a url, a rule or a block.
+SAFE_VALUE_RE = re.compile(r'^(?!.*url\()[^;{}<>]{1,200}$')
 
 # palette.json role -> starter token
 PALETTE_MAP = {
@@ -207,6 +212,12 @@ def from_palette(src: dict, tokens: dict) -> dict:
     head = pool.get("headStack")
     if isinstance(head, str) and head.strip() and "url(" not in head:
         changes.update(head_tokens(head))
+    if isinstance(src, dict) and src.get("final") is True:
+        # The picked design (design_options.py --choose): already derived and checked, so taken whole.
+        for k, v in pool.items():
+            name = k[2:] if k.startswith("--") else k
+            if name in tokens and isinstance(v, str) and SAFE_VALUE_RE.match(v.strip()):
+                changes[name] = v.strip().upper() if HEX_RE.match(v.strip()) else v.strip()
     return changes
 
 
@@ -237,11 +248,13 @@ def main() -> int:
         block = splice.get_region(text, "tokens")
         tokens = parse_tokens(block)
         changes: dict = {}
+        explicit = {}
         if a.from_:
             src = json.loads(splice.src_text(root, a.from_))
             changes.update(from_palette(src, tokens))
+            if isinstance(src, dict) and src.get("final") is True:
+                explicit.update(changes)  # the picked design stands as it is: nothing derived over it
             print(f"From {a.from_}: {', '.join(f'{k} {v}' for k, v in changes.items() if k not in ('font', 'font-display', 'font-head', 'head-track', 'head-em')) or 'no matching colours'}")
-        explicit = {}
         for s in a.set:
             if "=" not in s:
                 raise splice.SpliceError(f"--set needs NAME=#HEX, got {s}")

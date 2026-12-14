@@ -9,6 +9,20 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.5.0] - 2026-12-14
+
+### Changed
+- **The New demo panel is a step-by-step questionnaire.** It shows one section at a time (01 About them, 02 The need, 03 The room, 04 Files and notes), then one page with every answer and **Build my demo**. Each section has **Check this section**: Claude checks the answers, researches anything left blank, says what it found in the chat, and the panel shows the verdict and fills the blank fields with what research found (marked "found by research", and never over anything the salesperson typed). **Approve and continue** shows the next section; **Back** goes to the one before. Approving in the chat ("looks good") works too.
+  - The panel saves the answers to `.demo-builder/onboarding/answers.json`; Claude records each check with the new `templates/scaffold/onboard.py` in `.demo-builder/onboarding/review.json`, which the panel reads. A check written for an older press is ignored.
+  - A part-filled panel comes back where it was left in a new session.
+  - Answers research found go into `brief.researched` in project.json (field and where it came from), and the research stage builds on the onboarding checks instead of asking again.
+  - The "company or what they need" rule now stops section 02, not Build.
+- **The chat way in follows the same four sections**, each checked, researched, shown and approved before the next, then one summary to approve before the project is made.
+- **The look of the app is always the salesperson's call, on autopilot too.** After the plan's go-ahead, the new `design-direction` skill asks four look and feel questions (feel, how strongly their brand shows, how the main screen is laid out, the main device), shows **three designs** of their main screen side by side, and the demo app is built from the one they pick. New `templates/design/` (`design_options.py`: seed, build with a contrast gate, pictures, choose; `preview.html`). `tokens.py --from` applies a picked design (`chosen.json`, marked final) exactly, corners and heading face included. The prototype, the Solution Blueprint and the refine rounds keep to the picked design.
+
+### Not run here
+- `claude plugin test .`: hook modules are disabled in this environment. The pane tests were rewritten for the step-by-step form and type-check; the new pure functions were run against sample inputs. Both need a run on a real machine.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

@@ -101,9 +101,17 @@ connected system (a labelled, simulated link), never a redrawn screen.
 
 1. `python _tools/prototype/splice.py --init` copies the starter to the deliverable name and
    records it in project.json. Get the name with `python _tools/scaffold/dc.py name prototype`.
-2. `python _tools/prototype/tokens.py --from 01_Research/palette.json` maps the measured
-   palette onto the colour tokens, derives the tints and refuses anything under 4.5:1. Fix
-   and rerun until it passes. Set `--font` only through the palette's system font stack.
+2. **The picked design.** When `02_Requirements/design/chosen.json` exists (the plan stage's
+   three designs; there always is one for a project planned since it existed), theme from it:
+   `python _tools/prototype/tokens.py --from 02_Requirements/design/chosen.json`. It is the
+   design the salesperson chose, already checked: colours, top bar, corners and heading face,
+   applied exactly. Build the main role's home screen in its layout (`composition`: `overview`
+   is the numbers then the list, `worklist` a list with the detail beside it, `board` work moving
+   across its stages), and keep the same look on every screen. Never mix in another option.
+   Without a `chosen.json` (an older project), `python _tools/prototype/tokens.py --from
+   01_Research/palette.json` maps the measured palette onto the colour tokens, derives the tints
+   and refuses anything under 4.5:1. Fix and rerun until it passes. Set `--font` only through
+   the palette's system font stack.
 3. `python _tools/prototype/embed_logo.py --file "<the prototype>"` puts their logo in the brand
    mark (it does nothing when research found none). Run it again after every rebuild of the file.
 

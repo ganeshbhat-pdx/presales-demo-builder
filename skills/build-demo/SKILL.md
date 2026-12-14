@@ -166,7 +166,7 @@ The twelve steps, in order (the first, `setup`, is section 2). Each checkpoint i
 | intake | `intake` | none | carry on |
 | research | `research` | `research`: the research wall, "anything wrong or missing?" | carry on |
 | expert | `instant-expert` | `expert`: the Instant Expert pack | carry on |
-| plan | `plan` | the direction rounds and the engagement question, then `plan` (the go-ahead), then `blueprint` (the Solution Blueprint, made inside the plan stage) | carry on to the prototype |
+| plan | `plan` | the direction rounds and the engagement question, then `plan` (the go-ahead), then the look and feel questions and the **three designs** (`design-direction`: always waits for the salesperson's pick, autopilot included), then `blueprint` (the Solution Blueprint, made inside the plan stage) | carry on to the prototype |
 | prototype | `prototype` | `prototype`: the demo app, round after round | carry on to testing |
 | verify | `verify` | none; fix everything found | carry on |
 | script | `demo-script` | `script`: the run-sheet | carry on |

@@ -40,6 +40,23 @@ const PLUGIN = 'demo-builder'
 const CWD = 'C:/demos/northwind'
 const PROJECT_PATH = `${CWD}/.demo-builder/project.json`
 const STUDIO_PATH = `${CWD}/.demo-builder/studio/index.html`
+const ANSWERS_PATH = `${CWD}/.demo-builder/onboarding/answers.json`
+const REVIEW_PATH = `${CWD}/.demo-builder/onboarding/review.json`
+
+/** review.json as onboard.py writes it, one entry per section given. */
+function reviewJson(sections: Record<string, { request: string; status: string; say?: string[]; found?: object[]; approved?: boolean }>): string {
+  return JSON.stringify({
+    schema: 1,
+    sections: Object.fromEntries(
+      Object.entries(sections).map(([id, v]) => [id, { say: [], found: [], approved: false, checkedAt: '2026-10-08T09:00:00+11:00', approvedAt: null, ...v }]),
+    ),
+  })
+}
+
+/** The request id of the newest Check press, as the pane saved it. */
+function askedRequest(w: { files: Map<string, { text: string }> }): string {
+  return String(JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}').request ?? '')
+}
 const SURFACES = ['terminal', 'desktop'] as const
 const NOW = Date.UTC(2026, 9, 8, 7, 0, 0)
 const TODAY = '2026-10-08'
@@ -224,57 +241,131 @@ for (const surface of SURFACES) {
       expect(await ui.find({ type: 'Text', text: /customer's files/ })).toBeDefined()
     })
 
-    test('the one-click pane is one clean column: four sections, stacked fields, chips, one Build button', async ($, on) => {
+    test('the pane shows one section at a time: About them first, with Check this section', async ($, on) => {
       const w = world(on, [])
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(100), surface })
 
       expect(await ui.find({ type: 'Text', text: 'New demo' })).toBeDefined()
-      for (const key of ['customer', 'website', 'need', 'personName', 'personRole', 'audience', 'demoDate', 'inputsFrom', 'notes']) {
+      for (const key of ['customer', 'website']) {
         const input = await ui.find({ type: 'Input', key })
         expect(input).toBeDefined()
         // Labels sit above the field, and typing is kept as it happens: no inline label, no per-field button.
         expect(input?.props.label).toBeUndefined()
         expect(input?.props.submitLabel).toBeUndefined()
       }
-      for (const key of ['driver', 'engagement']) {
-        expect(await ui.find({ type: 'Select', key })).toBeDefined()
-      }
-      for (const key of ['companySize-1-50', 'companySize-5000+', 'users-staff', 'projectType-new-build']) {
+      for (const key of ['companySize-1-50', 'companySize-5000+']) {
         expect(await ui.find({ type: 'Button', key })).toBeDefined()
       }
-      for (const title of ['About them', 'The need', 'The room', 'Files and notes']) {
+      // Only section 1 shows: the later fields wait until it is checked and approved.
+      for (const key of ['need', 'personName', 'inputsFrom', 'notes']) {
+        expect(await ui.find({ type: 'Input', key })).toBeUndefined()
+      }
+      expect(await ui.find({ type: 'Select', key: 'driver' })).toBeUndefined()
+      // The steps across the top name all four sections and the build.
+      for (const title of ['About them', 'The need', 'The room', 'Files and notes', 'Build']) {
         expect(await ui.find({ type: 'Text', text: new RegExp(title) })).toBeDefined()
       }
-      expect((await ui.find({ type: 'Button', key: 'create' }))?.text).toContain('Build my demo')
-      // No toggles on the one-click form: extras are all on, and anything can be changed by asking.
-      expect(await ui.find({ type: 'Button', key: 'toggle-instantExpert' })).toBeUndefined()
+      expect((await ui.find({ type: 'Button', key: 'check' }))?.text).toContain('Check this section')
+      expect(await ui.find({ type: 'Button', key: 'approve' })).toBeUndefined()
+      expect(await ui.find({ type: 'Button', key: 'create' })).toBeUndefined()
+      expect(await ui.find({ type: 'Button', key: 'back' })).toBeUndefined()
 
-      // Nothing at all: one plain sentence, nothing written.
-      await ui.press({ key: 'create' })
-      expect(await ui.find({ type: 'Text', text: /Add the company, or a line on what they need/ })).toBeDefined()
-      expect(w.files.size).toBe(0)
+      // Check with nothing typed is fine for section 1: the answers are saved and Claude is asked.
+      await ui.press({ key: 'check' })
+      expect(w.files.has(ANSWERS_PATH)).toBe(true)
+      expect(JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}')).toMatchObject({ asked: 'about', approved: [] })
+      expect(w.submitted).toEqual(['Check section 1 of my new demo: About them'])
+      expect(w.notes().at(-1)).toContain('demo-builder:new-demo')
+      expect(w.notes().at(-1)).toContain('check about')
+      expect(await ui.find({ type: 'Text', text: /Checking this section/ })).toBeDefined()
+      expect(w.files.has(PROJECT_PATH)).toBe(false)
     })
 
-    test('filling the pane and pressing Create writes project.json once and submits once', async ($, on) => {
+    test('a review for an older Check press is ignored', async ($, on) => {
+      const w = world(on, [])
+
+      await $.session.start({ cwd: CWD, surface, isInteractive: true })
+      const ui = await $.ui.mount({ ...pane(100), surface })
+
+      await ui.press({ key: 'check' })
+      w.files.set(REVIEW_PATH, { text: reviewJson({ about: { request: 'about-old', status: 'ok' } }), mtimeMs: w.tick() })
+      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
+
+      expect(await ui.find({ type: 'Text', text: /Checking this section/ })).toBeDefined()
+      expect(await ui.find({ type: 'Button', key: 'approve' })).toBeUndefined()
+    })
+
+    test('each section is checked, its blanks filled by research, approved, then the next shows; Build makes the project once', async ($, on) => {
       const w = world(on, [])
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(90), surface })
 
+      // 01 About them: the company typed, the website and size left for research.
       await ui.input({ key: 'customer', text: 'Northwind Logistics', kind: 'change' })
-      await ui.input({ key: 'website', text: 'northwind.example' })
+      await ui.press({ key: 'check' })
+      w.files.set(REVIEW_PATH, {
+        text: reviewJson({
+          about: {
+            request: askedRequest(w),
+            status: 'ok',
+            say: ['Northwind Logistics is the freight firm at northwind.example.'],
+            found: [
+              { field: 'website', value: 'northwind.example', why: 'their official site' },
+              { field: 'companySize', value: '1001-5000', why: 'about 1,800 staff on their careers page' },
+              { field: 'customer', value: 'Someone Else', why: 'must never replace what was typed' },
+            ],
+          },
+        }),
+        mtimeMs: w.tick(),
+      })
+      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
+
+      expect(await ui.find({ type: 'Text', text: /Looks right/ })).toBeDefined()
+      expect((await ui.find({ type: 'Input', key: 'website' }))?.props.value).toBe('northwind.example')
+      expect((await ui.find({ type: 'Input', key: 'customer' }))?.props.value).toBe('Northwind Logistics')
+      expect((await ui.find({ type: 'Button', key: 'companySize-1001-5000' }))?.text).toContain('✓')
+      expect(await ui.find({ type: 'Text', text: /found by research/ })).toBeDefined()
+
+      await ui.press({ key: 'approve' })
+
+      // 02 The need: section 1 is ticked, section 2 shows, Back is offered.
+      expect(await ui.find({ type: 'Input', key: 'customer' })).toBeUndefined()
+      expect(await ui.find({ type: 'Input', key: 'need' })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /✓ 1 About them/ })).toBeDefined()
+      expect(await ui.find({ type: 'Button', key: 'back' })).toBeDefined()
       await ui.input({ key: 'need', text: 'a dispatch board for their depots', kind: 'change' })
-      await ui.input({ key: 'audience', text: 'Head of Operations, dispatch leads', kind: 'change' })
       await ui.select({ key: 'driver', value: 'legacy' })
-      await ui.press({ key: 'companySize-1001-5000' })
       await ui.press({ key: 'users-customers' })
       await ui.press({ key: 'users-staff' }) // a second chip replaces the first
       await ui.press({ key: 'projectType-modernisation' })
-
       // Typed text survives the redraws the picks caused.
-      expect((await ui.find({ type: 'Input', key: 'customer' }))?.props.value).toBe('Northwind Logistics')
+      expect((await ui.find({ type: 'Input', key: 'need' }))?.props.value).toBe('a dispatch board for their depots')
+      await ui.press({ key: 'check' })
+      w.files.set(REVIEW_PATH, { text: reviewJson({ need: { request: askedRequest(w), status: 'ok' } }), mtimeMs: w.tick() })
+      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't2', reason: 'answer' })
+      await ui.press({ key: 'approve' })
+
+      // 03 The room: approved in the chat instead (onboard.py approve room), so the pane moves on by itself.
+      await ui.input({ key: 'audience', text: 'Head of Operations, dispatch leads', kind: 'change' })
+      await ui.press({ key: 'check' })
+      w.files.set(REVIEW_PATH, { text: reviewJson({ room: { request: askedRequest(w), status: 'ok', approved: true } }), mtimeMs: w.tick() })
+      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't3', reason: 'answer' })
+
+      // 04 Files and notes, then the review with everything on one page.
+      expect(await ui.find({ type: 'Input', key: 'inputsFrom' })).toBeDefined()
+      await ui.press({ key: 'check' })
+      w.files.set(REVIEW_PATH, { text: reviewJson({ files: { request: askedRequest(w), status: 'ok' } }), mtimeMs: w.tick() })
+      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't4', reason: 'answer' })
+      await ui.press({ key: 'approve' })
+
+      expect(await ui.find({ type: 'Text', text: /Ready to build/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /\(found\)/ })).toBeDefined()
+      expect((await ui.find({ type: 'Button', key: 'create' }))?.text).toContain('Build my demo')
+      expect(JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}').approved).toEqual(['about', 'need', 'room', 'files'])
+      expect(w.files.has(PROJECT_PATH)).toBe(false)
 
       await ui.press({ key: 'create' })
       await ui.press({ key: 'create' }) // a double press
@@ -295,7 +386,13 @@ for (const surface of SURFACES) {
         demoDate: null,
         audience: 'Head of Operations, dispatch leads',
         notes: '',
-        brief: { need: 'a dispatch board for their depots', driver: 'legacy', companySize: '1001-5000', users: 'staff' },
+        brief: {
+          need: 'a dispatch board for their depots',
+          driver: 'legacy',
+          companySize: '1001-5000',
+          users: 'staff',
+          researched: { website: 'their official site', companySize: 'about 1,800 staff on their careers page' },
+        },
         infer: { projectType: false, releaseModel: true },
         mode: 'autopilot',
         consents: { webResearch: true, neuralVoice: false },
@@ -320,9 +417,15 @@ for (const surface of SURFACES) {
       expect(w.closed).toContain(PANE_ID)
       expect(w.toasts.some(text => text.startsWith('Building the Northwind Logistics demo'))).toBe(true)
       expect(w.toasts).toContain('Your demo project is already being set up.')
-      expect(w.submitted).toEqual(['Set up my new demo for Northwind Logistics (Northwind Logistics demo) and start building it.'])
-      expect(w.notes()).toHaveLength(1)
-      expect(w.notes()[0]).toContain('Run /demo-builder:build-demo now')
+      expect(w.submitted).toEqual([
+        'Check section 1 of my new demo: About them',
+        'Check section 2 of my new demo: The need',
+        'Check section 3 of my new demo: The room',
+        'Check section 4 of my new demo: Files and notes',
+        'Set up my new demo for Northwind Logistics (Northwind Logistics demo) and start building it.',
+      ])
+      expect(w.notes()).toHaveLength(5)
+      expect(w.notes()[4]).toContain('Run /demo-builder:build-demo now')
 
       // The band is now the progress strip: every stage counts.
       const rail = await $.ui.mount({ ...band(140), surface })
@@ -336,7 +439,7 @@ for (const surface of SURFACES) {
       const mtime = w.files.get(PROJECT_PATH)?.mtimeMs
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       expect(w.files.get(PROJECT_PATH)?.mtimeMs).toBe(mtime)
-      expect(w.submitted).toHaveLength(1)
+      expect(w.submitted).toHaveLength(5)
       expect(w.opened).toEqual([PANE_ID])
     })
 

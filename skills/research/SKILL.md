@@ -67,7 +67,11 @@ format and every `board` command are in `references/board.md`.
 1. `dc stage research doing`
 2. Read `.demo-builder/feedback.md`, `.demo-builder/project.json` (customer, project, appName,
    website, projectType, audience, consents, engagement) and `01_Research/input-digests.md`.
-   If there is no input digest, run the intake skill first.
+   If there is no input digest, run the intake skill first. Read
+   `.demo-builder/onboarding/review.json` and `brief.researched` in project.json when they
+   exist: what the onboarding checks already found and the salesperson approved. Build on it
+   (cite it properly on the board), never ask it again, and flag on the board anything the
+   research now contradicts.
 3. Note in three lines for the briefs: what the app does, its kind (for example "a dispatch
    board for a freight operator") and the industry. For a new build, note how the work is done
    today without it. Then `board --category "<the kind, plural: dispatch boards for freight operators>"`.

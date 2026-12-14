@@ -30,6 +30,7 @@ import type {
   DemoFinding,
   DemoFolderKind,
   DemoForm,
+  DemoFound,
   DemoLens,
   DemoLensStatus,
   DemoMode,
@@ -43,9 +44,12 @@ import type {
   DemoReleaseModel,
   DemoResearch,
   DemoResearchCounts,
+  DemoSectionCheck,
+  DemoSectionId,
   DemoStage,
   DemoStageStatus,
   DemoTheme,
+  DemoWizard,
 } from '../types'
 
 // ------------------------------------------------------------------ contract
@@ -112,6 +116,7 @@ export const EMPTY_FORM: DemoForm = {
   notes: '',
   autopilot: true,
   inputsFrom: '',
+  researched: {},
   error: null,
 }
 
@@ -239,6 +244,7 @@ export const CONTINUE_PROMPT = 'Continue building my demo'
 export const STATUS_PROMPT = 'Where is my demo up to?'
 export const STUDIO_PROMPT = 'Open my demo studio'
 const CREATE_LEAD = 'Set up my new demo for '
+const CHECK_LEAD = 'Check section '
 
 export const STUDIO_PAGE = '.demo-builder/studio/index.html'
 
@@ -313,6 +319,21 @@ export function noteFor(text: string, loop: RefineAbout | null = null): PromptNo
         'finish only the step in hand and check it as usual, then stop. Start no new stage, open no new checkpoint or refine loop, and do ' +
         'not carry on by yourself. If the work has already stopped, start nothing new. Then say in one plain line where the demo is up to ' +
         'and that Continue picks it up from there.',
+    }
+  }
+
+  const asked = sectionOfPrompt(text)
+
+  if (asked !== null) {
+    const section = SECTIONS.find(spec => spec.id === asked)
+
+    return {
+      fallback: `/demo-builder:new-demo check ${asked}`,
+      note:
+        `The person pressed Check this section on the Demo Builder New demo panel, for section ${section?.step ?? ''} (${section?.title ?? asked}). ` +
+        `The panel saved every answer so far to ${ONBOARD_DIR}/answers.json. Use the Skill tool with demo-builder:new-demo and args "check ${asked}", ` +
+        'and follow its part "Checking a section from the panel": check only this section, research what was left blank, say it in plain text, ' +
+        'and record the result so the panel can show it. Do not create the project and do not ask the other sections. The person approves in the panel.',
     }
   }
 
@@ -638,6 +659,305 @@ export function engagementOf(choice: DemoEngagementChoice): Record<string, unkno
   }
 }
 
+
+// ------------------------------------------------- the step-by-step form (v1.5)
+//
+// The New demo pane shows one section at a time. Check this section saves the
+// answers to .demo-builder/onboarding/answers.json and asks Claude (the
+// new-demo skill, args "check <section>") to check it and research what was
+// left blank. Claude says what it found in the chat and records it with
+// onboard.py in .demo-builder/onboarding/review.json, which the pane reads:
+// found answers fill the blank fields, and the person approves in the pane
+// (or in the chat, which onboard.py records the same way). Approved, the next
+// section shows; after the fourth comes one review and Build my demo.
+
+export const ONBOARD_DIR = '.demo-builder/onboarding'
+export const answersPathOf = (cwd: string): string => joinPath(cwd, ONBOARD_DIR, 'answers.json')
+export const reviewPathOf = (cwd: string): string => joinPath(cwd, ONBOARD_DIR, 'review.json')
+
+/** The four sections in order, with the form fields each one holds (onboard.py keeps the same lists). */
+export const SECTIONS: ReadonlyArray<{ id: DemoSectionId; step: string; title: string; fields: readonly string[] }> = [
+  { id: 'about', step: '01', title: 'About them', fields: ['customer', 'website', 'companySize'] },
+  { id: 'need', step: '02', title: 'The need', fields: ['need', 'driver', 'engagement', 'projectType', 'existingSystem', 'users'] },
+  { id: 'room', step: '03', title: 'The room', fields: ['personName', 'personRole', 'audience', 'demoDate'] },
+  { id: 'files', step: '04', title: 'Files and notes', fields: ['inputsFrom', 'notes'] },
+]
+
+/** The step after the last section: everything on one page, then Build. */
+export const REVIEW_STEP = SECTIONS.length
+
+const EMPTY_CHECK: DemoSectionCheck = { phase: 'editing', request: null, status: null, say: [], found: [] }
+
+export const EMPTY_WIZARD: DemoWizard = {
+  step: 0,
+  sections: { about: EMPTY_CHECK, need: EMPTY_CHECK, room: EMPTY_CHECK, files: EMPTY_CHECK },
+  reviewStamp: '',
+}
+
+/** The step-by-step form's state; declared here, after its empty value, so module load finds it. */
+const wizardAtom = atom({ plugin: 'demo-builder', key: 'wizard' } as const, EMPTY_WIZARD)
+
+const isSectionId = (value: unknown): value is DemoSectionId => SECTIONS.some(spec => spec.id === value)
+
+/** The words the Check button submits for a section, e.g. "Check section 1 of my new demo: About them". */
+export function checkPrompt(id: DemoSectionId): string {
+  const index = SECTIONS.findIndex(spec => spec.id === id)
+
+  return `${CHECK_LEAD}${index + 1} of my new demo: ${SECTIONS[index]?.title ?? id}`
+}
+
+/** The section a check prompt asks about, or null for any other text. */
+export function sectionOfPrompt(text: string): DemoSectionId | null {
+  const match = /^Check section (\d) of my new demo\b/.exec(text)
+
+  return match === null ? null : (SECTIONS[Number(match[1]) - 1]?.id ?? null)
+}
+
+/** The fields research may fill when they were left blank, and the label each shows. */
+export const FOUNDABLE: Record<string, string> = {
+  customer: 'Company',
+  website: 'Website',
+  companySize: 'Size',
+  need: 'What they need',
+  driver: 'Why now',
+  engagement: 'Platform',
+  projectType: 'Starting point',
+  existingSystem: 'Adds to',
+  users: 'Used by',
+  personRole: 'Their position',
+  audience: 'Also in the room',
+}
+
+/** A found value made safe for its field, or null when it is not a value the field can hold. */
+export function cleanFound(field: string, value: unknown): string | null {
+  if (typeof value !== 'string' || !(field in FOUNDABLE)) {
+    return null
+  }
+
+  const text = cleanText(value, field === 'need' || field === 'audience' ? 300 : 120)
+
+  if (text === '') {
+    return null
+  }
+
+  switch (field) {
+    case 'website': {
+      const site = normaliseWebsite(text)
+
+      return site === null || site === '' ? null : site.replace(/^https:\/\//, '')
+    }
+    case 'companySize':
+      return isOption(COMPANY_SIZES, text) ? text : null
+    case 'driver':
+      return isOption(DRIVERS, text) ? text : null
+    case 'users':
+      return isOption(USER_GROUPS, text) ? text : null
+    case 'engagement':
+      return isEngagementChoice(text) && text !== 'unsure' ? text : null
+    case 'projectType':
+      return isProjectChoice(text) && text !== 'unsure' ? text : null
+    default:
+      return text
+  }
+}
+
+/** Whether a field was left for me to work out: empty text, "Not sure", or no chip pressed. */
+export function isBlank(form: DemoForm, field: string): boolean {
+  const value = (form as unknown as Record<string, unknown>)[field]
+
+  if (field === 'projectType' || field === 'engagement') {
+    return value === 'unsure'
+  }
+
+  return typeof value !== 'string' || cleanText(value) === ''
+}
+
+/** How a field's value reads on the pane: a pick's label, or the text itself. */
+export function shownValue(field: string, value: string): string {
+  const lists: Record<string, ReadonlyArray<{ value: string; label: string }>> = {
+    companySize: COMPANY_SIZES,
+    driver: DRIVERS,
+    users: USER_GROUPS,
+    engagement: ENGAGEMENTS,
+    projectType: PROJECT_TYPES,
+  }
+  const list = lists[field]
+
+  return list === undefined ? value : (list.find(option => option.value === value)?.label ?? value)
+}
+
+/** Fills the blank fields with what the check found; fields the person filled always win. */
+export function applyFound(form: DemoForm, found: readonly DemoFound[]): { form: DemoForm; filled: string[] } {
+  const next: Record<string, unknown> = { ...form, researched: { ...form.researched } }
+  const filled: string[] = []
+
+  for (const item of found) {
+    const value = cleanFound(item.field, item.value)
+
+    if (value === null || !isBlank(next as unknown as DemoForm, item.field)) {
+      continue
+    }
+
+    next[item.field] = value
+    ;(next.researched as Record<string, string>)[item.field] = cleanText(item.why, 160) || 'found by research'
+    filled.push(item.field)
+  }
+
+  // "Adds to what they already have" needs its note: a found product it extends brings the type with it.
+  if (filled.includes('existingSystem') && next.projectType === 'unsure') {
+    next.projectType = 'extension'
+  }
+
+  return { form: next as unknown as DemoForm, filled }
+}
+
+/** The plain sentence that stops a section's check, or null when it can go to Claude. */
+export function sectionProblem(form: DemoForm, id: DemoSectionId, today = ''): string | null {
+  if (id === 'about' && normaliseWebsite(form.website) === null) {
+    return 'That website does not look right. Try something like northwind.com.au, or leave it empty.'
+  }
+
+  if (id === 'need' && cleanText(form.customer) === '' && cleanText(form.need) === '') {
+    return 'Add a line on what they need, or go back and add the company. I need one of the two to go on.'
+  }
+
+  if (id === 'room') {
+    const date = parseDemoDate(form.demoDate)
+
+    if (date === null) {
+      return 'I could not read the demo date. Try 20 October 2026 or 2026-10-20, or leave it empty.'
+    }
+
+    if (date !== '' && today !== '' && daysUntil(date, today) < 0) {
+      return 'The demo date has already passed. Check the year, or leave it empty.'
+    }
+  }
+
+  return null
+}
+
+/** What the pane saves for Claude at each Check and Approve: every answer, which section is asked, which are approved. */
+export function answersFile(form: DemoForm, wizard: DemoWizard, asked: DemoSectionId | null, request: string | null, at: string): Record<string, unknown> {
+  const answers: Record<string, string> = {}
+  const blank: string[] = []
+
+  for (const spec of SECTIONS) {
+    for (const field of spec.fields) {
+      const value = (form as unknown as Record<string, unknown>)[field]
+      answers[field] = typeof value === 'string' ? cleanText(value, field === 'notes' ? 2000 : 300) : ''
+
+      if (isBlank(form, field)) {
+        blank.push(field)
+      }
+    }
+  }
+
+  return {
+    schema: 1,
+    at,
+    asked,
+    request,
+    sections: SECTIONS.map(spec => ({ id: spec.id, title: spec.title, fields: spec.fields, phase: wizard.sections[spec.id].phase })),
+    approved: SECTIONS.filter(spec => wizard.sections[spec.id].phase === 'approved').map(spec => spec.id),
+    answers,
+    blank,
+    researched: form.researched,
+    webResearch: form.webResearch,
+  }
+}
+
+/**
+ * review.json as the pane uses it: per section, the check written for the
+ * newest Check press (an older one is ignored) and whether it was approved
+ * in the chat. Unknown sections, fields and values are dropped.
+ */
+export function readReview(raw: unknown): Partial<Record<DemoSectionId, { request: string; status: 'ok' | 'attention'; say: string[]; found: DemoFound[]; approved: boolean }>> {
+  const out: Partial<Record<DemoSectionId, { request: string; status: 'ok' | 'attention'; say: string[]; found: DemoFound[]; approved: boolean }>> = {}
+  const sections = isRecord(raw) && isRecord(raw.sections) ? raw.sections : {}
+
+  for (const [id, value] of Object.entries(sections)) {
+    if (!isSectionId(id) || !isRecord(value)) {
+      continue
+    }
+
+    const say = Array.isArray(value.say) ? value.say.map(line => cleanText(line, 200)).filter(line => line !== '').slice(0, 4) : []
+    const found: DemoFound[] = []
+
+    for (const item of Array.isArray(value.found) ? value.found : []) {
+      if (!isRecord(item) || typeof item.field !== 'string') {
+        continue
+      }
+
+      const clean = cleanFound(item.field, item.value)
+
+      if (clean !== null) {
+        found.push({ field: item.field, value: clean, why: cleanText(item.why, 160) })
+      }
+    }
+
+    out[id] = {
+      request: typeof value.request === 'string' ? value.request : '',
+      status: value.status === 'attention' ? 'attention' : 'ok',
+      say,
+      found,
+      approved: value.approved === true,
+    }
+  }
+
+  return out
+}
+
+/**
+ * The wizard after review.json was read: a check for the newest press moves
+ * its section to checked (its found answers go to the caller to fill in); an
+ * approval made in the chat approves it and, when it is the section showing,
+ * moves the pane on.
+ */
+export function mergeReview(
+  wizard: DemoWizard,
+  review: ReturnType<typeof readReview>,
+  stamp: string,
+): { wizard: DemoWizard; found: DemoFound[]; advanced: boolean } {
+  const sections = { ...wizard.sections }
+  let found: DemoFound[] = []
+  let step = wizard.step
+
+  for (const spec of SECTIONS) {
+    const got = review[spec.id]
+    const now = sections[spec.id]
+
+    if (got === undefined || now.request === null || got.request !== now.request) {
+      continue
+    }
+
+    const checked: DemoSectionCheck =
+      now.phase === 'checking' ? { ...now, phase: 'checked', status: got.status, say: got.say, found: got.found } : now
+
+    if (now.phase === 'checking') {
+      found = [...found, ...got.found]
+    }
+
+    if (got.approved && checked.phase !== 'approved') {
+      sections[spec.id] = { ...checked, phase: 'approved' }
+
+      if (step === SECTIONS.indexOf(spec)) {
+        step += 1
+      }
+    } else {
+      sections[spec.id] = checked
+    }
+  }
+
+  return { wizard: { step, sections, reviewStamp: stamp }, found, advanced: step !== wizard.step }
+}
+
+/** The first field a section's cursor lands on, or the Build button on the review. */
+export function firstKeyOf(step: number): string {
+  const spec = SECTIONS[step]
+
+  return spec === undefined ? 'create' : (spec.fields[0] ?? 'check')
+}
+
 // ---------------------------------------------------------- project.json
 
 /** The initial .demo-builder/project.json, field for field as DESIGN.md section 3. */
@@ -692,6 +1012,8 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
       ...(cleanText(form.personName, 120) !== '' || cleanText(form.personRole, 120) !== ''
         ? { presentingTo: { name: cleanText(form.personName, 120), role: cleanText(form.personRole, 120) } }
         : {}),
+      // Answers the section checks found by research for fields left blank (field: where it came from).
+      ...(Object.keys(form.researched ?? {}).length > 0 ? { researched: { ...form.researched } } : {}),
     },
     // Left for intake and the plan to work out and log as autopilot decisions.
     infer: { projectType: form.projectType === 'unsure', releaseModel: true },
@@ -2512,6 +2834,12 @@ export type PaneActions = {
   enter: (field: TextField) => (value: string) => void
   pick: (field: PickField) => (value: string) => void
   toggle: (field: Toggle) => () => void
+  /** Check this section: save the answers and ask Claude to check and research it. */
+  check: () => void
+  /** Approve this section and show the next (or the review after the fourth). */
+  approve: () => void
+  /** Back to the section before, to change an answer. */
+  back: () => void
   create: () => void
   close: () => void
 }
@@ -2531,8 +2859,7 @@ const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = 
   notes: { label: 'Notes', placeholder: 'anything else you heard' },
 }
 
-/** The short words a chip shows: the scale and the pick rows stay on one line at a normal pane width. */
-/** The pane's text fields in the order they are drawn, for Enter to move through. */
+/** The pane's text fields in the order they are drawn, for Enter to move through within a section. */
 const PANE_ORDER: readonly string[] = ['customer', 'website', 'need', 'existingSystem', 'personName', 'personRole', 'audience', 'demoDate', 'inputsFrom', 'notes']
 
 const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
@@ -2542,17 +2869,21 @@ const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
 }
 
 /**
- * The New demo pane (v1.2): one clean column of four quiet sections, each
- * label stacked over its control, no per-field buttons (typing is kept as it
- * happens), chips and a size scale where a dropdown would hide the choice,
- * and one strong Build button. Every field is optional.
+ * The New demo pane (v1.5): the same four quiet sections, now one at a time.
+ * Each section is checked by Claude (who researches what was left blank and
+ * says so in the chat) and approved before the next one shows; after the
+ * fourth comes one review of everything, then Build my demo. Every field is
+ * still optional.
  */
-function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: string, actions: PaneActions): RenderElement {
+function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, columns: number, _today: string, actions: PaneActions): RenderElement {
   const { Box, Text, Button, Input, Select } = kit
   const width = Math.max(30, columns)
   const inner = Math.max(24, width - 6)
   const twoUp = inner >= 64
   const half = Math.floor((inner - 3) / 2)
+  const step = Math.min(Math.max(0, wizard.step), REVIEW_STEP)
+  const spec = SECTIONS[step]
+  const check = spec === undefined ? null : wizard.sections[spec.id]
 
   const label = (text: string, hint?: string): RenderElement => (
     <Text wrap="truncate-end">
@@ -2560,9 +2891,11 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
       {hint !== undefined && inner >= 44 ? <Text dimColor>{`  ${hint}`}</Text> : null}
     </Text>
   )
+  // A field the check filled in says so beside its label, so the person can see and change it.
+  const foundHint = (key: string, hint?: string): string | undefined => (form.researched[key] !== undefined ? 'found by research, change it if wrong' : hint)
   const field = (key: TextField, opts: { autoFocus?: boolean; rows?: number; hint?: string } = {}): RenderElement => (
     <Box key={`f-${key}`} flexDirection="column">
-      {label(FIELD_LABELS[key].label, opts.hint)}
+      {label(FIELD_LABELS[key].label, foundHint(key, opts.hint))}
       <Input
         key={key}
         placeholder={FIELD_LABELS[key].placeholder}
@@ -2576,7 +2909,7 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
   )
   const dropdown = (key: PickField, name: string, options: ReadonlyArray<{ value: string; label: string }>): RenderElement => (
     <Box key={`f-${key}`} flexDirection="column">
-      {label(name)}
+      {label(name, foundHint(key))}
       <Select key={key} value={form[key]} options={options.map(o => ({ value: o.value, label: o.label }))} onSelect={actions.pick(key)} />
     </Box>
   )
@@ -2586,7 +2919,7 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
 
     return (
       <Box key={`f-${key}`} flexDirection="column">
-        {label(name, hint)}
+        {label(name, foundHint(key, hint))}
         <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={0}>
           {Object.entries(words).map(([value, word]) => {
             const on = form[key] === value
@@ -2616,15 +2949,160 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
         {right}
       </Box>
     )
-  const section = (key: string, step: string, title: string, children: RenderElement[]): RenderElement => (
+  const section = (key: string, stepWord: string, title: string, children: RenderElement[]): RenderElement => (
     <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={2} paddingY={1} rowGap={1} width={width}>
       <Text>
-        <Text color={BRAND} bold>{step}</Text>
+        <Text color={BRAND} bold>{stepWord}</Text>
         <Text bold>{`  ${title}`}</Text>
       </Text>
       {children}
     </Box>
   )
+
+  // The steps across the top: done ones ticked, the one showing bold, the rest quiet.
+  const stepsRow = (
+    <Box key="steps" flexDirection="row" flexWrap="wrap" columnGap={2} paddingX={1}>
+      {[...SECTIONS.map((item, index) => ({ key: item.id, word: `${index + 1} ${item.title}`, done: wizard.sections[item.id].phase === 'approved' })), { key: 'review', word: 'Build', done: false }].map(
+        (item, index) => (
+          <Text key={`step-${item.key}`} wrap="truncate-end" {...(index === step ? { bold: true, color: BRAND } : item.done ? {} : { dimColor: true })}>
+            {item.done ? `✓ ${item.word}` : item.word}
+          </Text>
+        ),
+      )}
+    </Box>
+  )
+
+  const sectionBody = (id: string): RenderElement[] => {
+    switch (id) {
+      case 'about':
+        return [pair(field('customer', { autoFocus: true }), field('website')), chips('companySize', 'Size', 'staff, leave blank to look it up')]
+      case 'need':
+        return [
+          field('need', { rows: 2, autoFocus: true }),
+          pair(dropdown('driver', 'Why now', DRIVERS), dropdown('engagement', 'Platform', ENGAGEMENTS)),
+          chips('projectType', 'Starting point', 'blank: I work it out'),
+          ...(form.projectType === 'extension' ? [field('existingSystem', { hint: 'what this builds on' })] : []),
+          chips('users', 'Used by', 'blank: I work it out'),
+        ]
+      case 'room':
+        return [
+          pair(field('personName', { hint: 'kept private', autoFocus: true }), field('personRole')),
+          pair(field('audience', { hint: 'roles' }), field('demoDate')),
+          <Text key="room-note" dimColor wrap="wrap">
+            A client reviewer plays this person during the build, from their public professional profile only.
+          </Text>,
+        ]
+      default:
+        return [field('inputsFrom', { hint: 'copied, never changed', autoFocus: true }), field('notes', { rows: 3 })]
+    }
+  }
+
+  // What the check said, under the section: a verdict, Claude's few lines, and what research filled in.
+  const checkView = (state: DemoSectionCheck): RenderElement | null => {
+    if (state.phase === 'checking') {
+      return (
+        <Box key="check-view" flexDirection="column" paddingX={1}>
+          <Text color={BRAND} wrap="wrap">Checking this section and looking up anything left blank. Read along in the chat.</Text>
+        </Box>
+      )
+    }
+
+    if (state.phase === 'editing' || state.status === null) {
+      return null
+    }
+
+    return (
+      <Box key="check-view" flexDirection="column" paddingX={1} rowGap={0}>
+        {state.status === 'ok' ? (
+          <Text color="success" bold wrap="wrap">✓ Looks right.</Text>
+        ) : (
+          <Text color="warning" bold wrap="wrap">! Worth a look before you approve.</Text>
+        )}
+        {state.say.map((line, index) => (
+          <Text key={`say-${index}`} wrap="wrap">{`  ${line}`}</Text>
+        ))}
+        {state.found.length > 0 ? (
+          <Text dimColor wrap="wrap">
+            {`  Filled in from research: ${state.found.map(item => `${FOUNDABLE[item.field] ?? item.field} (${shownValue(item.field, item.value)})`).join(', ')}. Change any of them above.`}
+          </Text>
+        ) : null}
+      </Box>
+    )
+  }
+
+  // The last step: every answer on one page, what research found marked, then Build.
+  const reviewRows = (): RenderElement[] =>
+    SECTIONS.map(item => (
+      <Box key={`rv-${item.id}`} flexDirection="column">
+        <Text>
+          <Text color={BRAND} bold>{item.step}</Text>
+          <Text bold>{`  ${item.title}`}</Text>
+        </Text>
+        {item.fields
+          .filter(key => !(key === 'existingSystem' && form.projectType !== 'extension'))
+          .map(key => {
+            const raw = (form as unknown as Record<string, unknown>)[key]
+            const value = typeof raw === 'string' ? raw : ''
+            const name = FIELD_LABELS[key as TextField]?.label ?? FOUNDABLE[key] ?? key
+            const shown = isBlank(form, key) ? 'I work it out' : shownValue(key, cleanText(value, 80))
+            const mark = form.researched[key] !== undefined ? '  (found)' : ''
+
+            return (
+              <Text key={`rv-${key}`} wrap="truncate-end">
+                <Text dimColor>{`  ${name}: `}</Text>
+                <Text>{shown}</Text>
+                <Text dimColor>{mark}</Text>
+              </Text>
+            )
+          })}
+      </Box>
+    ))
+
+  const buttons = (): RenderElement => {
+    const back = step > 0 ? [<Button key="back" plain label="← Back" onPress={actions.back} />] : []
+    const notNow = <Button key="close" role="dismiss" plain dimColor label="Not now" onPress={actions.close} />
+
+    if (spec === undefined || check === null) {
+      return (
+        <Box flexDirection="row" columnGap={2} alignItems="center">
+          <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
+          {back}
+          {notNow}
+        </Box>
+      )
+    }
+
+    if (check.phase === 'checked' || check.phase === 'approved') {
+      return (
+        <Box flexDirection="row" columnGap={2} alignItems="center" flexWrap="wrap">
+          <Button key="approve" variant="primary" label={check.phase === 'approved' ? 'Continue  →' : 'Approve and continue  →'} onPress={actions.approve} />
+          <Button key="check" label="Check again" onPress={actions.check} />
+          {back}
+          {notNow}
+        </Box>
+      )
+    }
+
+    return (
+      <Box flexDirection="row" columnGap={2} alignItems="center" flexWrap="wrap">
+        <Button
+          key="check"
+          {...(check.phase === 'editing' && { variant: 'primary' as const })}
+          label={check.phase === 'checking' ? 'Check again' : 'Check this section  →'}
+          onPress={actions.check}
+        />
+        {back}
+        {notNow}
+      </Box>
+    )
+  }
+
+  const footer =
+    spec === undefined
+      ? 'Approve and make: research, demo app, client pitch, script, Instant Expert, BRD and sizing. I stop to show you three designs before the app is built.'
+      : check?.phase === 'checked'
+        ? 'Approve here, or tell me in the chat what to change.'
+        : 'Fill in what you know. I check it, look up anything left blank, and you approve before the next section.'
 
   return (
     <Box flexDirection="column" width={width} rowGap={1}>
@@ -2634,31 +3112,20 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
           PhoenixDX Demo Builder
         </Text>
         <Text bold>New demo</Text>
-        <Text dimColor wrap="wrap">Fill in only what you know. I research the rest, then build the whole presales pack.</Text>
       </Box>
 
-      {section('s-them', '01', 'About them', [
-        pair(field('customer', { autoFocus: true }), field('website')),
-        chips('companySize', 'Size', 'staff, leave blank to look it up'),
-      ])}
+      {stepsRow}
 
-      {section('s-need', '02', 'The need', [
-        field('need', { rows: 2 }),
-        pair(dropdown('driver', 'Why now', DRIVERS), dropdown('engagement', 'Platform', ENGAGEMENTS)),
-        chips('projectType', 'Starting point', 'blank: I work it out'),
-        ...(form.projectType === 'extension' ? [field('existingSystem', { hint: 'what this builds on' })] : []),
-        chips('users', 'Used by', 'blank: I work it out'),
-      ])}
+      {spec === undefined
+        ? section('s-review', '05', 'Ready to build', [
+            <Text key="rv-lead" dimColor wrap="wrap">
+              Everything you approved, with what research found marked. Go back to change anything.
+            </Text>,
+            ...reviewRows(),
+          ])
+        : section(`s-${spec.id}`, spec.step, spec.title, sectionBody(spec.id))}
 
-      {section('s-room', '03', 'The room', [
-        pair(field('personName', { hint: 'kept private' }), field('personRole')),
-        pair(field('audience', { hint: 'roles' }), field('demoDate')),
-        <Text key="room-note" dimColor wrap="wrap">
-          A client reviewer plays this person during the build, from their public professional profile only.
-        </Text>,
-      ])}
-
-      {section('s-files', '04', 'Files and notes', [field('inputsFrom', { hint: 'copied, never changed' }), field('notes', { rows: 3 })])}
+      {check !== null ? checkView(check) : null}
 
       {form.error !== null ? (
         <Box paddingX={1}>
@@ -2667,11 +3134,8 @@ function onboardingPane(kit: FormKit, form: DemoForm, columns: number, _today: s
       ) : null}
 
       <Box flexDirection="column" rowGap={0} paddingX={1} marginTop={1}>
-        <Box flexDirection="row" columnGap={2} alignItems="center">
-          <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
-          <Button key="close" role="dismiss" plain dimColor label="Not now" onPress={actions.close} />
-        </Box>
-        <Text dimColor wrap="wrap">Research, demo app, client pitch, script, Instant Expert, BRD and sizing. On autopilot.</Text>
+        {buttons()}
+        <Text dimColor wrap="wrap">{footer}</Text>
       </Box>
     </Box>
   )
@@ -3412,8 +3876,12 @@ async function enterInto($: Dollar, field: TextField, value: string): Promise<vo
     await settleForm($, form => ({ ...form, [field]: value, error: null }))
   }
 
-  // Enter moves down the pane's text fields in the order they are drawn; the last one lands on Build.
-  const next = PANE_ORDER[PANE_ORDER.indexOf(field) + 1] ?? 'create'
+  // Enter moves down the section's text fields in the order they are drawn; the last one lands on its main button.
+  const wizard = await read($, wizardAtom)
+  const section = SECTIONS[wizard.step]
+  const after = PANE_ORDER.slice(PANE_ORDER.indexOf(field) + 1).find(key => section?.fields.includes(key) === true)
+  const phase = section === undefined ? 'editing' : wizard.sections[section.id].phase
+  const next = after ?? (section === undefined ? 'create' : phase === 'checked' || phase === 'approved' ? 'approve' : 'check')
   await $.ui.focus({ requestId: PANE_ID, key: next }).catch(() => undefined)
 }
 
@@ -3440,6 +3908,210 @@ async function pick($: Dollar, field: PickField, value: string): Promise<void> {
 
 async function flip($: Dollar, field: Toggle): Promise<void> {
   await settleForm($, form => ({ ...form, [field]: !form[field] }))
+}
+
+
+// ------------------------------------------------ the step-by-step form at work
+
+/** The ISO time now, local, for the files the pane writes. */
+async function stampNow($: Dollar): Promise<string> {
+  const now = await $.clock.now().catch(() => Date.now())
+
+  return isoLocal(now, -new Date(now).getTimezoneOffset())
+}
+
+/** Saves every answer for Claude: at each Check (with the section asked) and each Approve. */
+async function saveAnswers($: Dollar, form: DemoForm, wizard: DemoWizard, asked: DemoSectionId | null, request: string | null): Promise<boolean> {
+  const data = answersFile(form, wizard, asked, request, await stampNow($))
+
+  try {
+    await $.fs.write(answersPathOf(await cwdOf($)), `${JSON.stringify(data, null, 2)}\n`)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Check this section: a quick look at what only the pane can tell, then save and ask Claude. */
+async function checkSection($: Dollar): Promise<void> {
+  const form = await settleForm($, current => ({ ...current, error: null }))
+  const wizard = await read($, wizardAtom)
+  const section = SECTIONS[wizard.step]
+
+  if (section === undefined) {
+    return
+  }
+
+  const problem = sectionProblem(form, section.id, await todayNow($))
+
+  if (problem !== null) {
+    await update($, formAtom, current => ({ ...current, error: problem }))
+
+    return
+  }
+
+  const request = `${section.id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+  const next = await update($, wizardAtom, current => ({
+    ...current,
+    sections: { ...current.sections, [section.id]: { phase: 'checking', request, status: null, say: [], found: [] } },
+  }))
+
+  if (!(await saveAnswers($, form, next, section.id, request))) {
+    await update($, wizardAtom, () => wizard)
+    await update($, formAtom, current => ({ ...current, error: 'I could not save your answers in this folder. Check it is not read-only, then try again.' }))
+
+    return
+  }
+
+  await submit($, checkPrompt(section.id))
+}
+
+/** Approve: the section is done and the next one shows (after the fourth, the review and Build). */
+async function approveSection($: Dollar): Promise<void> {
+  const form = await settleForm($, current => ({ ...current, error: null }))
+  const wizard = await read($, wizardAtom)
+  const section = SECTIONS[wizard.step]
+
+  if (section === undefined) {
+    return
+  }
+
+  const state = wizard.sections[section.id]
+
+  if (state.phase !== 'checked' && state.phase !== 'approved') {
+    return // nothing to approve until the check is back
+  }
+
+  const next = await update($, wizardAtom, current => ({
+    ...current,
+    step: Math.min(current.step + 1, REVIEW_STEP),
+    sections: { ...current.sections, [section.id]: { ...current.sections[section.id], phase: 'approved' } },
+  }))
+
+  await saveAnswers($, form, next, null, null)
+  await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(next.step) }).catch(() => undefined)
+}
+
+/** Back: the section before shows again, as it was left; approving it again carries on. */
+async function backSection($: Dollar): Promise<void> {
+  await settleForm($, current => ({ ...current, error: null }))
+  const next = await update($, wizardAtom, current => ({ ...current, step: Math.max(0, current.step - 1) }))
+  await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(next.step) }).catch(() => undefined)
+}
+
+/**
+ * Reads .demo-builder/onboarding/review.json when it changed: a check for the
+ * newest press shows under its section and fills the blank fields with what
+ * research found; an approval made in the chat moves the pane on.
+ */
+async function refreshOnboarding($: Dollar): Promise<void> {
+  const path = reviewPathOf(await cwdOf($))
+  const stat = await $.fs.stat(path).catch(() => null)
+
+  if (stat === null || stat.kind !== 'file') {
+    return
+  }
+
+  const stamp = `${stat.mtimeMs}:${stat.size}`
+  const wizard = await read($, wizardAtom)
+
+  if (wizard.reviewStamp === stamp) {
+    return
+  }
+
+  let raw: unknown
+
+  try {
+    raw = JSON.parse(await $.fs.read(path))
+  } catch {
+    return // onboard.py writes atomically; read again at the next change
+  }
+
+  const merged = mergeReview(wizard, readReview(raw), stamp)
+  await update($, wizardAtom, () => merged.wizard)
+
+  if (merged.found.length > 0) {
+    const form = await settleForm($, current => current)
+    const filled = applyFound(form, merged.found)
+
+    if (filled.filled.length > 0) {
+      await update($, formAtom, () => filled.form)
+      // The typed copy follows, so the next redraw keeps what research filled in.
+      await update($, draftAtom, draft => {
+        const out: Record<string, unknown> = { ...draft }
+
+        for (const key of filled.filled) {
+          if (key in out) {
+            out[key] = (filled.form as unknown as Record<string, unknown>)[key]
+          }
+        }
+
+        return out as typeof draft
+      })
+    }
+  }
+
+  if (merged.advanced) {
+    await saveAnswers($, await settleForm($, current => current), merged.wizard, null, null)
+    await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(merged.wizard.step) }).catch(() => undefined)
+  }
+}
+
+/**
+ * A new session in a folder where the pane was part filled: the answers and
+ * the approved sections come back from answers.json, so nothing is asked twice.
+ */
+async function restoreOnboarding($: Dollar): Promise<void> {
+  if (JSON.stringify(await read($, formAtom)) !== JSON.stringify(EMPTY_FORM)) {
+    return // this session already has answers (a hot reload): keep them
+  }
+
+  const raw = await $.fs
+    .read(answersPathOf(await cwdOf($)))
+    .then(text => JSON.parse(text) as unknown)
+    .catch(() => null)
+
+  if (!isRecord(raw) || !isRecord(raw.answers)) {
+    return
+  }
+
+  const answers = raw.answers
+  const form: Record<string, unknown> = { ...EMPTY_FORM }
+
+  for (const spec of SECTIONS) {
+    for (const key of spec.fields) {
+      const value = answers[key]
+
+      if (typeof value !== 'string') {
+        continue
+      }
+
+      if (key === 'projectType') {
+        form[key] = isProjectChoice(value) ? value : 'unsure'
+      } else if (key === 'engagement') {
+        form[key] = isEngagementChoice(value) ? value : 'unsure'
+      } else {
+        form[key] = value
+      }
+    }
+  }
+
+  if (isRecord(raw.researched)) {
+    form.researched = Object.fromEntries(Object.entries(raw.researched).filter(([, why]) => typeof why === 'string'))
+  }
+
+  const approved = Array.isArray(raw.approved) ? raw.approved.filter(isSectionId) : []
+  const sections = { ...EMPTY_WIZARD.sections }
+
+  for (const id of approved) {
+    sections[id] = { ...EMPTY_CHECK, phase: 'approved' }
+  }
+
+  const step = SECTIONS.findIndex(spec => !approved.includes(spec.id))
+
+  await update($, formAtom, () => form as unknown as DemoForm)
+  await update($, wizardAtom, () => ({ step: step === -1 ? REVIEW_STEP : step, sections, reviewStamp: '' }))
 }
 
 /** Create: validate, claim once, write project.json, close, toast, then start the build. */
@@ -3515,6 +4187,9 @@ function paneActionsOf($: Dollar): PaneActions {
     enter: field => value => void enterInto($, field, value),
     pick: field => value => void pick($, field, value),
     toggle: field => () => void flip($, field),
+    check: () => void checkSection($).catch(() => undefined),
+    approve: () => void approveSection($).catch(() => undefined),
+    back: () => void backSection($).catch(() => undefined),
     create: () => void createSafely($),
     close: () => void closePane($),
   }
@@ -3601,6 +4276,12 @@ async function startSession($: Dollar, cwd: string): Promise<void> {
   await update($, modeAtom, () => mode)
   $.ui.status(undefined)
 
+  // A pane part filled in an earlier session comes back where it was left.
+  if (mode === 'onboarding') {
+    await restoreOnboarding($).catch(() => undefined)
+    await refreshOnboarding($).catch(() => undefined)
+  }
+
   // Offered unasked once per session: a hot reload, or a pane the person closed, never brings it back.
   if (mode === 'onboarding' && onboarding === 'auto' && !(await read($, paneOfferedAtom))) {
     await update($, paneOfferedAtom, () => true)
@@ -3681,11 +4362,15 @@ async function runDemoCommand($: Dollar, args = ''): Promise<string> {
   const opened = await openPane($)
 
   return opened.isPlaced
-    ? 'The new demo panel is open. Fill in the customer and project, then press Create my demo project.'
+    ? 'The new demo panel is open. Fill in what you know one section at a time: I check each one, look up anything left blank, and you approve it before the next.'
     : `The new demo panel could not be shown: ${opened.reason}`
 }
 
 async function afterTurn($: Dollar): Promise<void> {
+  if ((await read($, modeAtom)) === 'onboarding') {
+    await refreshOnboarding($).catch(() => undefined) // a section check written this turn
+  }
+
   if ((await read($, modeAtom)) !== 'none' || (await read($, folderAtom)) !== 'other') {
     await refresh($, true, 'always')
 
@@ -3702,6 +4387,10 @@ async function afterTurn($: Dollar): Promise<void> {
 
 /** After a call that may have written: the board is read when the call touched 01_Research, or while research runs. */
 async function afterTool($: Dollar, touchesBoard: boolean): Promise<void> {
+  if ((await read($, modeAtom)) === 'onboarding') {
+    await refreshOnboarding($).catch(() => undefined) // onboard.py has just recorded a check or an approval
+  }
+
   if ((await read($, modeAtom)) !== 'none') {
     await refresh($, true, touchesBoard ? 'always' : 'auto')
   }
@@ -3770,7 +4459,7 @@ async function drawPane($: Dollar, table: Elements[keyof Elements], surface: str
 
   const kit: FormKit = { Box: table.Box, Text: table.Text, Button: table.Button, Input: table.Input, Select: table.Select }
 
-  return onboardingPane(kit, form, columns, await todayNow($), actions)
+  return onboardingPane(kit, form, await read($, wizardAtom), columns, await todayNow($), actions)
 }
 
 async function drawResearch($: Dollar, table: Elements[keyof Elements], surface: string, columns: number): Promise<RenderElement> {

@@ -28,8 +28,11 @@ what to try ("Start on the opening page and press Step inside.").
 - A pin with `viewport.w` under 500 was dropped on a phone layout: check and compare at 375 x 812.
 - Wording, roles, fit and language notes usually apply everywhere: search the whole file for the
   same problem and fix every place (say "also fixed in 3 other places" at the verdict).
-- Colours: `python _tools/prototype/tokens.py --from 01_Research/palette.json` with the new
-  palette; it refuses anything under 4.5:1. Ask with swatch previews when there is a choice.
+- Colours: keep the picked design (`02_Requirements/design/chosen.json`). A small change goes
+  through `python _tools/prototype/tokens.py --set <token>=<colour>`; it refuses anything under
+  4.5:1. "Change the look" or "use design 3 instead" is the design direction again
+  (`demo-builder:design-direction`), never a mix made here. Without a picked design: `tokens.py
+  --from 01_Research/palette.json` with the new palette. Ask with swatch previews when there is a choice.
 - Numbers on screen stay computed from the seed; a note asking for "a bigger number" changes
   the seed, never a typed figure.
 - AI moments (an Agentic OutSystems or AI-first engagement): a note on what the agent suggests

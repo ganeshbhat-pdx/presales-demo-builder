@@ -15,19 +15,24 @@ This stage turns the inputs and research into the plan every later step builds f
 | `brief.md` | Self-contained build brief, 11 sections | the prototype stage |
 | `gap-analysis.md` | Verdict and gap table traced to requirement ids | the prototype stage, the BRD |
 | `plan.md` | The direction the salesperson approved (internal) | prototype, demo script, run-sheet, Demo Studio |
+| `design/chosen.json` | The look of the app the salesperson picked from three designs (step 8a, the `design-direction` skill) | prototype, Solution Blueprint |
 | `blueprint.json` and the Solution Blueprint | How we would build it (step 8b, the `solution-design` skill) | BRD, sizing workbook, the architects |
 
 The human checkpoints are the **engagement question and the direction rounds** (step 7), then the
-**go-ahead** in the refine loop (step 8, checkpoint `plan`) and the **Solution Blueprint's** own loop
-(step 8b, checkpoint `blueprint`): nothing is built until the salesperson says go ahead.
+**go-ahead** in the refine loop (step 8, checkpoint `plan`), the **look and feel questions and the
+three designs** (step 8a, always the salesperson's pick, on autopilot too) and the **Solution
+Blueprint's** own loop (step 8b, checkpoint `blueprint`): nothing is built until the salesperson
+says go ahead and has picked a design.
 
 **Args.** `after plan` (the refine loop handing back in a later turn): go to step 8.3.
+`after design` (the design direction handing back in a later turn): go to step 8b.
 `after blueprint` (solution design handing back in a later turn): go to step 9.
 
 **Picking up** (stage `doing`, no refine loop open, for example after "Not yet" or a pause): if
 `plan.md` exists and its direction rounds are recorded but it is not approved, go to step 8; if it
-is approved and there is no `02_Requirements/blueprint.json` (and no "not now" in feedback.md), go
-to step 8b; if the blueprint exists, go to step 9. Step 1.3's update path is for a plan that was
+is approved and there is no `02_Requirements/design/chosen.json`, go to step 8a; if a design is
+chosen and there is no `02_Requirements/blueprint.json` (and no "not now" in feedback.md), go to
+step 8b; if the blueprint exists, go to step 9. Step 1.3's update path is for a plan that was
 already marked done.
 
 When the Instant Expert pack exists, `04_Demo/expert/expert.md` (written by the `expert` stage) is
@@ -153,17 +158,27 @@ review of the plan at step 8.
 
 1. The final plan in under 12 lines: what we would build it on, hero journeys (for a new build, the day it tells), roles shown, demo length, what stays as "coming later", questions still open for the customer.
 2. Use the Skill tool with `demo-builder:refine` and args `plan`. Its `references/plan.md` opens the plan on the Demo Studio beside the chat, shows this table, and asks the go-ahead straight away: "Yes, build it (Recommended)", "Change something first" (a round: pins or typed notes, changes, both checks, a before and after, then the question again) and, after a round, "Undo the last round". "Not yet" pauses: the loop closes, the stage stays doing, and they press Continue when ready; stop here.
-3. Yes (the loop approves and hands back here): set `**Status:** Approved <DD Month YYYY>` in `plan.md` and add the go-ahead to "Direction agreed", then step 8b. If the refine skill is not available, ask the go-ahead yourself as `references/direction-rounds.md` ("The go-ahead") shows.
+3. Yes (the loop approves and hands back here): set `**Status:** Approved <DD Month YYYY>` in `plan.md` and add the go-ahead to "Direction agreed", then step 8a. If the refine skill is not available, ask the go-ahead yourself as `references/direction-rounds.md` ("The go-ahead") shows.
+
+### 8a. The look of the app: three designs (human checkpoint, always)
+
+After "Yes, build it", use the Skill tool with `demo-builder:design-direction` (or follow
+`../design-direction/SKILL.md` from this skill's base directory). It asks the salesperson a few
+quick look and feel questions (how it should feel, how strongly their brand shows, how the main
+screen is laid out, the main device), shows three designs of the main screen side by side, and
+records the one they pick in `02_Requirements/design/chosen.json`; the prototype and the Solution
+Blueprint are built from it. **This waits for the salesperson on autopilot too**: it is never
+answered for them, never taken as a recommended answer and never skipped. Then step 8b.
 
 ### 8b. How we would build it (Solution Blueprint)
 
-After "Yes, build it" (and only then), run the `solution-design` skill before step 9: use the Skill tool with `demo-builder:solution-design` (or follow `../solution-design/SKILL.md` from this skill's base directory). It builds on the engagement confirmed in step 7 (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first or another platform, and asks what we would build on, each with its consequence, only if that is not confirmed), researches the design system, the components and their states, platform fit, architecture, the AI agents for an agentic engagement, and build approach with five `solution-architect` agents, writes `02_Requirements/blueprint.json`, builds the internal `<Customer> <App> - Solution Blueprint.html`, opens it in the browser pane and refines it with the salesperson until they say it is perfect, then hands back here. The `plan` stage stays `doing` throughout; the stage list does not change. If the salesperson says not now, record it with `python _tools/scaffold/dc.py feedback "<their words>"`, say in one line that it can be made later with "update the blueprint", and carry on to step 9.
+After "Yes, build it" and the design pick (and only then), run the `solution-design` skill before step 9: use the Skill tool with `demo-builder:solution-design` (or follow `../solution-design/SKILL.md` from this skill's base directory). It builds on the engagement confirmed in step 7 (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first or another platform, and asks what we would build on, each with its consequence, only if that is not confirmed), researches the design system, the components and their states, platform fit, architecture, the AI agents for an agentic engagement, and build approach with five `solution-architect` agents, writes `02_Requirements/blueprint.json`, builds the internal `<Customer> <App> - Solution Blueprint.html`, opens it in the browser pane and refines it with the salesperson until they say it is perfect, then hands back here. The `plan` stage stays `doing` throughout; the stage list does not change. If the salesperson says not now, record it with `python _tools/scaffold/dc.py feedback "<their words>"`, say in one line that it can be made later with "update the blueprint", and carry on to step 9.
 
 ### 9. Self-check and finish
 
 1. `python _tools/plan/reqs_check.py` prints `OK` and `python _tools/plan/docs_check.py --final` prints `OK`.
 2. Re-read `brief.md` once as the build session will: could someone with no other context build the right prototype from it? For a new build: could they draw the day today and the day with the app from section 2 alone? Fix anything missing.
-3. `python _tools/scaffold/dc.py stage plan done --note "<n> requirements, <n> roles shown, <minutes> minute demo, approved"` (numbers from `counts.json`; add ", blueprint ready" when step 8b made it).
+3. `python _tools/scaffold/dc.py stage plan done --note "<n> requirements, <n> roles shown, <minutes> minute demo, approved, design <N> picked"` (numbers from `counts.json`; add ", blueprint ready" when step 8b made it).
 4. Show it, as the `plan` row of `../build-demo/references/visual-moments.md` (from this skill's base directory) says: `python _tools/studio/build_studio.py`, then `python _tools/studio/card.py plan` (the hero journeys by role, the requirement mix and the open questions) and send the PNG it prints with `SendUserFile` (`display: "render"`), or the plan widget when the inline visual tool is offered. If the card fails, skip the picture silently.
 5. Beside it, at most three plain lines: what is agreed and what happens next; the demo then carries on to the prototype by itself. A modernisation, for example: "The plan is approved: 11 things the customer asked for, 4 roles, a 35 minute demo built around planning tomorrow without double bookings. 2 questions are waiting for the customer. Next I build the clickable prototype." A new build: "The plan is approved: 17 new things, 4 roles, a 30 minute demo that tells their day today in 8 steps and the same day with Shorelink in 5. 3 questions are waiting for the customer. Next I build the clickable prototype."
 
