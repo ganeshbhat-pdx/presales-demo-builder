@@ -30,7 +30,7 @@ paused): go to step 8b.
 - Plain words. Never show file names other than the finished PDF's full path, never tool names, JSON,
   ids, "scene", "register", "token" or "figures.json". Say "the screenshots", "the list of what they
   asked for", "the questions still open".
-- Open with the verdict, under about 12 lines, a small table rather than paragraphs.
+- Open with the verdict, under about 6 lines, a small table rather than paragraphs.
 - The moment they correct anything, record it: `python _tools/scaffold/dc.py feedback "<their words>"`.
 
 ## Quality bars for the BRD

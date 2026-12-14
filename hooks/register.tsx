@@ -941,7 +941,7 @@ export function mergeReview(
       sections[spec.id] = { ...checked, phase: 'approved' }
 
       if (step === SECTIONS.indexOf(spec)) {
-        step += 1
+        step = nextStep({ ...sections }, step)
       }
     } else {
       sections[spec.id] = checked
@@ -949,6 +949,13 @@ export function mergeReview(
   }
 
   return { wizard: { step, sections, reviewStamp: stamp }, found, advanced: step !== wizard.step }
+}
+
+/** Where Approve goes from `from`: the next section not yet approved, or the review. */
+export function nextStep(sections: DemoWizard['sections'], from: number): number {
+  const next = SECTIONS.findIndex((spec, index) => index > from && sections[spec.id].phase !== 'approved')
+
+  return next === -1 ? REVIEW_STEP : next
 }
 
 /** The first field a section's cursor lands on, or the Build button on the review. */
@@ -2840,6 +2847,8 @@ export type PaneActions = {
   approve: () => void
   /** Back to the section before, to change an answer. */
   back: () => void
+  /** From the review: open a section to change it; Continue comes back. */
+  goto: (step: number) => void
   create: () => void
   close: () => void
 }
@@ -2868,34 +2877,40 @@ const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
   projectType: { 'new-build': 'New build', modernisation: 'Modernise', extension: 'Extend' },
 }
 
+/** One short line under each section's title. */
+const SECTION_SAYS: Record<string, string> = {
+  about: 'Who they are. Leave blanks, I look them up.',
+  need: 'What to build, and why now.',
+  room: 'Who you present to. Names stay private.',
+  files: 'Anything they sent you, and your notes.',
+}
+
 /**
- * The New demo pane (v1.5): the same four quiet sections, now one at a time.
- * Each section is checked by Claude (who researches what was left blank and
- * says so in the chat) and approved before the next one shows; after the
- * fourth comes one review of everything, then Build my demo. Every field is
- * still optional.
+ * The New demo pane (v1.6): a slim sidebar. One section at a time under a
+ * four-segment progress bar, labels over fields, one main button. Checked
+ * sections show a one-line verdict; the review is one line per section with
+ * Edit beside it.
  */
 function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, columns: number, _today: string, actions: PaneActions): RenderElement {
   const { Box, Text, Button, Input, Select } = kit
   const width = Math.max(30, columns)
-  const inner = Math.max(24, width - 6)
-  const twoUp = inner >= 64
-  const half = Math.floor((inner - 3) / 2)
+  const inner = Math.max(26, width - 2)
+  const twoUp = inner >= 56
+  const half = Math.floor((inner - 2) / 2)
   const step = Math.min(Math.max(0, wizard.step), REVIEW_STEP)
   const spec = SECTIONS[step]
   const check = spec === undefined ? null : wizard.sections[spec.id]
+  const isFound = (key: string): boolean => form.researched[key] !== undefined
 
-  const label = (text: string, hint?: string): RenderElement => (
+  const label = (text: string, key: string, hint?: string): RenderElement => (
     <Text wrap="truncate-end">
       <Text bold>{text}</Text>
-      {hint !== undefined && inner >= 44 ? <Text dimColor>{`  ${hint}`}</Text> : null}
+      {isFound(key) ? <Text color={BRAND}>{'  ✦ found'}</Text> : hint !== undefined && inner >= 40 ? <Text dimColor>{`  ${hint}`}</Text> : null}
     </Text>
   )
-  // A field the check filled in says so beside its label, so the person can see and change it.
-  const foundHint = (key: string, hint?: string): string | undefined => (form.researched[key] !== undefined ? 'found by research, change it if wrong' : hint)
   const field = (key: TextField, opts: { autoFocus?: boolean; rows?: number; hint?: string } = {}): RenderElement => (
     <Box key={`f-${key}`} flexDirection="column">
-      {label(FIELD_LABELS[key].label, foundHint(key, opts.hint))}
+      {label(FIELD_LABELS[key].label, key, opts.hint)}
       <Input
         key={key}
         placeholder={FIELD_LABELS[key].placeholder}
@@ -2909,37 +2924,33 @@ function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, column
   )
   const dropdown = (key: PickField, name: string, options: ReadonlyArray<{ value: string; label: string }>): RenderElement => (
     <Box key={`f-${key}`} flexDirection="column">
-      {label(name, foundHint(key))}
+      {label(name, key)}
       <Select key={key} value={form[key]} options={options.map(o => ({ value: o.value, label: o.label }))} onSelect={actions.pick(key)} />
     </Box>
   )
-  // Chips: one pressed at a time, pressed again to go back to "not sure". The scale is the same row read left to right.
-  const chips = (key: PickField, name: string, hint: string): RenderElement => {
-    const words = CHIP_WORDS[key] ?? {}
+  // Chips: one pressed at a time, pressed again to go back to "not sure".
+  const chips = (key: PickField, name: string, hint?: string): RenderElement => (
+    <Box key={`f-${key}`} flexDirection="column">
+      {label(name, key, hint)}
+      <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={0}>
+        {Object.entries(CHIP_WORDS[key] ?? {}).map(([value, word]) => {
+          const on = form[key] === value
 
-    return (
-      <Box key={`f-${key}`} flexDirection="column">
-        {label(name, foundHint(key, hint))}
-        <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={0}>
-          {Object.entries(words).map(([value, word]) => {
-            const on = form[key] === value
-
-            return (
-              <Button
-                key={`${key}-${value}`}
-                label={on ? `✓ ${word}` : word}
-                {...(on && { variant: 'primary' as const })}
-                onPress={() => actions.pick(key)(on ? (key === 'projectType' ? 'unsure' : '') : value)}
-              />
-            )
-          })}
-        </Box>
+          return (
+            <Button
+              key={`${key}-${value}`}
+              label={on ? `✓ ${word}` : word}
+              {...(on && { variant: 'primary' as const })}
+              onPress={() => actions.pick(key)(on ? (key === 'projectType' ? 'unsure' : '') : value)}
+            />
+          )
+        })}
       </Box>
-    )
-  }
+    </Box>
+  )
   const pair = (left: RenderElement, right: RenderElement): RenderElement =>
     twoUp ? (
-      <Box flexDirection="row" columnGap={3}>
+      <Box flexDirection="row" columnGap={2}>
         <Box width={half}>{left}</Box>
         <Box width={half}>{right}</Box>
       </Box>
@@ -2949,194 +2960,143 @@ function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, column
         {right}
       </Box>
     )
-  const section = (key: string, stepWord: string, title: string, children: RenderElement[]): RenderElement => (
-    <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={2} paddingY={1} rowGap={1} width={width}>
-      <Text>
-        <Text color={BRAND} bold>{stepWord}</Text>
-        <Text bold>{`  ${title}`}</Text>
-      </Text>
-      {children}
-    </Box>
-  )
 
-  // The steps across the top: done ones ticked, the one showing bold, the rest quiet.
-  const stepsRow = (
-    <Box key="steps" flexDirection="row" flexWrap="wrap" columnGap={2} paddingX={1}>
-      {[...SECTIONS.map((item, index) => ({ key: item.id, word: `${index + 1} ${item.title}`, done: wizard.sections[item.id].phase === 'approved' })), { key: 'review', word: 'Build', done: false }].map(
-        (item, index) => (
-          <Text key={`step-${item.key}`} wrap="truncate-end" {...(index === step ? { bold: true, color: BRAND } : item.done ? {} : { dimColor: true })}>
-            {item.done ? `✓ ${item.word}` : item.word}
+  // Four segments: done green, the one showing in the brand colour, the rest quiet.
+  const segment = Math.max(3, Math.floor((inner - 3) / 4))
+  const progress = (
+    <Box key="progress" flexDirection="row" columnGap={1}>
+      {SECTIONS.map((item, index) => {
+        const done = wizard.sections[item.id].phase === 'approved'
+        const here = index === step
+
+        return (
+          <Text key={`seg-${item.id}`} {...(here ? { color: BRAND, bold: true as const } : done ? { color: 'success' } : { dimColor: true as const })}>
+            {(here || done ? '━' : '─').repeat(segment)}
           </Text>
-        ),
-      )}
+        )
+      })}
     </Box>
   )
 
-  const sectionBody = (id: string): RenderElement[] => {
+  const body = (id: string): RenderElement[] => {
     switch (id) {
       case 'about':
-        return [pair(field('customer', { autoFocus: true }), field('website')), chips('companySize', 'Size', 'staff, leave blank to look it up')]
+        return [pair(field('customer', { autoFocus: true }), field('website')), chips('companySize', 'Size', 'staff')]
       case 'need':
         return [
           field('need', { rows: 2, autoFocus: true }),
           pair(dropdown('driver', 'Why now', DRIVERS), dropdown('engagement', 'Platform', ENGAGEMENTS)),
-          chips('projectType', 'Starting point', 'blank: I work it out'),
-          ...(form.projectType === 'extension' ? [field('existingSystem', { hint: 'what this builds on' })] : []),
-          chips('users', 'Used by', 'blank: I work it out'),
+          chips('projectType', 'Starting point'),
+          ...(form.projectType === 'extension' ? [field('existingSystem')] : []),
+          chips('users', 'Used by'),
         ]
       case 'room':
-        return [
-          pair(field('personName', { hint: 'kept private', autoFocus: true }), field('personRole')),
-          pair(field('audience', { hint: 'roles' }), field('demoDate')),
-          <Text key="room-note" dimColor wrap="wrap">
-            A client reviewer plays this person during the build, from their public professional profile only.
-          </Text>,
-        ]
+        return [pair(field('personName', { autoFocus: true }), field('personRole')), pair(field('audience', { hint: 'roles' }), field('demoDate'))]
       default:
-        return [field('inputsFrom', { hint: 'copied, never changed', autoFocus: true }), field('notes', { rows: 3 })]
+        return [field('inputsFrom', { autoFocus: true }), field('notes', { rows: 3 })]
     }
   }
 
-  // What the check said, under the section: a verdict, Claude's few lines, and what research filled in.
-  const checkView = (state: DemoSectionCheck): RenderElement | null => {
+  // The check in one or two lines: the verdict, then what research filled in.
+  const verdict = (state: DemoSectionCheck): RenderElement | null => {
     if (state.phase === 'checking') {
-      return (
-        <Box key="check-view" flexDirection="column" paddingX={1}>
-          <Text color={BRAND} wrap="wrap">Checking this section and looking up anything left blank. Read along in the chat.</Text>
-        </Box>
-      )
+      return <Text key="verdict" color={BRAND}>◌ Checking. Read along in the chat.</Text>
     }
 
     if (state.phase === 'editing' || state.status === null) {
       return null
     }
 
+    const filled = state.found.map(item => FOUNDABLE[item.field] ?? item.field)
+
     return (
-      <Box key="check-view" flexDirection="column" paddingX={1} rowGap={0}>
+      <Box key="verdict" flexDirection="column">
         {state.status === 'ok' ? (
-          <Text color="success" bold wrap="wrap">✓ Looks right.</Text>
+          <Text color="success" bold>✓ Looks right</Text>
         ) : (
-          <Text color="warning" bold wrap="wrap">! Worth a look before you approve.</Text>
+          <Text color="warning" bold wrap="wrap">{`! ${state.say[0] ?? 'Worth a look before you approve'}`}</Text>
         )}
-        {state.say.map((line, index) => (
-          <Text key={`say-${index}`} wrap="wrap">{`  ${line}`}</Text>
-        ))}
-        {state.found.length > 0 ? (
-          <Text dimColor wrap="wrap">
-            {`  Filled in from research: ${state.found.map(item => `${FOUNDABLE[item.field] ?? item.field} (${shownValue(item.field, item.value)})`).join(', ')}. Change any of them above.`}
-          </Text>
-        ) : null}
+        {filled.length > 0 ? <Text dimColor wrap="truncate-end">{`  Filled in: ${filled.join(', ')}`}</Text> : null}
       </Box>
     )
   }
 
-  // The last step: every answer on one page, what research found marked, then Build.
-  const reviewRows = (): RenderElement[] =>
-    SECTIONS.map(item => (
-      <Box key={`rv-${item.id}`} flexDirection="column">
-        <Text>
-          <Text color={BRAND} bold>{item.step}</Text>
-          <Text bold>{`  ${item.title}`}</Text>
-        </Text>
-        {item.fields
-          .filter(key => !(key === 'existingSystem' && form.projectType !== 'extension'))
-          .map(key => {
-            const raw = (form as unknown as Record<string, unknown>)[key]
-            const value = typeof raw === 'string' ? raw : ''
-            const name = FIELD_LABELS[key as TextField]?.label ?? FOUNDABLE[key] ?? key
-            const shown = isBlank(form, key) ? 'I work it out' : shownValue(key, cleanText(value, 80))
-            const mark = form.researched[key] !== undefined ? '  (found)' : ''
+  // The review: one line per section, what research found marked, Edit beside it.
+  const summaryOf = (fields: readonly string[]): string =>
+    fields
+      .filter(key => !isBlank(form, key) && key !== 'personName')
+      .map(key => {
+        const raw = (form as unknown as Record<string, unknown>)[key]
 
-            return (
-              <Text key={`rv-${key}`} wrap="truncate-end">
-                <Text dimColor>{`  ${name}: `}</Text>
-                <Text>{shown}</Text>
-                <Text dimColor>{mark}</Text>
-              </Text>
-            )
-          })}
+        return `${shownValue(key, cleanText(typeof raw === 'string' ? raw : '', 40))}${isFound(key) ? ' ✦' : ''}`
+      })
+      .join(' · ') || 'I work it out'
+  const review = SECTIONS.map((item, index) => (
+    <Box key={`rv-${item.id}`} flexDirection="row" columnGap={1} alignItems="center">
+      <Box width={Math.min(16, Math.floor(inner / 3))}>
+        <Text bold wrap="truncate-end">{item.title}</Text>
       </Box>
-    ))
+      <Box flexGrow={1}>
+        <Text dimColor wrap="truncate-end">{summaryOf(item.fields)}</Text>
+      </Box>
+      <Button key={`edit-${item.id}`} plain label="Edit" onPress={() => actions.goto(index)} />
+    </Box>
+  ))
 
-  const buttons = (): RenderElement => {
-    const back = step > 0 ? [<Button key="back" plain label="← Back" onPress={actions.back} />] : []
-    const notNow = <Button key="close" role="dismiss" plain dimColor label="Not now" onPress={actions.close} />
-
+  const back = step > 0 ? <Button key="back" plain dimColor label="←" onPress={actions.back} /> : null
+  const main = (): RenderElement => {
     if (spec === undefined || check === null) {
-      return (
-        <Box flexDirection="row" columnGap={2} alignItems="center">
-          <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
-          {back}
-          {notNow}
-        </Box>
-      )
+      return <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
     }
 
     if (check.phase === 'checked' || check.phase === 'approved') {
       return (
-        <Box flexDirection="row" columnGap={2} alignItems="center" flexWrap="wrap">
-          <Button key="approve" variant="primary" label={check.phase === 'approved' ? 'Continue  →' : 'Approve and continue  →'} onPress={actions.approve} />
-          <Button key="check" label="Check again" onPress={actions.check} />
-          {back}
-          {notNow}
+        <Box flexDirection="row" columnGap={2} alignItems="center">
+          <Button key="approve" variant="primary" label={check.phase === 'approved' ? 'Continue  →' : 'Approve  →'} onPress={actions.approve} />
+          <Button key="check" plain label="Check again" onPress={actions.check} />
         </Box>
       )
     }
 
     return (
-      <Box flexDirection="row" columnGap={2} alignItems="center" flexWrap="wrap">
-        <Button
-          key="check"
-          {...(check.phase === 'editing' && { variant: 'primary' as const })}
-          label={check.phase === 'checking' ? 'Check again' : 'Check this section  →'}
-          onPress={actions.check}
-        />
-        {back}
-        {notNow}
-      </Box>
+      <Button
+        key="check"
+        {...(check.phase === 'editing' && { variant: 'primary' as const })}
+        label={check.phase === 'checking' ? 'Check again' : 'Check  →'}
+        onPress={actions.check}
+      />
     )
   }
 
-  const footer =
-    spec === undefined
-      ? 'Approve and make: research, demo app, client pitch, script, Instant Expert, BRD and sizing. I stop to show you three designs before the app is built.'
-      : check?.phase === 'checked'
-        ? 'Approve here, or tell me in the chat what to change.'
-        : 'Fill in what you know. I check it, look up anything left blank, and you approve before the next section.'
-
   return (
-    <Box flexDirection="column" width={width} rowGap={1}>
-      <Box flexDirection="column" paddingX={1}>
-        <Text dimColor wrap="truncate-end">
-          <Text color={BRAND}>◆ </Text>
-          PhoenixDX Demo Builder
-        </Text>
-        <Text bold>New demo</Text>
-      </Box>
-
-      {stepsRow}
-
-      {spec === undefined
-        ? section('s-review', '05', 'Ready to build', [
-            <Text key="rv-lead" dimColor wrap="wrap">
-              Everything you approved, with what research found marked. Go back to change anything.
-            </Text>,
-            ...reviewRows(),
-          ])
-        : section(`s-${spec.id}`, spec.step, spec.title, sectionBody(spec.id))}
-
-      {check !== null ? checkView(check) : null}
-
-      {form.error !== null ? (
-        <Box paddingX={1}>
-          <Text color="error" wrap="wrap">{form.error}</Text>
+    <Box flexDirection="column" width={width} rowGap={1} paddingX={1}>
+      <Box flexDirection="column" rowGap={0}>
+        <Box flexDirection="row" justifyContent="space-between">
+          <Box flexDirection="row" columnGap={1}>
+            <Text color={BRAND}>◆</Text>
+            <Text bold>New demo</Text>
+          </Box>
+          <Text dimColor>{spec === undefined ? 'Review' : `${step + 1} of 4`}</Text>
         </Box>
-      ) : null}
-
-      <Box flexDirection="column" rowGap={0} paddingX={1} marginTop={1}>
-        {buttons()}
-        <Text dimColor wrap="wrap">{footer}</Text>
+        {progress}
       </Box>
+
+      <Box flexDirection="column" rowGap={0}>
+        <Text bold color={BRAND}>{spec?.title ?? 'Ready to build'}</Text>
+        <Text dimColor wrap="wrap">{spec === undefined ? 'One look, then build. ✦ marks what I found.' : SECTION_SAYS[spec.id]}</Text>
+      </Box>
+
+      <Box flexDirection="column" rowGap={spec === undefined ? 0 : 1}>{spec === undefined ? review : body(spec.id)}</Box>
+
+      {check !== null ? verdict(check) : null}
+      {form.error !== null ? <Text color="error" wrap="wrap">{form.error}</Text> : null}
+
+      <Box flexDirection="row" columnGap={2} alignItems="center">
+        {main()}
+        {back}
+        <Button key="close" role="dismiss" plain dimColor label="Not now" onPress={actions.close} />
+      </Box>
+      {spec === undefined ? <Text dimColor wrap="wrap">Then I research, and show you 3 designs before building the app.</Text> : null}
     </Box>
   )
 }
@@ -3811,7 +3771,7 @@ function refresh($: Dollar, canToast: boolean, boardCheck: BoardCheck = 'auto'):
 }
 
 async function openPane($: Dollar): Promise<{ isPlaced: boolean; reason: string }> {
-  const result = await $.ui.open({ id: PANE_ID, title: 'New demo', focus: true, rows: 46, columns: 84 })
+  const result = await $.ui.open({ id: PANE_ID, title: 'New demo', focus: true, rows: 34, columns: 62 })
   const isPlaced = result === undefined || result.isPlaced
   await update($, paneOpenAtom, () => isPlaced)
 
@@ -3983,11 +3943,11 @@ async function approveSection($: Dollar): Promise<void> {
     return // nothing to approve until the check is back
   }
 
-  const next = await update($, wizardAtom, current => ({
-    ...current,
-    step: Math.min(current.step + 1, REVIEW_STEP),
-    sections: { ...current.sections, [section.id]: { ...current.sections[section.id], phase: 'approved' } },
-  }))
+  const next = await update($, wizardAtom, current => {
+    const sections = { ...current.sections, [section.id]: { ...current.sections[section.id], phase: 'approved' as const } }
+
+    return { ...current, step: nextStep(sections, current.step), sections }
+  })
 
   await saveAnswers($, form, next, null, null)
   await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(next.step) }).catch(() => undefined)
@@ -3997,6 +3957,13 @@ async function approveSection($: Dollar): Promise<void> {
 async function backSection($: Dollar): Promise<void> {
   await settleForm($, current => ({ ...current, error: null }))
   const next = await update($, wizardAtom, current => ({ ...current, step: Math.max(0, current.step - 1) }))
+  await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(next.step) }).catch(() => undefined)
+}
+
+/** Edit from the review: that section shows again. */
+async function gotoSection($: Dollar, step: number): Promise<void> {
+  await settleForm($, current => ({ ...current, error: null }))
+  const next = await update($, wizardAtom, current => ({ ...current, step: Math.min(Math.max(0, step), REVIEW_STEP) }))
   await $.ui.focus({ requestId: PANE_ID, key: firstKeyOf(next.step) }).catch(() => undefined)
 }
 
@@ -4190,6 +4157,7 @@ function paneActionsOf($: Dollar): PaneActions {
     check: () => void checkSection($).catch(() => undefined),
     approve: () => void approveSection($).catch(() => undefined),
     back: () => void backSection($).catch(() => undefined),
+    goto: step => void gotoSection($, step).catch(() => undefined),
     create: () => void createSafely($),
     close: () => void closePane($),
   }
@@ -4255,6 +4223,10 @@ async function startSession($: Dollar, cwd: string): Promise<void> {
       argumentHint: '[research]',
       immediate: true,
     })
+    .catch(() => undefined)
+  // The short name people type: /demo opens the same panel.
+  await $.command
+    .register({ name: 'demo', description: 'New demo: four quick sections, checked as you go', argumentHint: '[research]', immediate: true })
     .catch(() => undefined)
 
   if (await $.fs.exists(projectPathOf(cwd)).catch(() => false)) {
@@ -4362,7 +4334,7 @@ async function runDemoCommand($: Dollar, args = ''): Promise<string> {
   const opened = await openPane($)
 
   return opened.isPlaced
-    ? 'The new demo panel is open. Fill in what you know one section at a time: I check each one, look up anything left blank, and you approve it before the next.'
+    ? 'New demo is open beside the chat: four short sections, each checked before the next.'
     : `The new demo panel could not be shown: ${opened.reason}`
 }
 
@@ -4480,6 +4452,7 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'demo-builder' }, async ($, e) => ({ text: await runDemoCommand($, e.args) }))
+  on('command.run', { command: 'demo' }, async ($, e) => ({ text: await runDemoCommand($, e.args) }))
 
   on('ui.close', async ($, e, next) => {
     const result = await next(e)

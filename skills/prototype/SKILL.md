@@ -31,7 +31,7 @@ Commands run from the project root. `python` means `toolchain.python` in
 - Plain words only. Never show paths (except the finished prototype's full path), script names,
   JSON, ids, "scene", "region", "splice", "token" or "deep link". Say "the demo app", "the
   opening page", "the sign-in for each role", "the screen where...".
-- Open with the verdict, keep each message under about 12 lines, prefer a small table.
+- Open with the verdict, keep each message under about 6 lines, prefer a small table.
 - The moment they correct anything, record it before doing anything else:
   `python _tools/scaffold/dc.py feedback "<their words>"`.
 

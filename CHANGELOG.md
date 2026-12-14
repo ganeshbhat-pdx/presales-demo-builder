@@ -9,6 +9,14 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.6.0] - 2026-12-14
+
+### Changed
+- **A slim New demo sidebar.** Narrower pane (62 columns) with no boxes: a header with "1 of 4", a four-segment progress bar, the section's title and one line under it, then its fields. Research-filled fields say "✦ found". A checked section shows one verdict line and "Filled in: ...". One main button (Check, then Approve), a small ← for back.
+- **The review is one line per section** with **Edit** beside it; Continue from an edited section comes straight back to the review.
+- **`/demo`** opens the same panel as `/demo-builder`.
+- **Shorter, faster replies.** Section checks take about 30 seconds (at most two searches, run together) and say at most five lines. Every stage's messages are capped at about six lines, with no greetings or recaps.
+
 ## [1.5.0] - 2026-12-14
 
 ### Changed

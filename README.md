@@ -175,7 +175,7 @@ cd C:\Demos\Acme
 claude
 ```
 
-In an **empty folder**, the **New demo** panel opens by itself when Claude Code starts. If it doesn't, type `/demo-builder`, or say `start a new demo`. Fill in what you know one section at a time, check and approve each, then press **Build my demo**.
+In an **empty folder**, the **New demo** panel opens by itself when Claude Code starts. If it doesn't, type `/demo` (or `/demo-builder`), or say `start a new demo`. Fill in what you know one section at a time, check and approve each, then press **Build my demo**.
 
 **Panel not showing?**
 - Run `/plugin` and check that demo-builder is installed and enabled. Restart Claude Code after installing.

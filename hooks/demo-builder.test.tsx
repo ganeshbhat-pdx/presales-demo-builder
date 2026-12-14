@@ -263,11 +263,10 @@ for (const surface of SURFACES) {
         expect(await ui.find({ type: 'Input', key })).toBeUndefined()
       }
       expect(await ui.find({ type: 'Select', key: 'driver' })).toBeUndefined()
-      // The steps across the top name all four sections and the build.
-      for (const title of ['About them', 'The need', 'The room', 'Files and notes', 'Build']) {
-        expect(await ui.find({ type: 'Text', text: new RegExp(title) })).toBeDefined()
-      }
-      expect((await ui.find({ type: 'Button', key: 'check' }))?.text).toContain('Check this section')
+      // A slim header: the section's title and where it sits in the four.
+      expect(await ui.find({ type: 'Text', text: 'About them' })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: '1 of 4' })).toBeDefined()
+      expect((await ui.find({ type: 'Button', key: 'check' }))?.text).toContain('Check')
       expect(await ui.find({ type: 'Button', key: 'approve' })).toBeUndefined()
       expect(await ui.find({ type: 'Button', key: 'create' })).toBeUndefined()
       expect(await ui.find({ type: 'Button', key: 'back' })).toBeUndefined()
@@ -279,7 +278,7 @@ for (const surface of SURFACES) {
       expect(w.submitted).toEqual(['Check section 1 of my new demo: About them'])
       expect(w.notes().at(-1)).toContain('demo-builder:new-demo')
       expect(w.notes().at(-1)).toContain('check about')
-      expect(await ui.find({ type: 'Text', text: /Checking this section/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Checking/ })).toBeDefined()
       expect(w.files.has(PROJECT_PATH)).toBe(false)
     })
 
@@ -293,7 +292,7 @@ for (const surface of SURFACES) {
       w.files.set(REVIEW_PATH, { text: reviewJson({ about: { request: 'about-old', status: 'ok' } }), mtimeMs: w.tick() })
       await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
 
-      expect(await ui.find({ type: 'Text', text: /Checking this section/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Checking/ })).toBeDefined()
       expect(await ui.find({ type: 'Button', key: 'approve' })).toBeUndefined()
     })
 
@@ -327,14 +326,15 @@ for (const surface of SURFACES) {
       expect((await ui.find({ type: 'Input', key: 'website' }))?.props.value).toBe('northwind.example')
       expect((await ui.find({ type: 'Input', key: 'customer' }))?.props.value).toBe('Northwind Logistics')
       expect((await ui.find({ type: 'Button', key: 'companySize-1001-5000' }))?.text).toContain('✓')
-      expect(await ui.find({ type: 'Text', text: /found by research/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /✦ found/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Filled in: Website, Size/ })).toBeDefined()
 
       await ui.press({ key: 'approve' })
 
       // 02 The need: section 1 is ticked, section 2 shows, Back is offered.
       expect(await ui.find({ type: 'Input', key: 'customer' })).toBeUndefined()
       expect(await ui.find({ type: 'Input', key: 'need' })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: /✓ 1 About them/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: '2 of 4' })).toBeDefined()
       expect(await ui.find({ type: 'Button', key: 'back' })).toBeDefined()
       await ui.input({ key: 'need', text: 'a dispatch board for their depots', kind: 'change' })
       await ui.select({ key: 'driver', value: 'legacy' })
@@ -362,7 +362,13 @@ for (const surface of SURFACES) {
       await ui.press({ key: 'approve' })
 
       expect(await ui.find({ type: 'Text', text: /Ready to build/ })).toBeDefined()
-      expect(await ui.find({ type: 'Text', text: /\(found\)/ })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /✦/ })).toBeDefined()
+
+      // Edit from the review opens that section; Continue comes straight back.
+      await ui.press({ key: 'edit-need' })
+      expect(await ui.find({ type: 'Input', key: 'need' })).toBeDefined()
+      await ui.press({ key: 'approve' })
+      expect(await ui.find({ type: 'Text', text: /Ready to build/ })).toBeDefined()
       expect((await ui.find({ type: 'Button', key: 'create' }))?.text).toContain('Build my demo')
       expect(JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}').approved).toEqual(['about', 'need', 'room', 'files'])
       expect(w.files.has(PROJECT_PATH)).toBe(false)

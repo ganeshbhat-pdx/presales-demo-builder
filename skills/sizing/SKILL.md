@@ -27,7 +27,7 @@ Commands run from the project root. `python` means `toolchain.python` from `.dem
 ## Talking to the salesperson
 
 - Plain words. Never show tool names, JSON or sheet formulas. Give only the workbook's full path.
-- Open with the verdict, under about 12 lines.
+- Open with the verdict, under about 6 lines.
 - Record any correction at once: `python _tools/scaffold/dc.py feedback "<their words>"`.
 
 ## Steps

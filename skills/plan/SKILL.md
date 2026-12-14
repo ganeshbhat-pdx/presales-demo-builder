@@ -44,7 +44,7 @@ Commands run from the project root. `python` means the interpreter recorded in `
 ## Talking to the salesperson
 
 - Plain words only. Never show file paths (except a finished deliverable's full path), tool or script names, JSON, ids, "MoSCoW", "scene", "register" or "variant". Say "the list of what they asked for", "must have / should have / nice to have / not this time", "the moment we show", "coming later", "how their day runs today".
-- Open with the verdict, keep each message under about 12 lines, use a small table rather than paragraphs.
+- Open with the verdict, keep each message under about 6 lines, use a small table rather than paragraphs.
 - The moment they correct anything, record it: `python _tools/scaffold/dc.py feedback "<their words>"`.
 
 ## Two kinds of project

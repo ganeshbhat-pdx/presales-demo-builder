@@ -45,7 +45,7 @@ tell: the three designs as a picture, with at most three plain lines beside it.
 
 ## 2. The look and feel questions (human in the loop)
 
-Before the questions, two plain lines: what you know about their brand ("Their site is calm and
+Before the questions, at most two short lines: what you know about their brand ("Their site is calm and
 corporate: deep navy, one orange for actions, lots of white") and what the main screen is for
 ("The dispatcher's day starts on today's runs").
 
@@ -97,8 +97,7 @@ Record every answer at once: in `options.json` (`answers`, step 3), as a row in 
 
 ## 4. They pick (human in the loop)
 
-Beside the picture, at most three lines: one line per option, its name and what makes it
-different. Then one AskUserQuestion, header `Design`, question "Which design should I build the
+Beside the picture, one line per option: its name and what makes it different. Nothing else. Then one AskUserQuestion, header `Design`, question "Which design should I build the
 app from?":
 
 - one option per design, label "<N>. <name>" (the recommended one first, " (Recommended)" on

@@ -15,9 +15,11 @@ without waiting for another Continue.
 
 **How you talk to them.** Plain language only: no paths (except the full path of a finished
 deliverable), no tool, script, skill or file-format names, no jargon. Open with the verdict, keep
-each message under about 12 lines, tables over paragraphs. Choices with known answers go through
+each message under about 6 lines, tables over paragraphs. Choices with known answers go through
 AskUserQuestion with the consequence beside each option. One short progress line per stage is
-enough while you work.
+enough while you work. Be direct: no greetings, no recaps of what they just said, no narrating
+what you are about to do. Work in parallel wherever the stage allows, so the whole run is as quick
+as it can be without dropping a check.
 
 **Show, don't tell.** Every stage ends with one picture of what was made and at most three plain
 lines beside it; checkpoints put the picture inside the question, and every refine round shows a

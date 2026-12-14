@@ -52,7 +52,7 @@ skill's base directory):
 
 ## 3. Relay it
 
-Keep it under about 12 lines:
+Keep it under about 6 lines:
 
 1. Verdict first, for example: "Your Harbourline demo is at the prototype step: 5 of 12 steps done."
    (Steps they did not choose do not count: "4 of 11" when one extra is off.)

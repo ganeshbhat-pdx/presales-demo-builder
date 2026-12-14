@@ -27,9 +27,12 @@ There are two ways in, and this skill serves both:
   args `check <section>`: follow "Checking a section from the panel" below and nothing else.
 - **The chat** (the panel cannot show, or they asked here): steps 0 to 5.
 
-**How you talk to them.** Plain language only. No paths, no tool, script or skill names, no file
-formats, no jargon. Short messages. They should feel they answered a few quick questions, nothing
-more.
+**How you talk to them.** Direct and short: the verdict first, then at most a few lines. No
+greetings, no recap of what they said, no "great question", no paths, tool, script or skill names,
+file formats or jargon. They should feel they answered a few quick questions, nothing more.
+
+**Fast.** A section check takes about 30 seconds: at most two web searches for the section, run
+together in one turn, and no page fetch unless a search result leaves the answer open.
 
 **Where the plugin is.** When this skill loaded, Claude Code printed "Base directory for this
 skill". The plugin folder is two levels above it (`<base>/../..`). Below it is called PLUGIN.
@@ -47,14 +50,14 @@ is not found); the project has no tools of its own yet.
 1. `onboard show` prints every answer, which fields were left blank ("blank: work it out"),
    which sections are approved, and whether web research is allowed.
 2. **Check** the section's answers, and **research** what it left blank (the table below). Keep it
-   quick: about a minute, at most four web searches for the section, public sources only. If web
+   quick: about 30 seconds, at most two web searches for the section (run together), public sources only. If web
    research is not allowed, check only and say that blanks will be worked out from their files.
    Never log in anywhere. Describe people by role; for the person they present to, use only their
    public professional profile (role, company bio, press); never their personal life, contact
    details or any sensitive attribute, and never infer one.
 3. **Tell them, in plain text**, before anything else: a verdict line, then a small table of each
-   field with what they said or what you found and where it came from, at most 8 lines in all.
-   Then: "Approve in the panel to go on, or tell me here what to change."
+   field you found or have a doubt about (skip fields that are simply fine), at most 5 lines in
+   all. End with: "Approve in the panel, or tell me what to change."
 4. **Record it** so the panel shows it, in one command:
    `onboard check <section> --status ok|attention --say "<line>" ... --found "<field>=<value>|<where it came from>" ...`
    - `--status attention` when something needs their eye (a website that is not the company's,
@@ -133,7 +136,7 @@ panel" says (same checks, same limits, same privacy rules). Keep a note of every
 and where it came from: it goes in the project at step 4.
 
 **2.3 Show it in plain text**: the verdict line and the small table (what they said, what you
-found and where from, anything that needs their eye), at most 8 lines.
+found and where from, anything that needs their eye), at most 5 lines.
 
 **2.4 Approve.** One AskUserQuestion, header the section name (`About them`, `The need`, `The room`,
 `Files`), question "Is this right?":
@@ -146,7 +149,7 @@ On a change: take it, check that part again, show it again, and ask again. Move 
 ## 3. Approve, then make
 
 After D, one message with everything on one page: a table by section, each answer with "(found)"
-where research filled it, at most 16 lines. Then one AskUserQuestion, header `Build`, question
+where research filled it, one line per section. Then one AskUserQuestion, header `Build`, question
 "Build the demo from this?":
 - "Yes, build my demo (Recommended)": "I set up the project and start: research, the plan, three
   designs for you to pick from, then the demo app and everything else."
