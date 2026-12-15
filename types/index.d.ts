@@ -106,8 +106,47 @@ export type DemoForm = {
   autopilot: boolean
   /** A folder of the customer's files to copy into 00_Inputs at setup (optional; written as inputsFrom). */
   inputsFrom: string
+  /**
+   * Answers the section checks found by research for fields left blank, as
+   * field -> where it came from (written as brief.researched). The person can
+   * change any of them before Build.
+   */
+  researched: Record<string, string>
   /** A plain sentence shown under the form when Create cannot go ahead. */
   error: string | null
+}
+
+/** The four sections of the New demo pane, shown one at a time (v1.5). */
+export type DemoSectionId = 'about' | 'need' | 'room' | 'files'
+
+/**
+ * Where one section stands: being filled in, sent to Claude to check (and to
+ * research what was left blank), checked and waiting for approval, approved.
+ */
+export type DemoCheckPhase = 'editing' | 'checking' | 'checked' | 'approved'
+
+/** One answer the check found for a field left blank, with where it came from. */
+export type DemoFound = { field: string; value: string; why: string }
+
+/** One section's check, as .demo-builder/onboarding/review.json reports it. */
+export type DemoSectionCheck = {
+  phase: DemoCheckPhase
+  /** The id of the newest Check press; a review written for an older one is ignored. */
+  request: string | null
+  /** ok: nothing to fix; attention: something to look at before approving. */
+  status: 'ok' | 'attention' | null
+  /** What Claude found, in at most four plain lines. */
+  say: string[]
+  /** Answers found for blank fields; filled in on Approve. */
+  found: DemoFound[]
+}
+
+/** The step-by-step form: which section is showing (4 is the final review) and each section's check. */
+export type DemoWizard = {
+  step: number
+  sections: Record<DemoSectionId, DemoSectionCheck>
+  /** review.json's modification time and size when last read, to skip rereads. */
+  reviewStamp: string
 }
 
 /**
@@ -126,6 +165,8 @@ export type DemoDraft = {
   inputsFrom?: string
   need?: string
   notes?: string
+  personName?: string
+  personRole?: string
 }
 
 /** Why the folder looked the way it did at session start. */
@@ -251,6 +292,8 @@ declare module 'claude-code' {
       project: DemoProject | null
       form: DemoForm
       draft: DemoDraft
+      /** The step-by-step form: the section showing and each section's check and approval. */
+      wizard: DemoWizard
       /** The one Create press that won: guards double writes and double submits. */
       claim: string | null
       /** True while the onboarding pane is placed on screen. */

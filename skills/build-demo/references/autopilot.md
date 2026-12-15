@@ -6,7 +6,9 @@ prints it). New projects start on autopilot. Projects made before autopilot exis
 **Guided** is the original flow: every checkpoint opens its piece beside the chat and waits for
 "Perfect, carry on".
 
-**Autopilot** runs every stage from intake to handover without waiting. Where a guided run would ask, autopilot
+**Autopilot** runs every stage from intake to handover without waiting, except for the look of
+the app (section 3): the salesperson always answers the look and feel questions and picks one of
+three designs before the prototype is built. Everywhere else, where a guided run would ask, autopilot
 takes the recommended answer, writes down what it chose and why, and keeps going. The salesperson
 reviews everything once, at the end, and can change any piece then. These rules override every
 "ask", "wait" and "end the turn" in the stage skills while the mode is autopilot.
@@ -14,7 +16,8 @@ reviews everything once, at the end, and can change any piece then. These rules 
 ## 1. Questions with a recommended answer
 
 Any AskUserQuestion a stage skill would send (direction rounds, the engagement question, length,
-roles, the hero moment, "fold in the new files now?", the BRD freeze question, and so on):
+roles, the hero moment, "fold in the new files now?", the BRD freeze question, and so on), **except
+the design direction's questions and its pick, which always go to the salesperson** (section 3):
 
 1. Do not send it.
 2. Take the option the skill marks Recommended. If there is none, pick the answer the evidence
@@ -61,6 +64,12 @@ names, dashes and layout; the final cross-check at handover (section 7) reads th
 ## 3. What still stops autopilot
 
 Autopilot never takes these decisions for the salesperson:
+
+- **The look of the app.** The design direction (`demo-builder:design-direction`, inside the plan
+  stage after the go-ahead) asks its look and feel questions and shows three designs, then waits
+  for the salesperson to pick one. Send its questions as they are, wait for the answers, and only
+  then carry on by yourself. Say in one line why you stopped: "One choice for you before I build:
+  how the app should look."
 
 - **Installing helper programs** on their computer (setup). Ask once, as the build-demo skill says,
   then carry on.

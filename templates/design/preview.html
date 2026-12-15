@@ -1,0 +1,236 @@
+<!doctype html>
+<!--
+  One design option for the demo app, drawn from 02_Requirements/design/options.json by
+  design_options.py --build: the same token names as the prototype starter (so what the
+  salesperson picks is what the prototype becomes), the customer's own screen names and a
+  fictional cast. The page renders itself from the JSON below; every value goes in as text.
+-->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design option</title>
+<style>
+:root{
+/*TOKENS*/
+}
+:root{
+  --sh-1:0 1px 2px rgba(16,32,52,.06),0 1px 3px rgba(16,32,52,.05);
+  --sh-2:0 2px 4px rgba(16,32,52,.05),0 8px 22px rgba(16,32,52,.08);
+  --topbar-h:3.5rem;
+}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+h1{font-family:var(--font-head);letter-spacing:var(--head-track);font-size:1.85rem;line-height:1.15;font-weight:600}
+h1 em{font-style:var(--head-em);font-weight:500;color:var(--accent-ink)}
+h2{font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+
+.top{height:var(--topbar-h);background:var(--bar);color:var(--bar-text);display:flex;align-items:center;gap:1rem;padding:0 1.1rem;flex:none}
+.mark{width:2rem;height:2rem;border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.brand b{display:block;font-family:var(--font-display);font-weight:700;font-size:1.02rem;line-height:1.1;white-space:nowrap}
+.brand small{display:block;color:var(--bar-muted);font-size:.74rem;white-space:nowrap}
+.find{flex:0 1 22rem;margin:0 auto;height:2.2rem;border-radius:var(--radius-sm);background:var(--bar-2);color:var(--bar-muted);display:flex;align-items:center;padding:0 .8rem;font-size:.86rem;border:1px solid color-mix(in srgb,var(--bar-text) 14%,transparent)}
+.who{display:flex;align-items:center;gap:.55rem;font-size:.84rem}
+.who i{width:2rem;height:2rem;border-radius:50%;background:var(--accent-bright);color:var(--bar);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.75rem}
+.who span{color:var(--bar-muted);display:block;font-size:.72rem}
+
+.body{flex:1;display:flex;min-height:0}
+.side{width:14.5rem;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:1rem .7rem;display:flex;flex-direction:column;gap:.2rem}
+.nav{display:flex;align-items:center;gap:.65rem;padding:.55rem .7rem;border-radius:var(--radius-sm);color:var(--ink-2);font-weight:600;font-size:.9rem}
+.nav::before{content:"";width:.55rem;height:.55rem;border-radius:2px;background:var(--line-2)}
+.nav.on{background:var(--accent-soft);color:var(--accent-ink)}
+.nav.on::before{background:var(--accent)}
+.main{flex:1;min-width:0;padding:1.6rem 2rem 1.2rem;display:flex;flex-direction:column;gap:1.2rem}
+.head{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.head .t{flex:1;min-width:14rem}
+.head p{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+.btn{display:inline-flex;align-items:center;gap:.45rem;height:2.4rem;padding:0 1rem;border-radius:var(--radius-sm);font-weight:700;font-size:.9rem;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
+.btn.pri{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh-1)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.9rem}
+.kpi{padding:1rem 1.1rem}
+.kpi span{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+.kpi b{display:block;font-size:1.65rem;line-height:1.2;margin-top:.2rem;font-family:var(--font-display)}
+.kpi small{color:var(--good);font-weight:700;font-size:.78rem}
+.tablecard{overflow:hidden}
+.tablecard header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:var(--surface-2);color:var(--muted);text-align:left;font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;padding:.55rem 1.1rem}
+td{padding:.7rem 1.1rem;border-top:1px solid var(--line)}
+tr.sel td{background:var(--accent-soft)}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.12rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.chip.info{background:var(--info-soft);color:var(--info)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.accent{background:var(--accent-soft);color:var(--accent-ink)}
+.ai{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-radius:var(--radius);background:var(--ai-soft);color:var(--ai);font-size:.88rem;font-weight:600}
+.ai b{background:var(--ai);color:#fff;border-radius:var(--radius-sm);padding:.1rem .45rem;font-size:.72rem;letter-spacing:.03em}
+
+.split{display:grid;grid-template-columns:minmax(16rem,2fr) 3fr;gap:1rem;min-height:0;flex:1}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.item .g{flex:1;min-width:0}
+.item b{display:block;font-size:.9rem}
+.item span{display:block;color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail{padding:1.2rem 1.3rem;display:flex;flex-direction:column;gap:1rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.2rem}
+.fields span{display:block;color:var(--muted);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.fields b{display:block;font-size:.95rem;font-weight:600}
+.acts{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto}
+
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(13rem,1fr);gap:.9rem;overflow-x:auto;flex:1;align-items:start}
+.lane{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem;display:flex;flex-direction:column;gap:.6rem}
+.lane h2{display:flex;justify-content:space-between;font-size:.86rem;color:var(--ink-2);padding:.1rem .2rem}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.7rem .8rem;box-shadow:var(--sh-1)}
+.ticket b{display:block;font-size:.88rem}
+.ticket span{display:block;color:var(--muted);font-size:.8rem;margin:.15rem 0 .45rem}
+
+.foot{color:var(--muted);font-size:.74rem;padding:.5rem 2rem .9rem;text-align:right}
+.tabs{display:none}
+
+@media (max-width:860px){
+  .side{display:none}
+  .find{display:none}
+  .who div{display:none}
+  .main{padding:1.1rem 1rem 5rem}
+  h1{font-size:1.5rem}
+  .split{grid-template-columns:1fr}
+  .detail{display:none}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:.4rem .5rem calc(.4rem + env(safe-area-inset-bottom))}
+  .tabs a{flex:1;text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);padding:.45rem .2rem;border-radius:var(--radius-sm);text-decoration:none}
+  .tabs a.on{color:var(--accent-ink);background:var(--accent-soft)}
+  th:nth-child(n+3),td:nth-child(n+3){display:none}
+  .foot{padding-bottom:5rem}
+}
+</style>
+</head>
+<body>
+<script type="application/json" id="data">/*DATA*/</script>
+<header class="top">
+  <div class="brand"><span class="mark" id="mark"></span><div><b id="app"></b><small id="cust"></small></div></div>
+  <div class="find" id="find"></div>
+  <div class="who"><i id="ini"></i><div><b id="uname"></b><span id="urole"></span></div></div>
+</header>
+<div class="body">
+  <nav class="side" id="side" aria-label="Main"></nav>
+  <main class="main" id="main"></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<p class="foot" id="foot"></p>
+<script>
+(() => {
+  const d = JSON.parse(document.getElementById('data').textContent);
+  const c = d.content || {};
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
+  const set = (id, text) => { document.getElementById(id).textContent = text == null ? '' : String(text); };
+  const kind = s => (c.statuses && c.statuses[s]) || 'accent';
+  const app = d.appName || 'The app';
+  set('app', app);
+  set('cust', d.customer || '');
+  set('mark', app.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase());
+  set('find', c.search || 'Search');
+  const user = c.user || { name: 'Sam Lee', role: 'Team lead' };
+  set('uname', user.name); set('urole', user.role);
+  set('ini', String(user.name || '').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase());
+  set('foot', 'Design option ' + (d.option.id || '') + ': ' + (d.option.name || '') + '. Illustrative only. All data is fictional.');
+
+  const nav = c.nav && c.nav.length ? c.nav : ['Home'];
+  nav.forEach((name, i) => {
+    document.getElementById('side').append(el('div', 'nav' + (i === 0 ? ' on' : ''), name));
+    if (i < 4) { const a = el('a', i === 0 ? 'on' : '', name); a.href = '#'; document.getElementById('tabs').append(a); }
+  });
+
+  const main = document.getElementById('main');
+  const head = el('div', 'head');
+  const t = el('div', 't');
+  const h1 = el('h1', '', (c.screen || app) + ' ');
+  if (c.screenEm) h1.append(el('em', '', c.screenEm));
+  t.append(h1, el('p', '', c.subtitle || ''));
+  head.append(t);
+  if (c.secondary) head.append(el('button', 'btn', c.secondary));
+  head.append(el('button', 'btn pri', '+ ' + (c.action || 'New')));
+  main.append(head);
+
+  const rows = c.rows || [];
+  const cols = c.columns || [];
+  const statusAt = Math.max(0, cols.findIndex(x => /status|stage|state/i.test(x)));
+  const chip = s => el('span', 'chip ' + kind(s), s);
+
+  const table = () => {
+    const card = el('section', 'card tablecard');
+    const h = el('header');
+    h.append(el('h2', '', c.tableTitle || c.screen || ''), el('span', 'chip accent', rows.length + ' shown'));
+    const tb = el('table');
+    const tr = el('tr');
+    cols.forEach(x => tr.append(el('th', '', x)));
+    const thead = el('thead'); thead.append(tr); tb.append(thead);
+    const body = el('tbody');
+    rows.forEach((r, i) => {
+      const row = el('tr', i === 1 ? 'sel' : '');
+      r.forEach((v, j) => { const td = el('td', j === 0 ? 'num' : ''); if (j === statusAt) td.append(chip(v)); else td.textContent = v; row.append(td); });
+      body.append(row);
+    });
+    tb.append(body); card.append(h, tb);
+    return card;
+  };
+  const aiHint = () => { if (!c.aiHint) return null; const a = el('div', 'ai'); a.append(el('b', '', 'AI'), el('span', '', c.aiHint)); return a; };
+
+  const comp = d.option.composition || 'overview';
+  if (comp === 'worklist') {
+    const split = el('div', 'split');
+    const list = el('section', 'card list');
+    rows.forEach((r, i) => {
+      const it = el('div', 'item' + (i === 0 ? ' sel' : ''));
+      const g = el('div', 'g');
+      g.append(el('b', '', r[0] + (r[1] ? '  ' + r[1] : '')), el('span', '', r.filter((_, j) => j > 1 && j !== statusAt).join('  ·  ')));
+      it.append(g, chip(r[statusAt] || ''));
+      list.append(it);
+    });
+    const det = el('section', 'card detail');
+    const first = rows[0] || [];
+    const dh = el('div', 'head'); const dt = el('div', 't');
+    dt.append(el('h2', '', first[0] || ''), el('p', '', first[1] || ''));
+    dh.append(dt, chip(first[statusAt] || ''));
+    const f = el('div', 'fields');
+    cols.forEach((x, j) => { if (j === statusAt) return; const w = el('div'); w.append(el('span', '', x), el('b', '', first[j] || '')); f.append(w); });
+    const acts = el('div', 'acts');
+    acts.append(el('button', 'btn pri', c.detailAction || 'Approve'), el('button', 'btn', c.detailSecondary || 'Hand back'));
+    det.append(dh, f);
+    const ai = aiHint(); if (ai) det.append(ai);
+    det.append(acts);
+    split.append(list, det);
+    main.append(split);
+  } else if (comp === 'board') {
+    const board = el('div', 'board');
+    const lanes = c.lanes && c.lanes.length ? c.lanes : Array.from(new Set(rows.map(r => r[statusAt])));
+    lanes.forEach(lane => {
+      const l = el('section', 'lane');
+      const mine = rows.filter(r => r[statusAt] === lane);
+      const h = el('h2'); h.append(el('span', '', lane), el('span', 'num', String(mine.length)));
+      l.append(h);
+      mine.forEach(r => {
+        const tk = el('div', 'ticket');
+        tk.append(el('b', '', r[0]), el('span', '', r.filter((_, j) => j > 0 && j !== statusAt).join('  ·  ')), chip(lane));
+        l.append(tk);
+      });
+      board.append(l);
+    });
+    const ai = aiHint(); if (ai) main.append(ai);
+    main.append(board);
+  } else {
+    const k = el('div', 'kpis');
+    (c.kpis || []).forEach(x => { const card = el('div', 'card kpi'); card.append(el('span', '', x.label), el('b', 'num', x.value)); if (x.note) card.append(el('small', '', x.note)); k.append(card); });
+    main.append(k);
+    const ai = aiHint(); if (ai) main.append(ai);
+    main.append(table());
+  }
+})();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@ paused): go to step 8b.
 
 - Plain words only. Never show paths (except a finished deliverable's full path), tool or script
   names, JSON, chapter ids or "TTS". Say "the briefing", "the voice", "captions", "chapters".
-- Open with the verdict, keep each message under about 12 lines, prefer a small table.
+- Open with the verdict, keep each message under about 6 lines, prefer a small table.
 - The moment they correct anything, record it: `python _tools/scaffold/dc.py feedback "<their words>"`.
 - You cannot hear audio. Never say the voice "sounds" good; ask them to listen.
 

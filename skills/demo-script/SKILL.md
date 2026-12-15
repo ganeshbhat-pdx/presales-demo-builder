@@ -237,4 +237,4 @@ back to `done` with a fresh note. The ArchiveBox script was rewritten three time
 Plain words only. Never mention JSON, file paths (except a deliverable's full path), the
 builder, scenes, hashes, exit codes or this skill. Say "the script", "the run-sheet", "the
 prototype", "the short version", "the links in the run-sheet". Open with the verdict, keep
-it under about 12 lines, and prefer a small table to a paragraph.
+it under about 6 lines, and prefer a small table to a paragraph.

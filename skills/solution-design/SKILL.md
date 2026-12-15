@@ -66,7 +66,9 @@ check = python _tools/blueprint/check_blueprint.py
 1. Read `.demo-builder/feedback.md` (apply every line), `.demo-builder/project.json` (customer,
    app, projectType, existingSystem, engagement, consents.webResearch, preview.port),
    `02_Requirements/plan.md` (approved?), `reqs.json`, `brief.md`, `01_Research/research.md`,
-   `01_Research/palette.json`, and `04_Demo/expert/expert.md` sections 3 and 4 when they exist.
+   `01_Research/palette.json`, `02_Requirements/design/chosen.json` (the design the salesperson
+   picked: its colours, corners, heading face and main screen layout are the design system's
+   starting point, never changed here), and `04_Demo/expert/expert.md` sections 3 and 4 when they exist.
 2. `dc stage plan doing --note "Working out how we would build it"`
 3. If `02_Requirements/blueprint.json` exists this is a **refresh**: keep it, update only what
    changed (new screens, a changed prototype, the salesperson's correction, a new engagement type),
