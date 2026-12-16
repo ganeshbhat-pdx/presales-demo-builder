@@ -41,7 +41,7 @@ On autopilot, first make sure no stage is still running in the background (`dc n
 `wait`), then do the final cross-check in `../build-demo/references/autopilot.md` section 7 and the
 supervisor's double check in section 8, step 5.
 
-Run all of them (seven, plus the Instant Expert and Solution Blueprint checks when those were
+Run all of them (eight, plus the Instant Expert and Solution Blueprint checks when those were
 made), collect every failure, then fix (section 2) and run them all again. Repeat until a full pass
 is clean. Details of each check and how to clear each failure: `references/gate.md`.
 
@@ -49,13 +49,14 @@ is clean. Details of each check and how to clear each failure: `references/gate.
 |---|---|---|
 | 1 | `python _tools/prototype/check_proto.py --scenes` | `Result: PASS` (exit 0) |
 | 2 | `python _tools/plan/reqs_check.py` | exit 0; it rewrites `02_Requirements/counts.json`, the counts every other file must match |
-| 3 | `python _tools/qa/sweep.py` | `0 problem(s)` (exit 0): dashes in text and file names, AI and contract speak, price framing, contact details, real names, internal wording on customer screens, outside web addresses, counts that disagree with the register |
-| 4 | `python _tools/qa/freshness.py --gate` | `all current` (exit 0): no deliverable missing, nothing older than what it was built from |
+| 3 | `python _tools/qa/sweep.py` | `0 problem(s)` (exit 0): dashes in text and file names, AI and contract speak, price framing, contact details, real names, internal wording on customer screens, outside web addresses, counts that disagree with the register, a platform or vendor the customer never confirmed (`vendor`), a made-up personal name on a persona (`madeup`), an unmasked screenshot with real names (`masks`) |
+| 4 | `python _tools/qa/freshness.py --gate` | `all current` (exit 0): no deliverable missing, nothing older than what it was built from, and the BRD and sizing workbook made by their own skills (a hand-made one fails as `provenance`: rebuild it with the `brd` or `sizing` skill) |
 | 5 | `python _tools/qa/shots.py --probe` | `0 defect(s)` at all six sizes (the prototype may have changed since the Test step) |
 | 6 | `python _tools/qa/check_motion.py --gate` | `Result: PASS` (exit 0): in the prototype's own screens every transition and animation lasts 120 to 900 ms (count-ups 900 to 1400 ms), every story beat holds long enough to read and never over 14 s, and nothing moves with reduced motion on. Findings in pages built from the plugin's templates (For PDX player, run-sheet, Instant Expert, Demo Studio) are listed as `Template motion` and go in the handover notes; they never block |
 | 7 | `python _tools/refine/make_review.py --check` | `Result: PASS` (exit 0): no deliverable at the root, in `_superseded/` or the Studio carries the refine loop's review overlay (the Feedback button). Review copies live only in `review/` folders and are never handed over |
 | 8 | `python _tools/expert/check_expert.py` (only when `artefacts.instantExpert` is true) | `Result: PASS` (exit 0): the pack exists, is current with its content, every link opens a real screen of today's prototype, no dashes, names or contact details, and its cheat sheet prints on one page |
 | 9 | `python _tools/blueprint/check_blueprint.py` (only when `02_Requirements/blueprint.json` exists) | `Result: PASS` (exit 0): the blueprint's shape, ids against the register, relative sizes only, every claim sourced, the live gallery still matching the prototype's styles, the platform matching the confirmed engagement, no names or dashes, and a current, offline page |
+| 10 | `python _tools/qa/mask_names.py check` | `Result: PASS`: every customer screenshot that shows real names has a masked copy, and nothing points at the unmasked original. Before running it, make sure every picture under `00_Inputs` that a deliverable uses was looked at and is either `clear` or masked (`mask_names.py status`) |
 
 ## 2. Clearing failures
 
@@ -99,8 +100,10 @@ them where they are and never list them.
 
 ## 4. Deliver
 
-On autopilot, add one line with the build time from `python _tools/scaffold/dc.py timings` (its
-"Start to end" line), for example "Built in 24 minutes."
+Add one line on time and cost from `python _tools/scaffold/usage.py --json` (`totals`): build
+time, time with the team at the checkpoints, tokens and the estimated cost, for example "Built in
+1 h 20 m, plus 35 m with the team; about 9.4 million tokens (about US$18 at API list prices)."
+No transcripts on this computer: give the times only.
 
 1. `python _tools/qa/freshness.py --list` prints every current deliverable with its full path,
    the internal Instant Expert pack and Solution Blueprint among them. Nothing under a `review/`
@@ -127,7 +130,7 @@ and the publishing rules: `references/artifact.md`.
 
 ## 6. Has the presenter taken the quiz? (Instant Expert pack only)
 
-On autopilot (`dc mode`), do not ask. Say in the final tour that the quiz is ready ("say quiz me
+On autopilot or checkpoints (`dc mode`), do not ask. Say in the final tour that the quiz is ready ("say quiz me
 before the demo") and record that with `dc decide handover "Quiz taken?" "Not yet, offered at handover"`.
 
 When `artefacts.instantExpert` is true, the checklist asks this every time.
@@ -152,6 +155,24 @@ When `artefacts.instantExpert` is true, the checklist asks this every time.
    When `quiz-me` is not in the skill list, leave out the first option and point to the
    self-test at the end of the pack (section 10 of the page) instead.
 3. Keep the answer for the stage note and the notes in section 8.
+
+## 6b. Save the best pieces to the pattern library
+
+The library (`python _tools/library/library.py where`) holds building blocks from past demos so
+the next one starts further ahead. Tag this demo first if it is not tagged:
+`python _tools/library/library.py tag --industry "<the industry, in a few words>" --app "<the kind of app>"`.
+
+Pick at most four pieces that a reviewer praised or that carry the story (the hero screen, the
+opening's animated story, a flow such as an approval, a motion recipe). For each:
+1. Copy its code into `03_Prototype/library/<name>.js` (or `.css`, `.md`): the render function
+   and its CSS, or the motion recipe, with this customer's data replaced by placeholders and
+   people as role labels.
+2. `python _tools/library/library.py save --kind screen|flow|animation|opening|component --name
+   "<plain name>" --summary "<what it shows, one line>" --tags <a,b,c> --file <the file>
+   --picture 03_Prototype/qa/<its screenshot>.png`. A pattern with a real name or contact detail
+   is refused: fix it and save again.
+Say nothing about this in the chat beyond one line in the final notes ("4 pieces saved to the
+library for future demos").
 
 ## 7. Self-check before marking done
 
@@ -208,3 +229,5 @@ Then tell the person, verdict first, in plain words:
    the For PDX briefing being internal (close it before sharing a screen), captions without
    voice when no voice consent was given, anything left frozen with a known defect.
 4. What is next: their own final look, the quiz if it is still to do, then the demo on the day.
+   Add: "After the meeting, tell me how it went (say 'debrief'): it takes a minute and makes the
+   next demo better."

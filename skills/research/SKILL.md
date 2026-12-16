@@ -125,6 +125,19 @@ website" to switch it on (`dc set consents.webResearch true`, then this skill ag
    `agents/<name>.md` from the plugin folder (two levels above this skill's base directory) at
    the top of each brief.
 
+### 5a. The first look (checkpoints mode; about 10 minutes in)
+
+While the eight angles run, in `checkpoints` mode (`dc mode`), make the team's first look as
+`../build-demo/references/team-checkpoints.md` section 2 says: tag this demo for the library
+(`python _tools/library/library.py tag --industry "<industry>" --app "<kind of app>"`), the first
+reading of what they need with two alternatives, `first_look.py --seed`, fill, `--build`,
+`--shot`, send the picture with its three lines, and carry straight on. It never ends the turn.
+On autopilot or guided, only tag the demo for the library.
+
+A technology angle that finds a system this customer uses, from a public source about this
+customer (not the industry in general), adds it to `.demo-builder/confirmed-systems.txt` as
+`<Name> | <url> | <date>`. Anything weaker stays an open question.
+
 ### 6. Add each angle as it returns (the board fills live)
 
 For each reply, in the order they arrive:

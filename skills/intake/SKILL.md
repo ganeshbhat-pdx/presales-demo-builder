@@ -111,6 +111,34 @@ files that are no longer in the inputs. With 0 jobs, go to step 6.
    email headers in the extracted text. Run it with no names on a first run, so the file exists.
 5. `python _tools/intake/digests.py todo` must now say 0 needed.
 
+### 5b. Real names on the customer's screenshots
+
+Customer screenshots often show real staff (a signed-in user, an "assigned to" column, a history
+list). Before any picture can be used anywhere, each one is checked and, where needed, masked.
+For every picture under `00_Inputs` (the digests' "Legacy screenshots" list, including pictures
+pulled out of documents into `00_Inputs/_extracted/`):
+1. Look at it yourself (Read the image). The digester's "Names on screen" line says where it saw
+   names; trust your own eyes over it.
+2. No person's name on it: `python _tools/qa/mask_names.py clear "<file>"`.
+3. Names on it: `python _tools/qa/mask_names.py flag "<file>" --where "<where, no names>"`, then
+   `python _tools/qa/mask_names.py grid "<file>"`, Read the grid copy it prints, and add one box
+   per name or block of names as fractions (left,top,right,bottom), generously:
+   `python _tools/qa/mask_names.py box "<file>" 0.62,0.18,0.80,0.94`. Initials in avatars and
+   signatures count as names.
+4. `python _tools/qa/mask_names.py apply`, then Read every masked copy. A name still readable:
+   add a box and apply again.
+5. Add every name you saw to the private list (step 5.4). From now on the prototype, the BRD and
+   the pitch use only the masked copy (`mask_names.py masked <file>` prints its path;
+   `embed_shot.py` swaps it in by itself and refuses a picture that was never checked).
+
+### 5c. Systems the customer named
+
+Write every system, product and vendor the customer's files name (sign-in, ERP, records, email,
+BI and so on) to `.demo-builder/confirmed-systems.txt`, one per line as
+`<Name> | <file and reference> | <date read>`. Only these, plus any later added from a public
+source that shows this customer uses it, may be named in what we make; everything else is said
+generically and goes in the open questions. The sweep checks it (`vendor`).
+
 ### 6. Consolidate into `01_Research/input-digests.md`
 
 Follow `references/consolidate.md`. In short:

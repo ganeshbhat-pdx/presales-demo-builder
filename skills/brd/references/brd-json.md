@@ -173,7 +173,9 @@ browser" or "On a phone", from the prototype), then its source.
 }
 ```
 Use the customer's real legacy screenshots (`figures[].file`, relative to the project root) when they
-exist; never redraw them. They are numbered with the other figures.
+exist; never redraw them. Point `file` at the masked copy whenever the picture shows real names
+(`python _tools/qa/mask_names.py masked <original>` prints the path to use); the sweep and
+`mask_names.py check` fail a BRD source that names the unmasked original. They are numbered with the other figures.
 
 ### 5 How the work is done today (`workToday`; new builds)
 

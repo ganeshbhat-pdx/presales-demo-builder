@@ -32,7 +32,7 @@ defect even if nothing else is wrong.
    Anything invented is labelled illustrative. No hand-typed totals anywhere.
 6. **Real legacy screenshots**, never redraws.
 7. **Role-true.** Roles from the sources; each role carries only its own screens, its own
-   framing (`LENS`), its own home; one invented persona per role; `can()` in render and
+   framing (`LENS`), its own home; one labelled persona per role; `can()` in render and
    `guard()` in every handler; signing in as a persona lands as them.
 8. **Later phases and AI as chips only.** The seed tells one story that never breaks a rule
    the app enforces (no double booking in a system that refuses double bookings).
@@ -61,9 +61,13 @@ defect even if nothing else is wrong.
 15. **The clock agrees with itself.** Anything done during the demo is stamped at the pinned
     minute (`DATA.nowMin`), so no request, event or photo is later than the board's now line.
     Totals on an illustrated old screen match the live data (the same job count as the band).
-16. **People by role.** Personas are invented; never a real person from the inputs (check
+16. **People by role.** Personas and seed people are role labels ("Admin 1", "Consultant A"),
+    never invented personal names and never a real person from the inputs (check
     `.demo-builder/private-names.txt`). No contact details anywhere, even fictional emails or
-    phone numbers.
+    phone numbers. Customer screenshots only as masked copies (`qa/mask_names.py`).
+17. **Nothing unconfirmed named.** No platform, product or vendor the customer has not
+    confirmed (`.demo-builder/confirmed-systems.txt`); say it generically and list it as an open
+    question.
 
 ## CSS and layout traps (each one has bitten before)
 

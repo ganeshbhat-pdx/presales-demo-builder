@@ -40,6 +40,11 @@ tell: the three designs as a picture, with at most three plain lines beside it.
    `01_Research/palette.json` and `01_Research/research.md` ("Brand and accessibility" and the
    look and feel of their site and apps), and `02_Requirements/design/chosen.json` if it exists.
 2. `dc stage plan doing --note "Choosing the look of the app"`
+2a. Past demos: `python _tools/library/library.py search --kind screen --json` (won demos first,
+   with pictures) and `python _tools/library/library.py lessons`. Let one of the three designs
+   start from the best-fitting pattern when one fits (say so in its one-line idea), and steer clear
+   of what past lessons say missed. In checkpoints mode, the first look's answer
+   (`first_look.py --status`) is the team's word on direction.
 3. If `chosen.json` exists and they did not ask to redo it, say in one line which design was
    picked and when, and hand back. Nothing is asked twice.
 

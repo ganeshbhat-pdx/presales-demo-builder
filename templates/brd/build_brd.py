@@ -608,6 +608,7 @@ def main():
     if moved:
         say(f"previous version moved to {moved}")
     dcstate.log(root, f"brd v{version} built: {rep['pages']} pages, {mb:.1f} MB, {passes} passes")
+    dcstate.stamp_built(root, "brd", dest, "build_brd.py")
     say(f"DELIVERED: {dest}")
     if a.open:
         open_file(dest)

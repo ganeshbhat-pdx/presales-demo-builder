@@ -18,6 +18,8 @@ Stale means made from inputs that changed afterwards:
   or the prototype's briefing slot still empty
   Solution Blueprint older than 02_Requirements/blueprint.json, reqs.json or the prototype (its
   gallery is drawn with the prototype's own styles)
+  BRD or sizing workbook not made by its own builder (build_brd.py, build_workbook.py stamp what
+  they write in .demo-builder/built-by.json): written by hand or outside the plugin
 
 The Solution Blueprint has no artefact toggle: it is expected only once 02_Requirements/
 blueprint.json exists (the plan stage's solution design; the salesperson may say "not now").
@@ -202,6 +204,26 @@ def check(root: Path, data: dict, gate: bool) -> tuple[list[dict], list[str]]:
                 add("briefing", "missing", "the prototype has no For PDX briefing slot (dc-briefing-data)")
             elif m.group(1).strip() in ("", "null"):
                 add("briefing", "missing", "the For PDX briefing is not embedded in the prototype yet")
+    # Made by its own stage (1.7.0): the BRD and the sizing workbook must come from build_brd.py and
+    # build_workbook.py, which stamp what they wrote. A file written any other way fails the gate.
+    stamps = dcstate.built_by(root)
+    for kind, tool, skill in (("brd", "build_brd.py", "brd"), ("sizingWorkbook", "build_workbook.py", "sizing")):
+        toggle = kind
+        if not expected(data, kind, toggle, "brd" if kind == "brd" else "sizing", root) or mtime(cur[kind]) is None:
+            continue
+        st = stamps.get(kind) or {}
+        try:
+            same = st.get("sha256") == dcstate.file_sha(xp(cur[kind]))
+        except OSError:
+            same = False
+        if not same:
+            what = "not made by its skill" if not st else "changed since its skill built it"
+            if kind == "sizingWorkbook" and st:
+                # The architects may already have typed figures in: a note, not a failure.
+                notes.append(f"{cur[kind].name}: changed since it was built (figures typed in?)")
+                continue
+            add(kind, "provenance", f"{cur[kind].name} was {what}: rebuild it with the demo-builder:{skill} skill "
+                f"({tool}), never by hand")
     # QA matrix (informational)
     hj = root / "03_Prototype" / "qa" / "hashes.json"
     if proto_t is not None and mtime(hj) is not None and mtime(hj) < proto_t:

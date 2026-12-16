@@ -183,13 +183,16 @@ def new_project(args, name: str) -> dict:
 
 
 def mode_answer(raw) -> str:
-    """autopilot (the default for a new project) or guided."""
-    text = (raw or "autopilot").strip().lower()
+    """checkpoints (the default for a new project: runs by itself, stops at the three team review
+    moments), autopilot (start to finish) or guided (stops at every checkpoint)."""
+    text = (raw or "checkpoints").strip().lower()
+    if text in ("checkpoints", "team", "review", "reviews", "default"):
+        return "checkpoints"
     if text in ("guided", "step", "steps", "manual", "no", "off"):
         return "guided"
     if text in ("autopilot", "auto", "yes", "on"):
         return "autopilot"
-    raise SystemExit("--mode must be autopilot or guided.")
+    raise SystemExit("--mode must be checkpoints, autopilot or guided.")
 
 
 # Never copied from a customer's folder: version control, caches and OS clutter.
@@ -538,7 +541,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sizing")
     ap.add_argument("--research")
     ap.add_argument("--voice")
-    ap.add_argument("--mode", help="autopilot (default: runs every stage without stopping) or guided")
+    ap.add_argument("--mode", help="checkpoints (default: stops at the three team review moments), autopilot (no stops but the design pick) or guided (every checkpoint)")
     ap.add_argument("--inputs-from", dest="inputs_from",
                     help="a folder of the customer's files, copied into 00_Inputs at setup (never changed)")
     ap.add_argument("--force-tools", action="store_true", help="refresh _tools even if VERSION matches")

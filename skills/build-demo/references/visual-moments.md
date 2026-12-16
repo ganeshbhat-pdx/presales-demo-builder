@@ -274,7 +274,7 @@ Confidence: high
 
 ```
 +------------------------------------+
-| Dispatch Hub          [Mia Torres] |
+| Dispatch Hub          [Dispatcher 1] |
 +--------+---------------------------+
 | Board  | Today: 26 jobs, 6 drivers |
 | Jobs   | +-----+-----+-----+-----+ |
@@ -302,7 +302,7 @@ Prototype v3 --> frozen --> 14 screenshots --> BRD
 **Roles to show** (plan round 1, multiSelect): one line per role, persona and what they see.
 
 ```
-o Mia Torres, Dispatcher
+o Dispatcher 1, Dispatcher
   plans the day on the board
 ```
 

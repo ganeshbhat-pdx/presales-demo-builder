@@ -55,7 +55,10 @@ It also gives the customer, the project and whether it is a new build or a moder
   for reuse; if there is one, say only "the file shows the customer's logo (p1)".
 - **Legacy screenshots**: for each picture of the current system: which screen it shows, the
   title or window name, visible fields, columns, buttons and statuses (exact words), and whether
-  the data in it looks real (real customer or personal data must never be reused; say so).
+  the data in it looks real (real customer or personal data must never be reused; say so). Add a
+  line `Names on screen: none` or `Names on screen: yes, <where, for example "Assigned to
+  column, rows 2 to 9" or "signed-in user, top right">`, never the names themselves (they go in
+  the PEOPLE block).
 - **Contradictions or doubts**: places where the file disagrees with itself, or seems unsure.
 - **Open questions**: what a builder would need to ask the customer, each with a reference.
 

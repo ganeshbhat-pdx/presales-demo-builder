@@ -1,7 +1,10 @@
 # Autopilot: one click to a finished demo
 
-`mode` in `.demo-builder/project.json` is `autopilot` or `guided` (`python _tools/scaffold/dc.py mode`
-prints it). New projects start on autopilot. Projects made before autopilot existed read as guided.
+`mode` in `.demo-builder/project.json` is `checkpoints`, `autopilot` or `guided`
+(`python _tools/scaffold/dc.py mode` prints it). New projects start in **checkpoints** mode (since
+1.7.0): everything in this file applies to it too, plus the three team review moments in
+`team-checkpoints.md`, which are the only places it stops. Projects made before autopilot existed
+read as guided.
 
 **Guided** is the original flow: every checkpoint opens its piece beside the chat and waits for
 "Perfect, carry on".
@@ -63,7 +66,8 @@ names, dashes and layout; the final cross-check at handover (section 7) reads th
 
 ## 3. What still stops autopilot
 
-Autopilot never takes these decisions for the salesperson:
+Autopilot never takes these decisions for the salesperson (checkpoints mode adds its three team
+review moments, `team-checkpoints.md`):
 
 - **The look of the app.** The design direction (`demo-builder:design-direction`, inside the plan
   stage after the go-ahead) asks its look and feel questions and shows three designs, then waits
@@ -168,12 +172,16 @@ The one-click form leaves some answers to you. `infer` in project.json says whic
 - "Stop at checkpoints", "let me review as we go", "switch to guided": `dc set mode guided`, one line,
   and the next checkpoint waits as usual.
 - "Just run it", "autopilot", "do the rest yourself": `dc set mode autopilot`, one line, and carry on.
+- "Use the team checkpoints", "normal mode": `dc set mode checkpoints`, one line, and carry on.
 
 ## 7. The fast lane: parallel stages and the right model for each
 
-Autopilot runs independent work at the same time. Target: about 35 minutes from Build to
-handover for a vague brief with web research on, review panel included, and never over one hour. `dc timings` shows how long each stage took;
-give the total in the handover message.
+Autopilot runs independent work at the same time, so the build is as quick as it can be without
+dropping a check. There is **no time cap** (the team decided its review moments matter more than
+the clock; one to two hours is normal). Never skip a stage, cut a skill short or hand-make a
+deliverable to save time (`team-checkpoints.md` section 5). `dc timings` shows each stage's
+time and the time spent waiting on the team, and `python _tools/scaffold/usage.py` adds tokens and
+an estimated cost per stage; give the totals in one line in the handover message.
 
 **Models.** The main session (Opus) keeps the work where judgement or design quality shows to the
 client: the vague-brief readings, the plan, the prototype, the demo script and the pitch, and every
@@ -229,8 +237,7 @@ numbers and roles. Fix any that disagree in its own stage's way, then run the ga
 ## 8. The review panel: four roles while it builds
 
 Four roles look at the demo while it is being built, so it is right before anyone sees it. Their
-reviews run in parallel with the build, never one after another, and the whole build stays
-**under one hour** (`dc timings`).
+reviews run in parallel with the build, never one after another, so they add little time.
 
 | role | who plays it | model | when |
 |---|---|---|---|

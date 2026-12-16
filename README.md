@@ -58,9 +58,46 @@ Before the prototype is built you always pick the look yourself, autopilot or no
 
 At each checkpoint the piece opens beside the chat. You pin notes on it or type them, it changes, and when you say "Perfect, carry on" it moves on by itself.
 
+## Team checkpoints (1.7.0)
+
+The team decided its own input belongs in every demo, so a build stops three times for the team and runs by itself in between. There is no time cap: one to two hours of build time, plus however long the team takes, is normal.
+
+```mermaid
+flowchart LR
+    B["Build my demo"] --> I["Read inputs"] --> R["Research"]
+    R --> FL{{"1. First look<br/>one rough screen,<br/>about 10 min in"}}
+    R --> P["Plan"]
+    FL -. "right direction /<br/>reading 2 / notes" .-> P
+    P --> LK{{"2. The look<br/>three designs<br/>+ plan summary"}}
+    LK --> PR["Prototype, Test,<br/>script and pitch"]
+    PR --> DM{{"3. The demo<br/>pin notes on the<br/>prototype and pitch"}}
+    DM --> BS["BRD and sizing<br/>(their own skills only)"] --> H["Handover:<br/>time, tokens, cost"]
+    H --> DB["After the meeting:<br/>debrief"] --> L[("Pattern library<br/>and lessons")]
+    L -. "next demo starts<br/>from what won" .-> P
+    style FL fill:#E5653E,color:#fff
+    style LK fill:#E5653E,color:#fff
+    style DM fill:#E5653E,color:#fff
+```
+
+| Moment | When | The team sees | Does the build wait? |
+|---|---|---|---|
+| 1. First look | about 10 minutes in | one rough concept screen in their colours, what we think they need, two other readings, open questions | no: research carries on, and only the plan waits for the answer |
+| 2. The look | after the plan | three designs of the main screen, with the plan summary | yes |
+| 3. The demo | after Test and the pitch | the prototype beside the chat with the pitch and script opening | yes, round after round until "Perfect" |
+
+Other modes: say `just run it` (autopilot: only the design pick stops it) or `switch to guided` (stops at every checkpoint).
+
+**What else 1.7.0 adds**
+- **Pattern library.** Winning screens, flows and animations are saved at handover as building blocks (with the customer's name and every person stripped out) in a library folder that can be shared with the team. The next prototype and its three designs start from the best fits, won demos first.
+- **Debrief.** After the meeting, say `debrief`: won, lost or open, what landed, what missed. The next demo's plan, designs and pitch read those lessons.
+- **Time and cost readout.** `python _tools/scaffold/usage.py` shows each stage's build time, time waiting on the team, tokens and an estimated cost (at API list prices) from Claude Code's own transcripts on your computer. The handover gives the totals in one line.
+- **Nothing invented.** A platform or vendor the customer never confirmed (for example a sign-in provider) is said generically and listed as an open question; the sweep fails it otherwise. People are role labels such as "Admin 1" or "Consultant A", never made-up names.
+- **Real names masked.** Customer screenshots that show staff names are masked before any use, and nothing can embed an unchecked one.
+- **BRD and workbook only from their skills.** Both builders stamp what they write, and the handover gate fails a hand-made one.
+
 ## Speed: the fast lane (1.3.0)
 
-On autopilot, independent stages run side by side, and each step runs on the model that fits it. The target is about 25 minutes from Build to handover for a vague brief. `dc timings` shows the real numbers for a project.
+Independent stages run side by side, and each step runs on the model that fits it. Speed never beats completeness: no stage is skipped or hand-made to save time. `dc timings` and `usage.py` show the real numbers for a project.
 
 ```mermaid
 gantt
@@ -113,7 +150,7 @@ flowchart LR
 
 ### The review panel (1.4.0)
 
-Four roles review the demo while it is being built. Their reviews run in parallel with the build, and the whole build stays under one hour.
+Four roles review the demo while it is being built. Their reviews run in parallel with the build, so they add little time.
 
 ```mermaid
 flowchart TB
@@ -204,7 +241,7 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
 
    Leave a chip unpressed (or press it again) for "not sure", and the build works it out from the research.
 
-3. After the fourth section, one page shows every answer. Press **Build my demo** to approve it and start. It runs by itself, stopping once before the demo app is built so you can pick one of three designs, and hands you everything at the end with a list of the decisions it made.
+3. After the fourth section, one page shows every answer. Press **Build my demo** to approve it and start. It runs by itself and stops three times for the team (the first look, the look, the demo), then hands you everything at the end with a list of the decisions it made and what the build cost in time and tokens.
 
 ```mermaid
 flowchart LR
@@ -218,7 +255,7 @@ flowchart LR
     style B fill:#D81F26,color:#fff,stroke:#D81F26
 ```
 
-Want to steer as you go? Say `switch to guided`, and it stops at each checkpoint for your notes.
+Want it to run with no team stops? Say `just run it`. Want to steer every step? Say `switch to guided`. After the client meeting, say `debrief`.
 
 ## Ground rules the plugin keeps
 
@@ -227,15 +264,20 @@ Want to steer as you go? Say `switch to guided`, and it stops at each checkpoint
 - The customer's own logo, taken from their official site, appears only in the private demo and pitch for them. Both say "Prepared by PhoenixDX", are labelled as a concept, and say "All data is fictional". Never publish either publicly.
 - The company background check uses public, business-level sources only. Demographics appear only as published aggregate figures, it never infers anything about individuals, and people appear by role.
 - Research uses public sources only and never logs in anywhere.
+- Nothing is invented: a system or vendor the customer has not confirmed is an open question, and people in the demo are role labels ("Admin 1", "Consultant A").
+- Real names on the customer's screenshots are masked before any screenshot is used.
+- Every deliverable comes from its own step: the BRD and the sizing workbook are checked at handover to have been made by their own skills.
 
 ## Repository layout
 
 ```
 .claude-plugin/plugin.json   plugin manifest (name: demo-builder)
 agents/                      the five subagents
-skills/                      the 18 skills, one folder each (SKILL.md + references/)
+skills/                      the 19 skills, one folder each (SKILL.md + references/)
 hooks/                       onboarding panel, progress band and status line, plus tests
 templates/                   Python and HTML tooling copied into each demo project as _tools/
+                             (library/ is the pattern library, design/first_look.py the first look,
+                             qa/mask_names.py the screenshot masking, scaffold/usage.py the readout)
 types/                       type definitions for the hooks module
 ```
 

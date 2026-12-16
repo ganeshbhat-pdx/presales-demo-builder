@@ -1,0 +1,18 @@
+{
+  "about": "Claude API list prices, US dollars per million tokens, from platform.claude.com/docs/en/about-claude/pricing. Keys match part of the model id; the longest match wins. Used only for the estimate in usage.py.",
+  "asOf": "16 December 2026",
+  "currency": "USD",
+  "models": {
+    "fable-5-2": {"input": 8, "output": 40, "cacheRead": 0.2, "write5m": 10, "write1h": 16},
+    "fable-5-1": {"input": 10, "output": 50, "cacheRead": 0.25, "write5m": 12.5, "write1h": 20},
+    "fable-5": {"input": 10, "output": 50, "cacheRead": 1, "write5m": 12.5, "write1h": 20},
+    "opus-5-5": {"input": 4, "output": 20, "cacheRead": 0.2, "write5m": 5, "write1h": 8},
+    "opus-5": {"input": 5, "output": 25, "cacheRead": 0.5, "write5m": 6.25, "write1h": 10},
+    "opus-4": {"input": 5, "output": 25, "cacheRead": 0.5, "write5m": 6.25, "write1h": 10},
+    "sonnet-5-5": {"input": 2, "output": 10, "cacheRead": 0.1, "write5m": 2.5, "write1h": 4},
+    "sonnet-5": {"input": 2, "output": 10, "cacheRead": 0.2, "write5m": 2.5, "write1h": 4},
+    "sonnet-4": {"input": 3, "output": 15, "cacheRead": 0.3, "write5m": 3.75, "write1h": 6},
+    "haiku-5-5": {"input": 0.1, "output": 0.5, "cacheRead": 0.01, "write5m": 0.125, "write1h": 0.2},
+    "haiku-4": {"input": 1, "output": 5, "cacheRead": 0.1, "write5m": 1.25, "write1h": 2}
+  }
+}

@@ -77,6 +77,8 @@ Commands run from the project root. `python` means `toolchain.python` from `.dem
 
 ## Notes
 
+- Made only here: `build_workbook.py` stamps the workbook it writes, and the handover gate fails
+  one made any other way. Never write a stand-in workbook to save time.
 - The workbook gives the architects a structure, not an estimate. Never type effort, rates or costs
   into it, and never quote a figure from it in any document.
 - If the salesperson says another tool does the sizing, keep the workbook switched off

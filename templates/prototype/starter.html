@@ -1914,12 +1914,12 @@ const DATA = {
     { id: "HL-19", type: "Van 3 t" }, { id: "HL-21", type: "Prime mover" }, { id: "HL-24", type: "Rigid 8 t" }
   ],
   drivers: [
-    { id: "D1", name: "Sam Okafor",  vehicle: "HL-07", dg: true,  ping: ["Rosebery", 18] },
-    { id: "D2", name: "Lena Brooks", vehicle: "HL-12", dg: false, ping: ["Alexandria", 41] },
-    { id: "D3", name: "Tom Vu",      vehicle: "HL-15", dg: true,  ping: ["Wetherill Park", 9] },
-    { id: "D4", name: "Ana Silva",   vehicle: "HL-19", dg: false, ping: ["Rydalmere", 52] },
-    { id: "D5", name: "Jack Moore",  vehicle: "HL-21", dg: true,  ping: ["Port Botany", 27] },
-    { id: "D6", name: "Ruby Chen",   vehicle: "HL-24", dg: false, ping: ["Moorebank", 33] }
+    { id: "D1", name: "Driver 1",  vehicle: "HL-07", dg: true,  ping: ["Rosebery", 18] },
+    { id: "D2", name: "Driver 2", vehicle: "HL-12", dg: false, ping: ["Alexandria", 41] },
+    { id: "D3", name: "Driver 3",      vehicle: "HL-15", dg: true,  ping: ["Wetherill Park", 9] },
+    { id: "D4", name: "Driver 4",   vehicle: "HL-19", dg: false, ping: ["Rydalmere", 52] },
+    { id: "D5", name: "Driver 5",  vehicle: "HL-21", dg: true,  ping: ["Port Botany", 27] },
+    { id: "D6", name: "Driver 6",   vehicle: "HL-24", dg: false, ping: ["Moorebank", 33] }
   ],
   /* The cast: today's jobs, written outcomes first so the board tells one story and never
      breaks its own rules (no overlaps, nobody over 10 hours, DG only with a licence).
@@ -2010,23 +2010,23 @@ const DATA = {
    LENS: one line per role per screen in that role's own words.
    ============================================================ */
 const ROLES = [
-  { id: "dispatcher", name: "Dispatcher", persona: "Mia Torres", initials: "MT", home: "board",
+  { id: "dispatcher", name: "Dispatcher", persona: "Dispatcher 1", initials: "D1", home: "board",
     job: "Plans the day: puts every job on a driver and keeps the board clean.",
     can: "Assigns and unassigns. Over-limit work goes to the Team Lead.",
     /* the story's picture of this person's world, and one line counted from the data */
     pic: { scene: "board.today", frame: ".lanes" },
     glance: () => `${plural(S.jobs.filter(j => j.status === "unassigned").length, "job")} waiting for ${plural(S.drivers.length, "driver")}, every rule checked as they land.` },
-  { id: "lead", name: "Team Lead", persona: "Owen Hart", initials: "OH", home: "approvals", team: ["D1", "D2", "D3", "D4", "D5", "D6"],
+  { id: "lead", name: "Team Lead", persona: "Team Lead 1", initials: "TL", home: "approvals", team: ["D1", "D2", "D3", "D4", "D5", "D6"],
     job: "Approves overtime and reassignments, and keeps the team inside the rules.",
     can: "Everything a dispatcher can do, plus approve and reassign.",
     pic: { scene: "dashboard.team", frame: ".tw-grid" },
     glance: () => { const all = teamRequests(); return `${plural(pendingRequests().length, "request")} waiting, ${all.length} raised this week and today, each hour against the limit.`; } },
-  { id: "driver", name: "Driver", persona: "Sam Okafor", initials: "SO", home: "myjobs", driverId: "D1",
+  { id: "driver", name: "Driver", persona: "Driver 1", initials: "DR", home: "myjobs", driverId: "D1",
     job: "Works through the day's jobs on a phone, one stop at a time.",
     can: "Sees only their own jobs. Confirms pickup and delivery with a photo.",
     pic: { scene: "myjobs.today", frame: ".mj" },
     glance: () => { const me = ROLES.find(x => x.id === "driver"), L = S.jobs.filter(j => j.driverId === me.driverId), d = L.filter(j => j.status === "delivered").length; return `${d} of ${plural(L.length, "stop")} done by ${hm(DATA.nowMin)}, the next one first, proof by photo.`; } },
-  { id: "ops", name: "Operations Manager", persona: "Priya Nair", initials: "PN", home: "dashboard",
+  { id: "ops", name: "Operations Manager", persona: "Ops Manager 1", initials: "OM", home: "dashboard",
     job: "Reads how the week went: on time, by driver, and where it slipped.",
     can: "Reports only. Reads everything, changes nothing.",
     pic: { scene: "dashboard.week", frame: ".charts" },
@@ -4705,14 +4705,14 @@ const DIALOGS={
 const SCENES = [
   { screen: "welcome", id: "opening", role: null, title: "The opening: what you gave us and what you told us", notes: "Provenance story, then step inside.", run(){} },
   { screen: "board", id: "today", role: "dispatcher", look: ".lanes", lookText: "Every driver's day on one board: the vehicle, where it is now and the hours so far.", title: "Today's board", notes: "Jobs, drivers and vehicles for the day on one screen.", run(){} },
-  { screen: "board", id: "assign", role: "dispatcher", look: "[data-k=\"blk:HF-24120\"]", lookText: "HF-24120 now sits on Ruby Chen's day, and Undo is one press away.", title: "A job assigned by drag", notes: "HF-24120 dropped on Ruby Chen; the Undo toast shows.", run(){ assignJob("HF-24120", "D6"); } },
-  { screen: "board", id: "conflict", role: "dispatcher", look: ".notice, .blk.clash", lookText: "The refusal and its reason in one sentence; the job it clashes with is outlined in red.", title: "A double booking refused", notes: "HF-24122 refused for Tom Vu: it overlaps HF-24111.", run(){ assignJob("HF-24122", "D3"); } },
+  { screen: "board", id: "assign", role: "dispatcher", look: "[data-k=\"blk:HF-24120\"]", lookText: "HF-24120 now sits on Driver 6's day, and Undo is one press away.", title: "A job assigned by drag", notes: "HF-24120 dropped on Driver 6; the Undo toast shows.", run(){ assignJob("HF-24120", "D6"); } },
+  { screen: "board", id: "conflict", role: "dispatcher", look: ".notice, .blk.clash", lookText: "The refusal and its reason in one sentence; the job it clashes with is outlined in red.", title: "A double booking refused", notes: "HF-24122 refused for Driver 3: it overlaps HF-24111.", run(){ assignJob("HF-24122", "D3"); } },
   { screen: "board", id: "dg", role: "dispatcher", look: ".lane.no .lane-why", lookText: "Drivers without a dangerous goods licence are greyed out, each with the reason.", title: "Dangerous goods go only to licensed drivers", notes: "HF-24121 selected; unlicensed drivers greyed out with the reason.", run(){ selectJob("HF-24121"); } },
-  { screen: "board", id: "overtime", role: "dispatcher", look: ".dlg", lookText: "Eleven hours needs a Team Lead, so the job is held for Lena until they decide.", title: "Over the hours limit: ask the Team Lead", notes: "HF-24123 on Lena Brooks would make 11.0 h.", run(){ assignJob("HF-24123", "D2"); } },
+  { screen: "board", id: "overtime", role: "dispatcher", look: ".dlg", lookText: "Eleven hours needs a Team Lead, so the job is held for Lena until they decide.", title: "Over the hours limit: ask the Team Lead", notes: "HF-24123 on Driver 2 would make 11.0 h.", run(){ assignJob("HF-24123", "D2"); } },
   { screen: "approvals", id: "raised", role: "dispatcher", look: ".status-line", lookText: "The request waits on the Team Lead and the job stays reserved.", title: "A request waiting on the Team Lead", notes: "The dispatcher's own view of the request.", run(){ assignJob("HF-24123", "D2"); confirmOvertime(); UI.approvals.sel = lastRequest(); } },
   { screen: "approvals", id: "overtime", role: "lead", look: ".decide", lookText: "Approve, decline with a reason, or give the job to someone with room.", title: "The Team Lead approves overtime", notes: "Raised as the dispatcher, then opened as the Team Lead.",
     run(){ asRole("dispatcher", () => { assignJob("HF-24123", "D2"); confirmOvertime(); }); UI.approvals.sel = lastRequest(); } },
-  { screen: "myjobs", id: "today", role: "driver", look: ".stop.next", lookText: "The next stop first, with directions and the pickup one tap away.", title: "The driver's day on a phone", notes: "Sam Okafor's jobs in order, next stop highlighted.", run(){} },
+  { screen: "myjobs", id: "today", role: "driver", look: ".stop.next", lookText: "The next stop first, with directions and the pickup one tap away.", title: "The driver's day on a phone", notes: "Driver 1's jobs in order, next stop highlighted.", run(){} },
   { screen: "myjobs", id: "pod", role: "driver", look: ".pod", lookText: "The photo and the time, captured at the door.", title: "Delivered with photo proof", notes: "HF-24102 delivered; photo and time shown.",
     run(){ const j = job("HF-24102"); if (j && j.status === "picked") deliverJob(j); UI.myjobs.open = "HF-24102"; } },
   { screen: "job", id: "notified", role: "dispatcher", look: ".int", lookText: "The customer was told the moment the photo was taken.", title: "The customer was notified", notes: "HF-24101 timeline shows the delivery notification.", run(){ UI.params.id = "HF-24101"; } },
@@ -4726,7 +4726,7 @@ const SCENES = [
   { screen: "board", id: "keys", role: "dispatcher", look: ".notice.info", lookText: "J and K step through the waiting jobs; Enter gives the chosen one to the best driver, with every rule checked.", title: "The board by keyboard", notes: "Two presses of J choose the second waiting job; the notice offers the best driver for Enter.", run(){ boardStep(1); boardStep(1); } },
   { screen: "exceptions", id: "customer", role: "ops", look: ".exc-detail", lookText: "The customer late jobs hit most, each day of the week, why, and every late job opening its record.", title: "Where last week slipped, by customer", notes: "Late deliveries grouped by customer; the worst is open with its days and reasons.", run(){ UI.exc.by = "customer"; } },
   { screen: "exceptions", id: "driver", role: "ops", look: ".exc-list", lookText: "The same week grouped by driver, with each driver's overtime days beside the late drops.", title: "The same week, by driver", notes: "Grouped by driver: late drops and overtime days side by side.", run(){ UI.exc.by = "driver"; } },
-  { screen: "stop", id: "pickup", role: "driver", look: ".sp-steps", lookText: "Two checks at the door, then the pickup is one press, and the run moves on.", title: "The next stop, one check at a time", notes: "HF-24102 delivered, so Sam's next pickup is in focus: where, when, the leg on the map and the checks before Confirm pickup.", run(){ const j = job("HF-24102"); if (j && j.status === "picked") deliverJob(j); } },
+  { screen: "stop", id: "pickup", role: "driver", look: ".sp-steps", lookText: "Two checks at the door, then the pickup is one press, and the run moves on.", title: "The next stop, one check at a time", notes: "HF-24102 delivered, so Driver 1's next pickup is in focus: where, when, the leg on the map and the checks before Confirm pickup.", run(){ const j = job("HF-24102"); if (j && j.status === "picked") deliverJob(j); } },
   { screen: "welcome", id: "story", role: null, hash: "#/welcome?story=1", title: "The story: the opening in under a minute", notes: "Plays itself; Space pauses, the arrows move.", run(){} }
 ];
 function lastRequest(){ const r = S.requests[S.requests.length - 1]; return r ? r.id : null; }
