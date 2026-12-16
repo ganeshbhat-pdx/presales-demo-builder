@@ -518,6 +518,7 @@ def main():
     dcstate.log(root, f"sizing workbook built: {c['requirements']} requirements, {c['workPackages']} work packages")
     say(f"workbook: {c['requirements']} requirements, {c['workPackages']} work packages, {c['decisions']} decisions, "
         f"{c['rules']} rules, {c['integrations']} integrations; inputs blank")
+    dcstate.stamp_built(root, "sizingWorkbook", dest, "build_workbook.py")
     say(f"DELIVERED: {dest}")
     if a.open:
         open_file(dest)

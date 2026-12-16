@@ -39,6 +39,9 @@ they are never handed over. `--json` gives the same findings as data.
 | `counts` | "<n> requirements / roles / work packages / decisions / open questions / rules / integrations / screens / areas" where n is not a count in the register (any total or per-area, per-class, per-phase, per-role, per-screen, per-work-package count is accepted) | the number was typed by hand or the register changed: rebuild the file from the register, or write the sentence so the number is computed |
 | `unreadable` | a file the sweep could not open | rebuild it; a broken PDF or workbook cannot be handed over |
 | `overlay` | a deliverable carries the refine loop's review overlay | rebuild it from its source (check 7 says the same) |
+| `vendor` | a named platform, product or vendor (Okta, Entra ID, Salesforce, SAP, SharePoint and so on) that the customer's files never name, in a client deliverable or the script | say it generically ("your sign-in", "your records system") and add it to the BRD's open questions. If a public source shows this customer really uses it, add a line `<Name> \| <url or file reference> \| <date>` to `.demo-builder/confirmed-systems.txt` and the finding clears. A passage that already says "to confirm" or "open question" is not flagged |
+| `madeup` | a prototype persona with a made-up personal name | use a role label: "Admin 1", "Consultant A", "Centre Manager 2"; initials follow the label ("A1", "CA") |
+| `masks` | a customer screenshot flagged as showing real names with no masked copy, or `05_BRD/figures.json` / `brd.json` still using the unmasked original | `python _tools/qa/mask_names.py grid`, `box`, `apply`, look at the result, then point the source at `mask_names.py masked <file>` and rebuild |
 
 ## 4. `python _tools/qa/freshness.py --gate`
 
@@ -50,6 +53,7 @@ they are never handed over. `--json` gives the same findings as data.
 | stale: run-sheet | the presenter script or the prototype changed after it was built | rebuild it (demo-script skill) |
 | stale: BRD | `reqs.json`, `brd.json` or a figure shot changed after it was built | rebuild it (brd skill) |
 | stale: sizing workbook | `reqs.json` changed after it was built | rebuild it (sizing skill) |
+| provenance: BRD or sizing workbook | the file at the root was not written by `build_brd.py` / `build_workbook.py` (for example made by hand to save time), or changed after they built it | rebuild it with the `brd` or `sizing` skill; never hand over a hand-made one |
 | stale or missing: briefing | `briefing.json` changed after it was embedded, or the slot is still empty | embed it again (pdx-briefing skill) |
 | stale: Instant Expert | `expert.json` changed after the page was built | `python _tools/expert/build_expert.py --shots`, then check 8 |
 | stale or missing: Solution Blueprint | `blueprint.json`, `reqs.json` or the prototype changed after it was built (it is expected once `blueprint.json` exists) | `python _tools/blueprint/build_blueprint.py --shots`, then check 9 |

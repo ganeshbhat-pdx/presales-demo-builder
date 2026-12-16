@@ -163,7 +163,7 @@ Run this as one command, with double quotes around every value (remove any doubl
 inside a value; em and en dashes become hyphens automatically):
 
 ```
-python "PLUGIN/templates/scaffold/scaffold.py" --project . --init --customer "<company, or Prospect>" --project-name "<company> demo" --type unsure --release unsure --engagement <type> --briefing yes --expert yes --sizing yes --research yes --voice no --mode autopilot
+python "PLUGIN/templates/scaffold/scaffold.py" --project . --init --customer "<company, or Prospect>" --project-name "<company> demo" --type unsure --release unsure --engagement <type> --briefing yes --expert yes --sizing yes --research yes --voice no --mode checkpoints
 ```
 
 Add every approved answer, theirs and the ones research found: `--need "<what they need, in

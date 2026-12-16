@@ -51,6 +51,10 @@ paused): go to step 8b.
    like any other, and the figures that show them say the AI was scripted for the prototype.
 8. PhoenixDX brand (the build applies it): navy, red only for section numbers, markers and figure
    labels, Arial, rounded cards, the icon top right and the "N Confidential / PhoenixDX®" footer.
+9. Made only here. The BRD PDF comes only from this skill's build (`build_brd.py`), which stamps
+   what it wrote; the handover gate fails a BRD made any other way, by hand or by a stand-in
+   script, however short the time. Systems the customer never confirmed are open questions,
+   never requirements that name a vendor (`vendor` in the sweep).
 
 ## Steps
 

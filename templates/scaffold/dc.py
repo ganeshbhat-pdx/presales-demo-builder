@@ -78,9 +78,9 @@ DELIVERABLE_LABELS = [
 ENUMS = {
     "projectType": ("new-build", "modernisation"),
     "releaseModel": ("single", "phased"),
-    "mode": ("autopilot", "guided"),
+    "mode": ("checkpoints", "autopilot", "guided"),
 }
-DECISIONS_HEADER = ("# Decisions made on autopilot\n\n"
+DECISIONS_HEADER = ("# Decisions the demo builder made by itself\n\n"
                     "Every choice the demo builder made by itself instead of asking you, newest last.\n"
                     "Change any of them by telling Claude, for example \"make it phased after all\".\n\n")
 CONFIDENCE = ("high", "medium", "low")
@@ -337,14 +337,25 @@ def cmd_timings(root: Path, as_json: bool) -> int:
     ends = [dcstate.parse_iso(r["doneAt"]) for r in rows if r["doneAt"]]
     if starts and ends:
         total = round((max(ends) - min(starts)).total_seconds())
+    try:   # build time apart from team time, and tokens and cost (usage.py, 1.7.0)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import usage  # noqa: E402
+        use = usage.report(root)
+    except Exception as e:  # never let the readout break the timings
+        use = {"error": f"{type(e).__name__}: {e}"}
     if as_json:
-        out(json.dumps({"stages": rows, "wallSeconds": total}, indent=2))
+        out(json.dumps({"stages": rows, "wallSeconds": total, "usage": use}, indent=2, default=str))
         return 0
     for r in rows:
         t = "" if r["seconds"] is None else f"{r['seconds'] // 60}m {r['seconds'] % 60:02d}s"
         out(f"{r['label']:<12} {r['status'] or '':<8} {t}")
     if total:
         out(f"{'Start to end':<12} {'':<8} {total // 60}m {total % 60:02d}s (wall clock; parallel stages overlap)")
+    t = use.get("totals") if isinstance(use, dict) else None
+    if t:
+        out(f"Waiting on the team at checkpoints: {t['teamSeconds'] // 60}m. "
+            f"Tokens: {t['tokens']:,} (about US${t['cost']:.2f} at API list prices). "
+            "Per stage: python _tools/scaffold/usage.py")
     return 0
 
 
@@ -607,7 +618,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("name", parents=[common], help="deliverable file name")
     p.add_argument("kind", choices=list(dcstate.DELIVERABLES))
     p.add_argument("--path", action="store_true", help="print the full path instead")
-    sub.add_parser("mode", parents=[common], help="print autopilot or guided")
+    sub.add_parser("mode", parents=[common], help="print checkpoints, autopilot or guided")
     p = sub.add_parser("decide", parents=[common], help="autopilot: record a choice made without asking")
     p.add_argument("stage")
     p.add_argument("question")

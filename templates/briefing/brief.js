@@ -310,7 +310,7 @@
     return out;
   }
   /* One pill per person, in the order the steps meet them. The person signed in for the step being
-     talked about reads in full ("As Owen, the Team Lead"); the others show as their avatar, with
+     talked about reads in full ("As Team Lead 1, the Team Lead"); the others show as their avatar, with
      their names kept for screen readers, so a part that changes person says so without crowding
      the heading. */
   function asChip(list) {

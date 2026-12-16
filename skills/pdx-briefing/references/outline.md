@@ -41,7 +41,7 @@ Adapt it to the project; drop a chapter that has nothing true to say, never pad.
 | 12 | How the prototype works | `screen` with `"image": "auto"` | One offline file, invented data that resets on reload, the opening page, switching person, what is shown as coming later. Pins by `selector` on the opening page, one per sentence. | plan.md, window.DEMO |
 | 13 | Before the meeting | `bullets` checks | The pre-flight list: fresh window, full screen, what to close, what to keep on your own laptop. | presenter-script.json `before` |
 | 14 | The run, minute by minute | `timeline` | One item per presenter-script part: start time, title, what happens and its minutes, its first link. Same order and minutes as the script. | presenter-script.json `parts` |
-| 15+ | One chapter per demo part | `steps` (with pictures) | See "The demo chapters" below. Title them "Part 2: Mia plans the day" so the chapter list reads as the run. A long part (more than four steps, or ten minutes or more) may take two chapters, both naming the same `part`. | presenter-script.json `parts[].steps` |
+| 15+ | One chapter per demo part | `steps` (with pictures) | See "The demo chapters" below. Title them "Part 2: Dispatcher 1 plans the day" so the chapter list reads as the run. A long part (more than four steps, or ten minutes or more) may take two chapters, both naming the same `part`. | presenter-script.json `parts[].steps` |
 | | If time is short | `timeline` | The cut: which parts to keep, each with its shorter minutes (`cutMinutes`), and a `note` naming what is left out. | presenter-script.json `cut` |
 | | Traps and recovery | `traps` | Every recovery line from the script, plus traps found while testing. | presenter-script.json `recovery`, feedback.md |
 | | Stay credible | `bullets` rows, `warn` | Data is invented. Coming-later items are options, not promises. No estimates in the room. Never claim a platform. Never criticise their current tools. A new build adds two: never call a requirement kept or fixed, and say "today" about their way of working, never their software; and treat illustrative steps as our understanding, to confirm. | quality bars, newbuild notes |
@@ -57,7 +57,7 @@ The demo chapters are what a colleague runs the room from, so they carry the mos
 
 - **One chapter per presenter-script part**, in the script's order, each with `"part": "<id>"`.
   The player then heads it "Demo part 2 of 5, 12 minutes" with who is signed in beside it, read
-  from the `role=` of each step's deep link and the prototype's people (never typed): "As Mia,
+  from the `role=` of each step's deep link and the prototype's people (never typed): "As Dispatcher 1,
   the Dispatcher", or, when the part changes person, each person in order with the one for the
   step being talked about in full. The check fails a chip that names anyone the steps are not
   signed in as.
@@ -73,7 +73,7 @@ The demo chapters are what a colleague runs the room from, so they carry the mos
 - A part that is played at phone size gets `"device": "phone"`: its pictures are taken at 390 x
   844 and shown in a handset frame, with a close up of the lit element beside it on wider
   screens. Pin each phone step on the one element the sentence is about.
-- **Say exactly what to do and what to say.** "Drop HF-24122 on Tom Vu, then read the refusal
+- **Say exactly what to do and what to say.** "Drop HF-24122 on Driver 3, then read the refusal
   out loud and pause" is useful; "show the conflict handling" is not. Use the prototype's own
   seed names and ids so the words match what is on screen.
 - The run chapters follow the script part by part, with the same order, minutes and links. If

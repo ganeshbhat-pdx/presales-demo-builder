@@ -27,10 +27,10 @@ Anything else is ignored with a warning.
       "steps": [
         { "title": "Today on one screen", "do": "Open the board as the dispatcher.",
           "at": "#/board?role=dispatcher&scene=today", "target": ".lanes", "say": ["..."] },
-        { "title": "Drag to assign", "do": "Drag HF-24120 onto Ruby Chen.",
+        { "title": "Drag to assign", "do": "Drag HF-24120 onto Driver 6.",
           "at": "#/board?role=dispatcher&scene=assign", "live": true,
           "target": "[data-k=\"job:HF-24120\"], [data-k=\"blk:HF-24120\"]",
-          "look": "HF-24120 now sits on Ruby Chen's day, with Undo one press away.", "say": ["..."] },
+          "look": "HF-24120 now sits on Driver 6's day, with Undo one press away.", "say": ["..."] },
         { "title": "Dangerous goods", "do": "Select HF-24121.", "short": false,
           "at": "#/board?role=dispatcher&scene=dg", "say": ["..."] }
       ] },

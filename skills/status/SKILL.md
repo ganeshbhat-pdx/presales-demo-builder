@@ -68,6 +68,9 @@ Keep it under about 6 lines:
    show.
 7. If a demo date is set, the countdown in one line ("The demo is on 20 October 2026, in 12
    days."). If the Instant Expert pack exists, remind them in the same line to take its quiz.
+8. When they ask how long it took or what it cost (or a stage is done): one line from
+   `python _tools/scaffold/usage.py --json` `totals` ("So far: 52 minutes of build, 18 minutes
+   with the team, about 4.1 million tokens, about US$9 at API list prices.").
 
 No other paths, no tool or file names, no stage ids, no jargon. If the prototype is frozen, say so
 in one line ("The prototype is frozen, so it won't change before the demo.").

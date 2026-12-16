@@ -31,7 +31,7 @@
 | `rehearse` | Optional, a chapter id: where the end card's "Rehearse the demo chapters" starts. Use the first demo chapter. Without it, the first timeline or screen chapter. |
 | `chapters[].id` | Short, starts with a letter (`c01`, `c02`, ...). **Keep ids stable** across edits: recordings are matched by chapter id and sentence position. Inserting a chapter? Give it a new id (`c07b`) rather than renumbering. |
 | `chapters[].say` | One or more sentences, each spoken and captioned on its own. Under about 25 words. Sentence `n` (from 0) is recorded as `tts/<id>-<n>.mp3`. |
-| `chapters[].part` | Optional: the id of the `04_Demo/presenter-script.json` part this chapter walks (`"p2"`). A demo chapter names its part; two chapters may name the same long part. The player heads it "Demo part 2 of 5, 12 minutes", read from the script, and shows who is signed in from the `role=` in each step's own `hash`, as the prototype's people: "As Mia, the Dispatcher", or, for a part that changes person, one avatar per person with the one for the step being talked about in full ("As Owen, the Team Lead"). Never type the persona. An id the script does not have is an error. |
+| `chapters[].part` | Optional: the id of the `04_Demo/presenter-script.json` part this chapter walks (`"p2"`). A demo chapter names its part; two chapters may name the same long part. The player heads it "Demo part 2 of 5, 12 minutes", read from the script, and shows who is signed in from the `role=` in each step's own `hash`, as the prototype's people: "As Dispatcher 1, the Dispatcher", or, for a part that changes person, one avatar per person with the one for the step being talked about in full ("As Team Lead 1, the Team Lead"). Never type the persona. An id the script does not have is an error. |
 | `chapters[].visual` | Optional. Without one, the chapter shows its own sentences as a list. |
 
 ## What the tools refuse
@@ -152,12 +152,12 @@ reminders ("F5 resets, same person").
 ### `steps` (one demo part)
 ```json
 { "kind": "steps", "data": { "heading": "One board, and the rules on it", "items": [
-  { "title": "Drag to assign", "do": "Drag HF-24120 onto Ruby Chen, then point at Undo",
-    "say": "Assigning is a drag. HF-24120 onto Ruby Chen, done.",
+  { "title": "Drag to assign", "do": "Drag HF-24120 onto Driver 6, then point at Undo",
+    "say": "Assigning is a drag. HF-24120 onto Driver 6, done.",
     "hash": "#/board?role=dispatcher&scene=assign", "image": "auto",
     "pin": "[data-k=\"blk:HF-24120\"]", "at": 2 },
-  { "title": "A double booking refused", "do": "Drop HF-24122 on Tom Vu and read the refusal aloud",
-    "say": "HF-24122 overlaps a job Tom Vu already has, so the board refuses it and says why.",
+  { "title": "A double booking refused", "do": "Drop HF-24122 on Driver 3 and read the refusal aloud",
+    "say": "HF-24122 overlaps a job Driver 3 already has, so the board refuses it and says why.",
     "hash": "#/board?role=dispatcher&scene=conflict", "image": "auto", "pin": ".notice", "at": 3 } ] } }
 ```
 - Each step needs `do` (what to click or point at, under about 12 words). `title` names the

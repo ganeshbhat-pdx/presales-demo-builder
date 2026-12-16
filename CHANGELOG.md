@@ -9,6 +9,28 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.7.0] - 2026-12-16
+
+Lessons from the two Vicinity ArchiveBox test builds, and five additions the team asked for.
+
+### Changed
+- **Team checkpoints are the normal flow.** New mode `checkpoints`, the default for new projects (panel and chat). It runs by itself like autopilot and stops at three team review moments only: **1. First look** (about 10 minutes in, does not stop research; only the plan waits for the answer), **2. The look** (the three designs with the plan summary), **3. The demo** (the prototype refine loop with the pitch and script opening beside it). Everything else is batched into those moments. New reference `skills/build-demo/references/team-checkpoints.md`. `autopilot` and `guided` still exist ("just run it", "switch to guided").
+- **No time cap.** The one-hour hard cap is gone (the team decided its input matters more; one to two hours is normal). The fast lane stays, but nothing may be skipped or hand-made to save time.
+- **People are role labels.** Personas and seed people are "Admin 1", "Consultant A" and so on, never invented names. The starter, the For PDX showcase and every example were changed to match.
+
+### Added
+- **First look** (`templates/design/first_look.py`): one rough concept screen in the customer's colours and logo with what we think they need, two other readings, roles, the day and every open question; `--answer` and `--status` record the team's reply, which the plan reads.
+- **Pattern library** (`templates/library/library.py`): save screens, flows, animations, openings and components from a demo as reusable building blocks (customer name replaced by a placeholder; refused if a real name, email or phone number is in it), search them (won demos first, then most used), and record each use. Saved at handover (handover 6b); the prototype and the three designs start from the best fits. The library lives in `Documents/Demo Builder Library` unless `DEMO_BUILDER_LIBRARY` or `dc set library "<folder>"` points it at a shared folder.
+- **Debrief** (new skill `debrief`): after the client meeting, record won, lost, open or no decision, what landed, what missed and what to do next. Lessons feed the next demo's plan, designs and pitch, and mark that demo's library pieces with the outcome.
+- **Time and cost readout** (`templates/scaffold/usage.py`, `prices.json`): per stage, build time apart from time waiting on the team, tokens and an estimated cost at Claude API list prices, read locally from Claude Code's transcripts for the project folder (subagents included). `dc timings` adds the totals; the handover gives them in one line.
+- **Screenshot name masking** (`templates/qa/mask_names.py`): flag, grid, box, apply, check. Intake checks every customer picture (step 5b); masked copies go to `.demo-builder/masked/`; `embed_shot.py` uses the masked copy and refuses a picture that was never checked; the input digester reports where names appear (never the names).
+- **Sweep checks**: `vendor` (a platform or vendor the customer never named, in a client deliverable or the script, unless the passage marks it "to confirm" or `.demo-builder/confirmed-systems.txt` lists it with a source), `madeup` (a persona with a personal name), `masks` (an unmasked screenshot with names, or a BRD source pointing at the original). Intake writes the confirmed systems list (step 5c).
+- **Deliverables only from their skills.** `build_brd.py` and `build_workbook.py` stamp what they write (`.demo-builder/built-by.json`); `freshness.py --gate` fails a BRD or workbook made any other way (`provenance`). A workbook changed after it was built is a note, since the architects type into it.
+
+### Not run here
+- `claude plugin test .`: hook modules are disabled in cloud sessions. The panel change is small (`mode` is now `checkpoints` by default, `teamCheckpoints: false` gives autopilot) and its tests were updated; they need a run on a real machine.
+- The new Python tools were run on a scratch project: sweep (vendor, madeup, masks), mask_names (flag to apply, embed refusal and swap), library (tag, save, search, outcome, lessons), usage (sample transcripts), first_look (build, screenshot checked by eye).
+
 ## [1.6.0] - 2026-12-14
 
 ### Changed

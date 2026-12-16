@@ -96,7 +96,17 @@ These come from the user's own corrections on earlier demos. The plan is where t
    - **Never in the register as the customer's word**: requirement statements stay the source's own wording, and an industry fact marked illustrative is never a customer fact. An idea the industry view suggests goes in like any idea we bring (new, sourced to `01_Research/research.md` and its heading). Never cite the Instant Expert pack in the register or the brief: the BRD prints every source, and the pack is internal.
 3. **A new build with no Instant Expert pack:** take how the work is done today from the customer's own description of their day (input digests, research). If neither describes it, write the steps from general knowledge of their industry, every one marked illustrative, and ask about them in round 2 (step 7).
 4. List `00_Inputs/` and `00_Inputs/_extracted/`. Note: an existing prototype (`.html`), a colleague's reference app (zip, export, source folder), screenshots of a system they use today (images; a new build usually has none), and every source document with its length. Check the project type against them ("When the inputs disagree with the project type" above).
-5. If there are no input digests, the inputs have not been read yet. Run `python _tools/scaffold/dc.py stage plan blocked --note "inputs not read yet"`, tell the salesperson in one line that you need to read the customer's files first, and offer to do that now.
+5. **The team's first look and past lessons.** `python _tools/design/first_look.py --status`: in
+   checkpoints mode, `waiting` means stop here as `../build-demo/references/team-checkpoints.md`
+   section 2 step 5 says; an answer is the team's direction and wins over your own reading. Then
+   `python _tools/library/library.py lessons`: what landed and what missed in past demos like this
+   one. Let it steer the hero journeys, the order and the length; never copy another customer's
+   facts.
+6. **Systems we have not seen confirmed.** Any system, product or vendor the plan needs (sign-in,
+   records, ERP, email) that is not in `.demo-builder/confirmed-systems.txt` is written generically
+   ("their sign-in provider") and becomes an open question in the register, never a fact or a
+   requirement naming it.
+7. If there are no input digests, the inputs have not been read yet. Run `python _tools/scaffold/dc.py stage plan blocked --note "inputs not read yet"`, tell the salesperson in one line that you need to read the customer's files first, and offer to do that now.
 
 ### 3. Pull out the requirements, word for word
 
@@ -167,7 +177,9 @@ After "Yes, build it", use the Skill tool with `demo-builder:design-direction` (
 quick look and feel questions (how it should feel, how strongly their brand shows, how the main
 screen is laid out, the main device), shows three designs of the main screen side by side, and
 records the one they pick in `02_Requirements/design/chosen.json`; the prototype and the Solution
-Blueprint are built from it. **This waits for the salesperson on autopilot too**: it is never
+Blueprint are built from it. In checkpoints mode this is the team's second review moment: send
+the plan's 12-line summary with the three designs in the same stop and apply any plan notes
+before step 8b (`../build-demo/references/team-checkpoints.md` section 3). **This waits for the salesperson on autopilot too**: it is never
 answered for them, never taken as a recommended answer and never skipped. Then step 8b.
 
 ### 8b. How we would build it (Solution Blueprint)

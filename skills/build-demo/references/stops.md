@@ -27,6 +27,8 @@ is beside the chat (`SKILL.md` section 7). End the turn with three parts, under 
 |---|---|---|
 | intake | no files yet | "Put the customer's files in the 00_Inputs folder in this project, then press Continue." (New build: "anything that describes how they work today".) |
 | research, expert, plan, prototype, script, briefing, brd | the refine loop is waiting | nothing more: the loop's own lines ("Pin anything you would change, or tell me here. Say perfect when it's right.") |
+| research or plan | checkpoints mode, the first look still unanswered when the plan needs it | "Before I plan: is the first look the right direction? Say 'right direction', 'build reading 2', or tell me what to change." |
+| plan | checkpoints mode, the look | the three designs and the plan summary in one stop: "Pick one of the three designs. Tell me anything to change in the plan too." |
 | plan | "Not yet" at the go-ahead | "The plan stays as it is. Press Continue when you're ready to go ahead." |
 | brd | "Not yet" at the freeze | "The BRD waits until the prototype is frozen. Press Continue when you're ready." |
 | handover | done | section 6 of the skill: all deliverables, full paths |

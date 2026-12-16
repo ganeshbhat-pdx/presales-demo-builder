@@ -104,6 +104,8 @@ export type DemoForm = {
   notes: string
   /** Autopilot: run start to finish, taking the recommended answer at every checkpoint (written as mode). */
   autopilot: boolean
+  /** With autopilot on: stop at the three team review moments (the default, written as mode "checkpoints"); off runs to the end. */
+  teamCheckpoints?: boolean
   /** A folder of the customer's files to copy into 00_Inputs at setup (optional; written as inputsFrom). */
   inputsFrom: string
   /**

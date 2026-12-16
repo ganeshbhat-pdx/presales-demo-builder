@@ -50,11 +50,27 @@ or fixed, and never use the word legacy for it.
 evidence (DESIGN 18). Intake infers it from the documents, research adds evidence, the plan
 confirms it with the salesperson in one question, and only a confirmed type is treated as final.
 
-**Autopilot or guided.** `mode` in project.json (`dc mode`). On **autopilot**, which is the default for new
-projects, read `references/autopilot.md` now and follow it for every stage skill you invoke this
-session. It turns each question with a recommended answer into a logged decision (`dc decide`) and
-each checkpoint into a self-review round, so the run goes from intake to handover without waiting.
-On **guided**, every checkpoint waits for the salesperson as described below.
+**Checkpoints, autopilot or guided.** `mode` in project.json (`dc mode`).
+- **checkpoints**, the default for new projects: read `references/autopilot.md` and
+  `references/team-checkpoints.md` now and follow both for every stage skill you invoke this
+  session. It runs by itself like autopilot and stops only at the three team review moments
+  (the first look, the look, the demo).
+- **autopilot**: read `references/autopilot.md` now. Each question with a recommended answer
+  becomes a logged decision (`dc decide`) and each checkpoint a self-review round, so the run goes
+  from intake to handover stopping only for the design pick.
+- **guided**: every checkpoint waits for the salesperson as described below.
+
+Wherever a stage skill says "on autopilot", the same holds in checkpoints mode.
+
+In every mode, each deliverable is made by its own stage skill and nothing else (the BRD only by
+`brd`, the workbook only by `sizing`); the handover gate checks it. There is no time cap: never
+skip or hand-make a step to save time.
+
+**Rules from past builds, in every mode.** Never name a platform, product or vendor the customer
+has not confirmed (for example a sign-in provider): say it generically ("your sign-in") and list
+it as an open question. People in anything we make are role labels such as "Admin 1" or
+"Consultant A", never invented names. Real names in the customer's screenshots are masked before
+any screenshot is used (`python _tools/qa/mask_names.py`, the intake skill says how).
 
 ## 0. Before anything
 
@@ -133,7 +149,9 @@ changed files:
 
 1. Once per conversation, before the first stage you run, one line. Guided: "I'll keep going by myself
    and stop only when I need you to look or choose. Say pause at any time." Autopilot: the line in
-   `references/autopilot.md` section 5.
+   `references/autopilot.md` section 5. Checkpoints: "I'll build by myself and stop three times for
+   the team: a first look in about 10 minutes, the look of the app, and the finished demo. Say
+   pause at any time." 
 2. `dc next` prints a stage id, `wait`, or `none` (then section 6). On autopilot the fast lane
    (`references/autopilot.md` section 7) starts some stages as background agents: start each at
    the moment its row in that timeline says, and never invoke a stage that is running in the
@@ -230,7 +248,7 @@ When `dc next` prints `none` at the start of a turn (everything was finished ear
 2. `dc status` and read the "Ready to open" list. Add the internal pieces that were made (they are
    not on that list): `dc name instantExpert --path` and `dc name solutionBlueprint --path`.
 3. One line that it is all done, then a table of every deliverable with its full path.
-4. On autopilot, or when `.demo-builder/decisions.md` exists: the decisions table and the review
+4. On autopilot or checkpoints, or when `.demo-builder/decisions.md` exists: the decisions table and the review
    line from `references/autopilot.md` section 5.
 5. One reminder line: the For PDX briefing, the Instant Expert pack and the Solution Blueprint are
    internal, and the prototype says "Prepared by PhoenixDX" and "All data is fictional" so it is

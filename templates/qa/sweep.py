@@ -26,6 +26,13 @@ Checks
   external  http(s) addresses in the prototype (it must run offline)
   counts    "<n> requirements / roles / work packages / decisions ..." where n is not a
             count from 02_Requirements/reqs.json
+  vendor    a named platform, product or vendor (sign-in, ERP, CRM, records, BI and so on) that the
+            customer's own files never name and .demo-builder/confirmed-systems.txt does not list
+            with a source. Allowed where the same passage marks it "to confirm" or an open question
+  madeup    a prototype persona with a made-up personal name: people are labels by role, such as
+            "Admin 1" or "Consultant A"
+  masks     a customer screenshot flagged as showing real names with no masked copy, or a BRD
+            source still pointing at the unmasked original (python _tools/qa/mask_names.py check)
   overlay   a deliverable at the root, in _superseded or the Demo Studio page that carries the
             refine loop's review overlay (the Feedback button): the same test as
             python _tools/refine/make_review.py --check
@@ -102,6 +109,25 @@ PHONE_RES = [
     re.compile(r"(?<![\w])1[38]00[\s-]\d{3}[\s-]\d{3}(?![\d])"),
     re.compile(r"(?<![\w])13[\s-]\d{2}[\s-]\d{2}(?![\d])"),
 ]
+# Platforms and vendors that must never be named unless the customer's files (or a sourced line in
+# .demo-builder/confirmed-systems.txt) say this customer uses them. Case-sensitive proper nouns.
+# PhoenixDX's own platforms (OutSystems, ODC) are never on this list.
+VENDORS = [
+    "Okta", "Auth0", "Ping Identity", "PingFederate", "OneLogin", "Entra ID", "Microsoft Entra", "Azure AD",
+    "Azure Active Directory", "Active Directory", "ADFS", "Duo Security", "Google Workspace", "Microsoft 365", "Office 365",
+    "SAP", "S/4HANA", "SuccessFactors", "Oracle E-Business Suite", "Oracle Fusion", "JD Edwards", "NetSuite", "PeopleSoft",
+    "Dynamics 365", "Microsoft Dynamics", "Salesforce", "Workday", "ServiceNow", "HubSpot", "Zendesk", "Freshdesk",
+    "Xero", "MYOB", "Infor", "Epicor", "TechnologyOne", "Pronto Xi", "Yardi", "MRI Software", "Coupa", "Ariba",
+    "SharePoint", "OneDrive", "Dropbox", "Google Drive", "DocuSign", "Adobe Sign", "Iron Mountain", "M-Files", "OpenText",
+    "Snowflake", "Databricks", "Power BI", "Tableau", "Qlik", "Looker", "MuleSoft", "Boomi", "Informatica",
+    "Microsoft Teams", "Slack", "Twilio", "Stripe", "Adyen", "Jira", "Confluence", "Zoho", "Pega", "Appian", "Mendix",
+]
+VENDOR_RE = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(sorted((re.escape(v) for v in VENDORS), key=len, reverse=True))
+                       + r")(?![A-Za-z0-9])")
+HEDGE_RE = re.compile(r"to\s+confirm|to\s+be\s+confirmed|open\s+question|unconfirmed|not\s+yet\s+confirmed|"
+                      r"if\s+you\s+use|whichever|your\s+sign-?in\s+provider|TBC", re.I)
+PERSONA_RE = re.compile(r"(?<![.\w$])persona\s*:\s*([\"'`])([^\"'`\n]{1,60})\1")
+LABEL_RE = re.compile(r"(?:[A-Z][A-Za-z/&]*(?:\s|-)){0,4}(?:[A-Z]|\d{1,3})")
 URL_RE = re.compile(r"https?://[^\s\"'<>)\]\\`]+", re.I)
 URL_OK = re.compile(r"^https?://(?:www\.)?w3\.org/", re.I)
 COUNT_RE = re.compile(
@@ -465,6 +491,31 @@ class Sweep:
         self.proto_name = proto if proto and xp(root / proto).is_file() else dcstate.deliverable_name(data, "prototype")
         self.totals: dict = {}
         self.counts = self._register_counts()
+        self.vendor_ok = self._vendor_corpus()
+        # Internal pieces (Instant Expert, Solution Blueprint, For PDX) may discuss the industry's
+        # vendors; everything the client sees, and the script that is said out loud, may not.
+        self.internal = set()
+        for kind in ("instantExpert", "solutionBlueprint"):
+            try:
+                self.internal.add(dcstate.deliverable_name(data, kind))
+            except Exception:
+                pass
+
+    def _vendor_corpus(self) -> str:
+        """What the customer's own files say (the intake digests) plus the sourced confirmations."""
+        parts = []
+        r = self.root / "01_Research"
+        for p in [r / "input-digests.md", *sorted((r / "digests").glob("*.md"))] if r.is_dir() else []:
+            try:
+                parts.append(p.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                pass
+        conf = self.root / ".demo-builder" / "confirmed-systems.txt"
+        for line in self._list(conf):
+            bits = [b.strip() for b in line.split("|")]
+            if len(bits) >= 2 and bits[1]:      # a name with a source (file reference or url)
+                parts.append(bits[0])
+        return "\n".join(parts)
 
     @staticmethod
     def _list(p: Path) -> list[str]:
@@ -569,6 +620,10 @@ class Sweep:
                     self.add("name", doc.rel, where(m.start()), m.group(), text[max(0, m.start() - 40):m.end() + 40],
                              "a real person's name from private-names.txt")
             if role == "prototype":
+                for m in PERSONA_RE.finditer(text):
+                    if not LABEL_RE.fullmatch(m.group(2).strip()):
+                        self.add("madeup", doc.rel, where(m.start()), m.group(2), text[max(0, m.start() - 30):m.end() + 30],
+                                 "a made-up personal name: use a role label such as \"Admin 1\" or \"Consultant A\"")
                 for m in URL_RE.finditer(text):
                     if URL_OK.match(m.group()):
                         continue
@@ -595,6 +650,16 @@ class Sweep:
                     for m in self.code_re.finditer(t):
                         self.add("leak", doc.rel, s.where, m.group(), t[max(0, m.start() - 50):m.end() + 50],
                                  "a codename from codenames.txt on a customer-visible screen")
+            for m in (VENDOR_RE.finditer(t) if doc.rel not in self.internal and not s.briefing
+                      and not doc.rel.startswith("04_Demo/expert/") else ()):
+                g = m.group()
+                if re.search(r"(?<![A-Za-z0-9])" + re.escape(g) + r"(?![A-Za-z0-9])", self.vendor_ok):
+                    continue
+                if HEDGE_RE.search(t):
+                    continue
+                self.add("vendor", doc.rel, s.where, g, t[max(0, m.start() - 50):m.end() + 50],
+                         "a platform or vendor the customer never named: say it generically and add it as an "
+                         "open question, or record its source in confirmed-systems.txt")
             if self.counts and role != "workbook":
                 self.check_counts(doc, s)
 
@@ -689,10 +754,29 @@ class Sweep:
                      "carries the review overlay (made for the refine loop); rebuild it from its source")
 
     # -------------------------------------------------------------- run
+    def check_masks(self):
+        """Customer screenshots that show real names must be masked before use (qa/mask_names.py)."""
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import mask_names  # noqa: E402
+        except Exception as e:  # an older _tools: nothing to check
+            self.notes.append(f"screenshot masks not checked ({type(e).__name__})")
+            return
+        st = mask_names.status(self.root)
+        for r in st["files"]:
+            if r["state"] in ("needs boxes", "needs apply"):
+                self.add("masks", r["file"], "", r["state"], r.get("where", ""),
+                         "a screenshot with real names that has no masked copy yet")
+        originals = {r["file"] for r in st["files"] if r["state"] != "clear"}
+        for hit in mask_names.sources_pointing_at(self.root, originals):
+            self.add("masks", hit.split(" uses ")[0], "", hit.split(" uses ")[-1], hit,
+                     "uses the unmasked original: use the masked copy")
+
     def run(self, only: list[tuple[Path, str]] | None = None) -> list[dict]:
         if only is None:
             self.check_names()
             self.check_overlay()
+            self.check_masks()
         for path, rel in (only if only is not None else self.files()):
             doc = Doc(path, rel)
             self.files_read += 1
@@ -755,7 +839,7 @@ def artifact_check(root: Path, data: dict, sweep: Sweep) -> tuple[list[str], lis
                         "only the customer's own logo, embedded with embed_logo.py, may appear)")
     proto_findings = [f for f in sweep.findings if f["file"] == sweep.proto_name or f["file"].startswith("03_Prototype/src/")]
     for f in proto_findings:
-        if f["check"] in ("name", "personal", "leak", "dash", "external"):
+        if f["check"] in ("name", "personal", "leak", "dash", "external", "vendor", "madeup"):
             problems.append(f"{f['check']}: {f['match']} ({f['where']})")
     out = root / "03_Prototype" / "artifact" / proto.name
     size = len(clean.encode("utf-8"))

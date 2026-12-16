@@ -115,13 +115,14 @@ export const EMPTY_FORM: DemoForm = {
   users: '',
   notes: '',
   autopilot: true,
+  teamCheckpoints: true,
   inputsFrom: '',
   researched: {},
   error: null,
 }
 
 type TextField = 'customer' | 'project' | 'appName' | 'website' | 'audience' | 'personName' | 'personRole' | 'demoDate' | 'existingSystem' | 'inputsFrom' | 'need' | 'notes'
-type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot'
+type Toggle = 'forPdxBriefing' | 'instantExpert' | 'sizingWorkbook' | 'webResearch' | 'neuralVoice' | 'autopilot' | 'teamCheckpoints'
 type PickField = 'projectType' | 'engagement' | 'releaseModel' | 'driver' | 'companySize' | 'users'
 
 /**
@@ -1024,8 +1025,10 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
     },
     // Left for intake and the plan to work out and log as autopilot decisions.
     infer: { projectType: form.projectType === 'unsure', releaseModel: true },
-    // Autopilot runs every stage without stopping; guided stops at each checkpoint (build-demo/references/autopilot.md).
-    mode: form.autopilot ? 'autopilot' : 'guided',
+    // Since 1.7.0 the default is checkpoints: it runs by itself and stops at the three team review moments
+    // (first look, the look, the demo). autopilot only stops for the design pick; guided stops at every
+    // checkpoint (build-demo/references/team-checkpoints.md and autopilot.md).
+    mode: !form.autopilot ? 'guided' : form.teamCheckpoints === false ? 'autopilot' : 'checkpoints',
     // The scaffold copies this folder into 00_Inputs at setup, once, and never changes the original.
     ...(cleanPath(form.inputsFrom) !== '' ? { inputsFrom: cleanPath(form.inputsFrom) } : {}),
     createdAt: stamp,

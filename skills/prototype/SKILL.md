@@ -41,8 +41,14 @@ Commands run from the project root. `python` means `toolchain.python` in
 2. "Prepared by PhoenixDX for <Customer>", a PROTOTYPE chip and "All data is fictional" stay
    visible. Never claim any build platform. Their own logo only via `embed_logo.py`.
 3. Roles come from the customer's sources; each role sees only its own job, in its own words.
-   One persona per role (invented names, never a real person's; check
-   `.demo-builder/private-names.txt`). Signing in as a persona lands as them.
+   One persona per role, named by a role label ("Admin 1", "Consultant A", "Centre Manager 2"),
+   never an invented personal name and never a real person's (check
+   `.demo-builder/private-names.txt`); seed people are labelled the same way. Signing in as a
+   persona lands as them. The sweep fails a persona with a personal name (`madeup`).
+9. Never name a platform, product or vendor the customer has not confirmed
+   (`.demo-builder/confirmed-systems.txt`). Sign-in is "Sign in" or "Sign in with your
+   organisation account", never "Sign in with Okta" unless they told us. The sweep checks it
+   (`vendor`). Their screenshots are used only as masked copies (`embed_shot.py` does it).
 4. Every number on screen is computed from the data or labelled with its source. Invented
    figures are labelled illustrative. No hand-typed counts.
 5. Later-phase and AI features appear only as marked chips. The seed tells one coherent story
@@ -88,7 +94,14 @@ licence or vehicle classes, shift patterns, the order a process really runs in);
 figures sit in the ranges "Measures that matter" gives and are still computed from the seed.
 Never copy an industry fact onto a screen as the customer's own figure.
 
-Write down, before touching the file: the roles and one invented persona each; each role's
+**Start from the library.** `python _tools/library/library.py search --kind screen` (and
+`--kind flow`, `--kind animation`, `--kind opening`) lists building blocks from past demos, the
+ones from won demos first. Open the two or three that fit (`library.py show <id>`: its code and
+picture) and adapt them instead of starting from nothing; record each one you use with
+`library.py use <id> --how "<what you took>"`. They are starting points: the customer's words,
+data and brand still win.
+
+Write down, before touching the file: the roles and one labelled persona each; each role's
 home screen and nav; the screens; every scene `reqs.json` names (screen, role, scene id); the
 rules the app must enforce; the cast (the handful of records that make each hero moment
 happen) and the volume (generated history for dashboards); what is a later-phase chip; and, in

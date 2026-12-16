@@ -86,8 +86,11 @@ One self-contained file: inline CSS, JS and pictures, no web fonts or CDN, under
 
 ## Rules
 
+- Before writing, read `python _tools/library/library.py lessons` (what landed and missed in
+  past meetings like this one) and lean into what landed. Never carry another customer's facts.
 - Every fact about the customer comes from the research board or their files. Never invent a
-  number, a quote or a client.
+  number, a quote or a client. Never name a platform, product or vendor they have not confirmed
+  (`.demo-builder/confirmed-systems.txt`): say it generically and list it under the questions.
 - People appear by role, never by name. No contact details.
 - No em or en dashes. Use Australian English.
 - Speaker notes: put a short `<aside class="notes">` on each slide that is hidden on screen. The

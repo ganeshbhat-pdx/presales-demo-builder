@@ -282,7 +282,7 @@
             {
               "term": "Run",
               "means": "One driver's day of jobs, in order.",
-              "example": "Sam's run starts at Port Botany.",
+              "example": "Driver 1's run starts at Port Botany.",
               "at": 1
             },
             {
@@ -484,9 +484,9 @@
       "title": "Roles and who plays them",
       "say": [
         "There are four roles, each from the discovery notes, and each played by one fictional person.",
-        "Mia is the dispatcher: she plans and assigns, and asks when a rule needs a decision.",
-        "Owen is the Team Lead: he approves overtime, and can give a job to a driver with room instead.",
-        "Sam drives, from a phone, and Priya, the Operations Manager, reads the reports and changes nothing.",
+        "Dispatcher 1 plans and assigns, and asks when a rule needs a decision.",
+        "Team Lead 1 approves overtime, and can give a job to a driver with room instead.",
+        "Driver 1 drives, from a phone, and Ops Manager 1 reads the reports and changes nothing.",
         "Every deep link signs in as the right person, and you can switch person from the top right at any time."
       ],
       "visual": {
@@ -614,7 +614,7 @@
         "It opens on their story: what they gave us, what they told us, and their board rebuilt from it.",
         "The before and after slider is the moment to pause on; let them drag it themselves if they ask.",
         "The band at the foot says what changed, and every number in the prototype is counted from its own data.",
-        "Press Step inside the prototype, and you are signed in as Mia, on today's board."
+        "Press Step inside the prototype, and you are signed in as Dispatcher 1, on today's board."
       ],
       "visual": {
         "kind": "screen",
@@ -694,8 +694,8 @@
       "title": "Thirty five minutes, five parts",
       "say": [
         "The demo runs thirty five minutes, in five parts, always in this order.",
-        "Four minutes on why we are here, then twelve with Mia planning the day, including the Team Lead's approval.",
-        "Seven minutes on the road with Sam, five on the customer hearing first, and seven on the week with Priya.",
+        "Four minutes on why we are here, then twelve with Dispatcher 1 planning the day, including the Team Lead's approval.",
+        "Seven minutes on the road with Driver 1, five on the customer hearing first, and seven on the week with Ops Manager 1.",
         "The run sheet has every step with its link, and the next six chapters walk each part, click by click."
       ],
       "visual": {
@@ -792,15 +792,15 @@
     },
     {
       "id": "c16",
-      "title": "Part 2: Mia plans the day",
+      "title": "Part 2: Dispatcher 1 plans the day",
       "part": "p2",
       "say": [
-        "Part two is the heart of the demo: twelve minutes with Mia, the dispatcher, so go slowly; this is where the team leads decide whether they trust the board.",
+        "Part two is the heart of the demo: twelve minutes with Dispatcher 1, so go slowly; this is where the team leads decide whether they trust the board.",
         "Start on today's board and sweep the pointer across jobs, drivers and vehicles; there is no spreadsheet on the side.",
-        "Drag HF-24120 onto Ruby Chen; it lands, and the undo appears, so say Mia can always change her mind.",
-        "Now the one they care about: drop HF-24122 on Tom Vu, and read the refusal out loud; it names the job it overlaps.",
+        "Drag HF-24120 onto Driver 6; it lands, and the undo appears, so say the dispatcher can always change their mind.",
+        "Now the one they care about: drop HF-24122 on Driver 3, and read the refusal out loud; it names the job it overlaps.",
         "Then pause, and say it plainly: two dispatchers can work at once, and this still cannot happen.",
-        "Last, select HF-24121, which is dangerous goods, and hover Lena Brooks; the reason sits beside every greyed out name."
+        "Last, select HF-24121, which is dangerous goods, and hover Driver 2; the reason sits beside every greyed out name."
       ],
       "visual": {
         "kind": "steps",
@@ -818,8 +818,8 @@
             },
             {
               "title": "Drag to assign",
-              "do": "Drag HF-24120 onto Ruby Chen, then point at Undo",
-              "say": "Assigning is a drag. HF-24120 onto Ruby Chen, done.",
+              "do": "Drag HF-24120 onto Driver 6, then point at Undo",
+              "say": "Assigning is a drag. HF-24120 onto Driver 6, done.",
               "hash": "#/board?role=dispatcher&scene=assign",
               "image": "auto",
               "pin": "[data-k=\"blk:HF-24120\"]",
@@ -827,8 +827,8 @@
             },
             {
               "title": "A double booking refused",
-              "do": "Drop HF-24122 on Tom Vu and read the refusal aloud",
-              "say": "HF-24122 overlaps a job Tom Vu already has, so the board refuses it and says why.",
+              "do": "Drop HF-24122 on Driver 3 and read the refusal aloud",
+              "say": "HF-24122 overlaps a job Driver 3 already has, so the board refuses it and says why.",
               "hash": "#/board?role=dispatcher&scene=conflict",
               "image": "auto",
               "pin": ".notice",
@@ -837,7 +837,7 @@
             },
             {
               "title": "Dangerous goods",
-              "do": "Select HF-24121, then hover Lena Brooks, greyed out",
+              "do": "Select HF-24121, then hover Driver 2, greyed out",
               "say": "Drivers without a DG licence are greyed out, with the reason beside each name.",
               "hash": "#/board?role=dispatcher&scene=dg",
               "image": "auto",
@@ -854,10 +854,10 @@
       "part": "p2",
       "say": [
         "Still in part two, the rule that needs a person: the ten hour limit.",
-        "Drop HF-24123 on Lena Brooks; it would take her to eleven hours, so the board offers to ask the Team Lead instead.",
-        "Click Ask the Team Lead, then follow the link that signs in as Owen, and say out loud that you have changed person.",
-        "Owen sees the hours before and after, the job and the reason; click Approve, and it is decided in one click.",
-        "If they ask what else he could do, open the alternative: he gives the job to a driver with room, and nobody works overtime."
+        "Drop HF-24123 on Driver 2; it would take that driver to eleven hours, so the board offers to ask the Team Lead instead.",
+        "Click Ask the Team Lead, then follow the link that signs in as Team Lead 1, and say out loud that you have changed person.",
+        "Team Lead 1 sees the hours before and after, the job and the reason; click Approve, and it is decided in one click.",
+        "If they ask what else the Team Lead could do, open the alternative: give the job to a driver with room, and nobody works overtime."
       ],
       "visual": {
         "kind": "steps",
@@ -866,8 +866,8 @@
           "items": [
             {
               "title": "Over the hours limit",
-              "do": "Drop HF-24123 on Lena Brooks, then click Ask the Team Lead",
-              "say": "Mia cannot just do it: the board asks the Team Lead.",
+              "do": "Drop HF-24123 on Driver 2, then click Ask the Team Lead",
+              "say": "Dispatcher 1 cannot just do it: the board asks the Team Lead.",
               "hash": "#/board?role=dispatcher&scene=overtime",
               "image": "auto",
               "pin": ".dlg",
@@ -876,8 +876,8 @@
             },
             {
               "title": "The Team Lead says yes",
-              "do": "Follow the link that signs in as Owen, click Approve",
-              "say": "The request arrives with the hours, the job and the reason, and he approves it in one click.",
+              "do": "Follow the link that signs in as Team Lead 1, click Approve",
+              "say": "The request arrives with the hours, the job and the reason, and the Team Lead approves it in one click.",
               "hash": "#/approvals?role=lead&scene=overtime",
               "image": "auto",
               "pin": ".decide",
@@ -886,7 +886,7 @@
             {
               "title": "If they ask: a driver with room",
               "do": "Open the alternative, where HF-24123 goes to a driver with room",
-              "say": "Or he gives the job to a driver with room, and nobody works overtime.",
+              "say": "Or the Team Lead gives the job to a driver with room, and nobody works overtime.",
               "hash": "#/approvals?role=lead&scene=alternative",
               "image": "auto",
               "pin": ".outcome",
@@ -901,9 +901,9 @@
       "title": "Part 3: on the road",
       "part": "p3",
       "say": [
-        "Part three is seven minutes on the road with Sam, the driver, and it only works at phone size.",
+        "Part three is seven minutes on the road with Driver 1, and it only works at phone size.",
         "Before you click, turn the browser to phone size with Control, Shift and M; if it is too small for the room, press Control and plus twice.",
-        "Open Sam's day: jobs in order, with the next stop at the top and directions one tap away.",
+        "Open Driver 1's day: jobs in order, with the next stop at the top and directions one tap away.",
         "Open HF-24102 and deliver it; the photo and the time are the proof, with no paper and no scanning at the end of the shift.",
         "Then say the line that lands: the customer was told automatically, so nobody had to phone."
       ],
@@ -915,8 +915,8 @@
           "items": [
             {
               "title": "The day on a phone",
-              "do": "Phone size first (Ctrl+Shift+M), then open Sam's day",
-              "say": "Sam's day on a phone. Jobs in order, the next stop at the top.",
+              "do": "Phone size first (Ctrl+Shift+M), then open Driver 1's day",
+              "say": "Driver 1's day on a phone. Jobs in order, the next stop at the top.",
               "hash": "#/myjobs?role=driver&scene=today",
               "image": "auto",
               "pin": ".stop.next",
@@ -941,7 +941,7 @@
       "title": "Part 4: the customer hears first",
       "part": "p4",
       "say": [
-        "Part four is five minutes back with Mia, and it closes the loop they complained about: customers phoning.",
+        "Part four is five minutes back with Dispatcher 1, and it closes the loop they complained about: customers phoning.",
         "Open HF-24101 and scroll its timeline to the notification; it shows when the customer was told, and how.",
         "Say it simply: the phone calls stop because the customer hears first.",
         "Then turn on the AI chip on the board; late delivery prediction appears, marked as a phase two option, with three plain signals.",
@@ -981,7 +981,7 @@
       "title": "Part 5: the week, and two decisions",
       "part": "p5",
       "say": [
-        "Part five is seven minutes with Priya, the Operations Manager, who reads the week and changes nothing.",
+        "Part five is seven minutes with Ops Manager 1, who reads the week and changes nothing.",
         "Open the week, then hover the double bookings tile, which reads zero.",
         "Say that every figure is counted from the same jobs they just watched move; it is true, and it lands.",
         "Then ask the two open decisions: does the ten hour limit include breaks, and should customers hear by email, SMS or both?",
@@ -1021,7 +1021,7 @@
       "say": [
         "If you only get fifteen minutes, keep three parts and leave the rest.",
         "Part one still runs four minutes; it is their story, and it earns everything after it.",
-        "Part two shrinks to six: the board, one drag, the refused double booking, then straight to Owen's approval.",
+        "Part two shrinks to six: the board, one drag, the refused double booking, then straight to Team Lead 1's approval.",
         "Part five shrinks to five: the week, then the two decisions.",
         "Leave out the driver and the customer parts, and say the prototype is theirs to try afterwards."
       ],

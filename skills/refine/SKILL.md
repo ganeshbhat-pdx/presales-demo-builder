@@ -19,10 +19,12 @@ If `_tools/refine/` is missing, the project's helpers are older than the plugin:
 `python "<plugin root>/templates/scaffold/scaffold.py" --project . --force-tools` once (the
 plugin root is two levels above this skill's base directory).
 
-**Autopilot.** When `mode` is `autopilot` (`dc mode`) and a stage skill called this loop at its
-checkpoint (not the person asking to review something), do not open the pane or wait. Run the
-self-review round in `../build-demo/references/autopilot.md` section 2 instead, then hand back
-exactly as after "Perfect" (step 6). When the person asks to review a piece ("review the
+**Autopilot and checkpoints.** When `mode` is `autopilot` or `checkpoints` (`dc mode`) and a stage
+skill called this loop at its checkpoint (not the person asking to review something), do not open
+the pane or wait. Run the self-review round in `../build-demo/references/autopilot.md` section 2
+instead, then hand back exactly as after "Perfect" (step 6). One exception: in `checkpoints` mode
+the `prototype` checkpoint is the team's third review moment and runs as written, with the pitch
+and script opening shown beside it (`../build-demo/references/team-checkpoints.md` section 4). When the person asks to review a piece ("review the
 prototype", "I have feedback"), this full loop runs as written, whatever the mode.
 
 ## Which checkpoint, and its reference

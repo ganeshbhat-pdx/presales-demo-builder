@@ -72,6 +72,36 @@ def encode(image: Path, max_width: int, quality: int) -> tuple[str, int, int]:
     return f"data:image/{kind};base64," + base64.b64encode(buf.getvalue()).decode("ascii"), im.width, im.height
 
 
+def masked_or_refuse(root: Path, img: Path) -> Path:
+    """A customer screenshot from 00_Inputs goes in only once it has been checked for real names:
+    the masked copy when names were found, the original when it was cleared (qa/mask_names.py)."""
+    try:
+        r = img.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return img
+    if not r.startswith("00_Inputs/"):
+        return img
+    rec_p = root / ".demo-builder" / "private" / "name-masks.json"
+    try:
+        files = json.loads(rec_p.read_text(encoding="utf-8")).get("files", {}) if rec_p.is_file() else {}
+    except ValueError:
+        files = {}
+    e = files.get(r)
+    if e is None:
+        raise splice.SpliceError(f"{r} has not been checked for real names yet: look at it, then run "
+                                 "python _tools/qa/mask_names.py clear (no names) or flag, box and apply")
+    if e.get("clear"):
+        return img
+    sys.path.insert(0, str(HERE.parent / "qa"))
+    import mask_names  # noqa: E402
+    out = mask_names.masked_path(root, r)
+    if not out.is_file():
+        raise splice.SpliceError(f"{r} shows real names and has no masked copy yet: "
+                                 "python _tools/qa/mask_names.py box ... then apply")
+    print(f"Using the masked copy: {out.name}")
+    return out
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Embed a legacy screenshot in the prototype.")
@@ -109,6 +139,7 @@ def main() -> int:
         img = img if img.is_absolute() else root / img
         if not img.is_file():
             raise splice.SpliceError(f"image not found: {a.image}")
+        img = masked_or_refuse(root, img)
         src, w, h = encode(img, a.max_width, a.quality)
         entry = {"id": a.id, "src": src, "w": w, "h": h, "label": a.label}
         shots = [s for s in shots if s.get("id") != a.id and not s.get("sample")] + [entry]

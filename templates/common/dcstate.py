@@ -63,6 +63,10 @@ DEFAULT_ENGAGEMENT = {"type": None, "label": None, "stack": [], "confidence": No
                       "evidence": [], "confirmed": False, "confirmedAt": None}
 
 STATE_DIR = ".demo-builder"
+# checkpoints (the default since 1.7.0): runs by itself and stops at the three team review moments;
+# autopilot: runs start to finish (only the design pick stops it); guided: stops at every checkpoint.
+MODES = ("checkpoints", "autopilot", "guided")
+BUILT_BY = "built-by.json"
 STATE_FILE = "project.json"
 
 
@@ -180,7 +184,7 @@ def normalise(data: dict) -> dict:
     infer = data.get("infer") if isinstance(data.get("infer"), dict) else {}
     data["infer"] = {"projectType": bool(infer.get("projectType")), "releaseModel": bool(infer.get("releaseModel"))}
     # Projects made before autopilot existed keep stopping at checkpoints.
-    if data.get("mode") not in ("autopilot", "guided"):
+    if data.get("mode") not in MODES:
         data["mode"] = "guided"
     eng = {**DEFAULT_ENGAGEMENT, **(data.get("engagement") or {})}
     if eng["type"] in ENGAGEMENT_TYPES and not eng["label"]:
@@ -285,3 +289,34 @@ def deliverable_name(data: dict, kind: str) -> str:
 
 def deliverable_path(root: Path | str, data: dict, kind: str) -> Path:
     return Path(root) / deliverable_name(data, kind)
+
+
+# ------------------------------------------------------------------ provenance
+def file_sha(path: Path | str) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def stamp_built(root: Path | str, kind: str, path: Path | str, tool: str) -> None:
+    """Record that a deliverable was made by its own stage's builder (the handover gate checks it,
+    so a BRD or workbook written any other way is caught)."""
+    p = Path(root) / STATE_DIR / BUILT_BY
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    except (OSError, ValueError):
+        rec = {}
+    rec[kind] = {"file": Path(path).name, "sha256": file_sha(path), "tool": tool, "at": now_iso()}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def built_by(root: Path | str) -> dict:
+    p = Path(root) / STATE_DIR / BUILT_BY
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    except (OSError, ValueError):
+        return {}

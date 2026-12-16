@@ -400,7 +400,7 @@ for (const surface of SURFACES) {
           researched: { website: 'their official site', companySize: 'about 1,800 staff on their careers page' },
         },
         infer: { projectType: false, releaseModel: true },
-        mode: 'autopilot',
+        mode: 'checkpoints',
         consents: { webResearch: true, neuralVoice: false },
         createdBy: 'onboarding-panel',
         prototype: { file: null, version: 0, frozenAt: null },
@@ -804,10 +804,11 @@ test('buildProject stores the date as YYYY-MM-DD, the Instant Expert toggle, and
   expect(Object.keys(buildProject(EMPTY_FORM, NOW, 600).stages as object)).toEqual(STAGE_ORDER)
 })
 
-test('buildProject writes autopilot by default, guided when it is off, and the files folder only when given', () => {
+test('buildProject writes team checkpoints by default, autopilot without them, guided when it is off, and the files folder only when given', () => {
   const ready = { ...EMPTY_FORM, customer: 'A', project: 'B' }
 
-  expect(buildProject(ready, NOW, 600).mode).toBe('autopilot')
+  expect(buildProject(ready, NOW, 600).mode).toBe('checkpoints')
+  expect(buildProject({ ...ready, teamCheckpoints: false }, NOW, 600).mode).toBe('autopilot')
   expect(buildProject({ ...ready, autopilot: false }, NOW, 600).mode).toBe('guided')
   expect(buildProject(ready, NOW, 600)).not.toHaveProperty('inputsFrom')
   expect(buildProject({ ...ready, inputsFrom: '  "C:\\Users\\me\\Downloads\\Acme"  ' }, NOW, 600).inputsFrom).toBe('C:\\Users\\me\\Downloads\\Acme')
