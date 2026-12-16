@@ -270,8 +270,17 @@ for (const surface of SURFACES) {
       expect(await ui.find({ type: 'Button', key: 'approve' })).toBeUndefined()
       expect(await ui.find({ type: 'Button', key: 'create' })).toBeUndefined()
       expect(await ui.find({ type: 'Button', key: 'back' })).toBeUndefined()
+      // Only the company is required, and it alone carries the mark.
+      expect(await ui.find({ type: 'Text', text: ' *' })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Only \* is required/ })).toBeDefined()
 
-      // Check with nothing typed is fine for section 1: the answers are saved and Claude is asked.
+      // Check with nothing typed asks for the company and sends nothing.
+      await ui.press({ key: 'check' })
+      expect(await ui.find({ type: 'Text', text: /company name/ })).toBeDefined()
+      expect(w.submitted).toHaveLength(0)
+
+      // With the company typed, the answers are saved and Claude is asked.
+      await ui.input({ key: 'customer', text: 'Northwind Logistics', kind: 'change' })
       await ui.press({ key: 'check' })
       expect(w.files.has(ANSWERS_PATH)).toBe(true)
       expect(JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}')).toMatchObject({ asked: 'about', approved: [] })
@@ -288,6 +297,7 @@ for (const surface of SURFACES) {
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(100), surface })
 
+      await ui.input({ key: 'customer', text: 'Northwind Logistics', kind: 'change' })
       await ui.press({ key: 'check' })
       w.files.set(REVIEW_PATH, { text: reviewJson({ about: { request: 'about-old', status: 'ok' } }), mtimeMs: w.tick() })
       await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
@@ -297,7 +307,7 @@ for (const surface of SURFACES) {
     })
 
     test('each section is checked, its blanks filled by research, approved, then the next shows; Build makes the project once', async ($, on) => {
-      const w = world(on, [])
+      const w = world(on, [], { '/clients/northwind-brief.zip': 'PK' })
 
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       const ui = await $.ui.mount({ ...pane(90), surface })
@@ -343,7 +353,13 @@ for (const surface of SURFACES) {
       await ui.press({ key: 'projectType-modernisation' })
       // Typed text survives the redraws the picks caused.
       expect((await ui.find({ type: 'Input', key: 'need' }))?.props.value).toBe('a dispatch board for their depots')
+      // Their files sit here now: the pane notes what the path holds and Claude gets it with the answers.
+      await ui.input({ key: 'inputsFrom', text: '/clients/northwind-brief.zip', kind: 'change' })
       await ui.press({ key: 'check' })
+      expect(await ui.find({ type: 'Text', text: /Seen: 1 zip file/ })).toBeDefined()
+      const saved = JSON.parse(w.files.get(ANSWERS_PATH)?.text ?? '{}')
+      expect(saved.answers.inputsFrom).toBe('/clients/northwind-brief.zip')
+      expect(saved.inputsSeen).toBe('1 zip file')
       w.files.set(REVIEW_PATH, { text: reviewJson({ need: { request: askedRequest(w), status: 'ok' } }), mtimeMs: w.tick() })
       await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't2', reason: 'answer' })
       await ui.press({ key: 'approve' })
@@ -354,11 +370,10 @@ for (const surface of SURFACES) {
       w.files.set(REVIEW_PATH, { text: reviewJson({ room: { request: askedRequest(w), status: 'ok', approved: true } }), mtimeMs: w.tick() })
       await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't3', reason: 'answer' })
 
-      // 04 Files and notes, then the review with everything on one page.
-      expect(await ui.find({ type: 'Input', key: 'inputsFrom' })).toBeDefined()
-      await ui.press({ key: 'check' })
-      w.files.set(REVIEW_PATH, { text: reviewJson({ files: { request: askedRequest(w), status: 'ok' } }), mtimeMs: w.tick() })
-      await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't4', reason: 'answer' })
+      // 04 Notes: no check, Continue goes straight to the review with everything on one page.
+      expect(await ui.find({ type: 'Input', key: 'notes' })).toBeDefined()
+      expect(await ui.find({ type: 'Input', key: 'inputsFrom' })).toBeUndefined()
+      expect(await ui.find({ type: 'Button', key: 'check' })).toBeUndefined()
       await ui.press({ key: 'approve' })
 
       expect(await ui.find({ type: 'Text', text: /Ready to build/ })).toBeDefined()
@@ -397,6 +412,7 @@ for (const surface of SURFACES) {
           driver: 'legacy',
           companySize: '1001-5000',
           users: 'staff',
+          inputsSeen: '1 zip file',
           researched: { website: 'their official site', companySize: 'about 1,800 staff on their careers page' },
         },
         infer: { projectType: false, releaseModel: true },
@@ -427,11 +443,10 @@ for (const surface of SURFACES) {
         'Check section 1 of my new demo: About them',
         'Check section 2 of my new demo: The need',
         'Check section 3 of my new demo: The room',
-        'Check section 4 of my new demo: Files and notes',
         'Set up my new demo for Northwind Logistics (Northwind Logistics demo) and start building it.',
       ])
-      expect(w.notes()).toHaveLength(5)
-      expect(w.notes()[4]).toContain('Run /demo-builder:build-demo now')
+      expect(w.notes()).toHaveLength(4)
+      expect(w.notes()[3]).toContain('Run /demo-builder:build-demo now')
 
       // The band is now the progress strip: every stage counts.
       const rail = await $.ui.mount({ ...band(140), surface })
@@ -445,7 +460,7 @@ for (const surface of SURFACES) {
       const mtime = w.files.get(PROJECT_PATH)?.mtimeMs
       await $.session.start({ cwd: CWD, surface, isInteractive: true })
       expect(w.files.get(PROJECT_PATH)?.mtimeMs).toBe(mtime)
-      expect(w.submitted).toHaveLength(5)
+      expect(w.submitted).toHaveLength(4)
       expect(w.opened).toEqual([PANE_ID])
     })
 

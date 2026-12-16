@@ -29,9 +29,9 @@ from pathlib import Path
 
 SECTIONS = {
     "about": ("About them", ["customer", "website", "companySize"]),
-    "need": ("The need", ["need", "driver", "engagement", "projectType", "existingSystem", "users"]),
+    "need": ("The need", ["need", "driver", "engagement", "projectType", "existingSystem", "users", "inputsFrom"]),
     "room": ("The room", ["personName", "personRole", "audience", "demoDate"]),
-    "files": ("Files and notes", ["inputsFrom", "notes"]),
+    "files": ("Notes", ["notes"]),
 }
 
 # Fields research may fill when left blank, with the values each can hold (None: any short text).

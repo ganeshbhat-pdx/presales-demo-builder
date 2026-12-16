@@ -1,6 +1,6 @@
 ---
 name: new-demo
-description: Start the Demo Builder - the PhoenixDX presales builder. Four short sections (about them, the need, the room, files and notes), each checked and approved before the next, with anything left blank looked up and shown to you first; then it builds the whole presales pack - research, demo app (after you pick one of three designs), client pitch, script, Instant Expert, BRD and sizing. Also checks a section when the New demo panel's Check button asks (args "check" and the section name). Use for "/demo-builder", "start a new demo", "new demo for [customer]", "build a demo", "check section 2 of my new demo", or when the New demo panel did not appear.
+description: Start the Demo Builder - the PhoenixDX presales builder. Four short sections (about them, the need and their files, the room, notes), each of the first three checked and approved before the next, with anything left blank looked up and shown to you first; then it builds the whole presales pack - research, demo app (after you pick one of three designs), client pitch, script, Instant Expert, BRD and sizing. Also checks a section when the New demo panel's Check button asks (args "check" and the section name). Use for "/demo-builder", "start a new demo", "new demo for [customer]", "build a demo", "check section 2 of my new demo", or when the New demo panel did not appear.
 ---
 
 # Start a new demo
@@ -10,14 +10,14 @@ questionnaire in four sections, always in this order, and nothing moves on witho
 
 | | Section | What it holds |
 |---|---|---|
-| A | About them | the company, their website, roughly how many staff |
-| B | The need | what they need, why now, what we would build it on, new or replacing or adding to, who uses it |
+| A | About them | the company (the only required answer), their website, roughly how many staff |
+| B | The need | what they need, why now, what we would build it on, new or replacing or adding to, who uses it, and their files (a folder or one file such as a zip) |
 | C | The room | who you present to and their position, who else is there, the demo date |
-| D | Files and notes | a folder of their files, anything else you heard |
+| D | Notes | anything else you heard; no check, it goes straight to the review |
 
 For each section: they fill in what they know, **you check it** (does it make sense, does it fit
 what we know), **you research what they left blank** and show it to them in plain text, and
-**they approve** before the next section appears. After D, one summary of everything, they
+**they approve** before the next section appears. D (notes) has no check. After D, one summary of everything, they
 approve, and then you make it.
 
 There are two ways in, and this skill serves both:
@@ -43,7 +43,8 @@ was opened in (the project folder).
 
 ## Checking a section from the panel (args `check <section>`)
 
-`<section>` is `about`, `need`, `room` or `files`. The panel has already saved every answer.
+`<section>` is `about`, `need` or `room` (Notes are never checked). The panel has already saved every answer,
+and `inputsSeen` in answers.json says what their files hold ("1 zip file", "3 documents, 2 screenshots").
 `onboard` below means `python "PLUGIN/templates/scaffold/onboard.py"` (use `python3` if `python`
 is not found); the project has no tools of its own yet.
 
@@ -72,10 +73,9 @@ What to check and look up, section by section:
 
 | Section | Check | Look up when blank (the panel's value) |
 |---|---|---|
-| about | the company exists and is the one they mean; the website is its official site; the size fits | `website` (domain only), `companySize` (`1-50`, `51-250`, `251-1000`, `1001-5000`, `5000+`). No company: nothing to look up, say they need a line on what they need next |
-| need | the need is clear enough to build a demo on and fits this company; the platform fits the need | `need` (the most likely need for this company in one line, marked as our reading), `driver` (`cost`, `legacy`, `growth`, `experience`, `efficiency`, `ai`, `compliance`), `engagement` (`outsystems-odc`, `outsystems-o11`, `outsystems-agentic`, `ai-first`, `other`), `projectType` (`new-build`, `modernisation`, `extension`), `existingSystem` (with `extension` only), `users` (`staff`, `customers`, `both`, `partners`) |
+| about | the company exists and is the one they mean; the website is its official site; the size fits | `website` (domain only), `companySize` (`1-50`, `51-250`, `251-1000`, `1001-5000`, `5000+`). No company: the panel will not send one; in the chat, ask for it |
+| need | the need is clear enough to build a demo on and fits this company; the platform fits the need; their files, if given, exist (say what kinds, from `inputsSeen`; "not found" means ask for the right path) | `need` (the most likely need for this company in one line, marked as our reading), `driver` (`cost`, `legacy`, `growth`, `experience`, `efficiency`, `ai`, `compliance`), `engagement` (`outsystems-odc`, `outsystems-o11`, `outsystems-agentic`, `ai-first`, `other`), `projectType` (`new-build`, `modernisation`, `extension`), `existingSystem` (with `extension` only), `users` (`staff`, `customers`, `both`, `partners`) |
 | room | the position fits the person and the company; the date is ahead and not a weekend or public holiday where they are | `personRole` (from their public professional profile), `audience` (the roles likely in the room for this need, as roles). The demo date and the name are theirs alone |
-| files | the folder exists (list how many files and what kinds); the notes do not contradict the approved answers | nothing to look up: an empty section is fine ("I build from what you told me and the research") |
 
 **They reply in the chat instead of the panel.**
 - "Looks good", "yes", "approve": `onboard approve <section>`, then one line: "Approved. The next
@@ -123,12 +123,12 @@ ask only for the rest.
 | Section | Send |
 |---|---|
 | A | **New demo, 1 of 4: about them.** The company, their website, and roughly how many staff. Tell me what you know; anything you leave out, I look up. |
-| B | **2 of 4: the need.** What they need (even something vague), why now, what we would build it on if you know (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first), whether it is new, replaces a system they use, or adds to one they keep, and who will use it. |
+| B | **2 of 4: the need.** What they need (even something vague), why now, what we would build it on if you know (OutSystems Developer Cloud, OutSystems 11, Agentic OutSystems, AI-first), whether it is new, replaces a system they use, or adds to one they keep, who will use it, and where their files are (a folder or a zip). All optional. |
 | C | **3 of 4: the room.** Who you will present to and their position (the name stays private), who else will be there, and the demo date. |
-| D | **4 of 4: files and notes.** A folder of anything they sent you, and anything else you heard. |
+| D | **4 of 4: notes.** Anything else you heard. Optional; no check, straight to the summary. |
 
-If A and B together name neither a company nor a need, ask for one of the two in one line before
-going on. Never guess or invent a company. People named in the room become roles, except the main
+The company is the one required answer: without it, ask for it in one line before going on.
+Everything else is optional. Never guess or invent a company. People named in the room become roles, except the main
 person, whose name is kept private.
 
 **2.2 Check it and research the blanks**, exactly as the table in "Checking a section from the
@@ -176,8 +176,8 @@ When research found any answers, record where each came from straight after the 
 JSON object of field and source:
 `python "PLUGIN/templates/scaffold/dc.py" set brief.researched '{"website": "their official site", "companySize": "about 1,800 staff on their careers page"}' --project .`
 
-If they named a folder of files, `--inputs-from` copies it into `00_Inputs` and never changes the
-original. Convert any demo date they gave to `--demo-date YYYY-MM-DD`. If they typed a platform
+If they named a folder of files, or one file such as a zip, `--inputs-from` copies it into `00_Inputs`
+and never changes the original (intake unpacks zips). Convert any demo date they gave to `--demo-date YYYY-MM-DD`. If they typed a platform
 that is not in the list, use `--engagement other`, then straight after the command run
 `python "PLUGIN/templates/scaffold/dc.py" set engagement.stack '["<the platform they named>"]' --project .`
 (typed "OutSystems 11": `--engagement outsystems-o11`).

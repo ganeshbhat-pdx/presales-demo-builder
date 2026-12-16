@@ -9,6 +9,14 @@ Planned:
 - Add the client pitch to the Demo Studio, and let a private link cover the pitch as well as the prototype.
 - A model choice per agent.
 
+## [1.8.0] - 2026-12-16
+
+### Changed
+- New demo panel: the company is the one required answer and carries a red `*`; every other field is marked optional by the section line.
+- Their files now sit in section 2 (The need). Paste a folder or one file such as a zip; the panel says what it holds ("2 zip files, 3 documents, 1 screenshot") and saves that as `brief.inputsSeen`.
+- Section 4 is now Notes only, with no check: Continue goes straight to the summary.
+- `scaffold.py --inputs-from` accepts a single file (for example a zip) as well as a folder.
+
 ## [1.7.0] - 2026-12-16
 
 Lessons from two recent test builds, and five additions the team asked for.

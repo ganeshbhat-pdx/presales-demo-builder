@@ -616,9 +616,9 @@ export function describeDemoDate(typed: string, today: string): { text: string; 
 
 /** The plain sentence that stops Create, or null when the answers are enough. */
 export function problemWith(form: DemoForm, today = ''): string | null {
-  // Nothing is compulsory on its own, but I need something to go on: the company or what they need.
-  if (cleanText(form.customer) === '' && cleanText(form.need) === '') {
-    return 'Add the company, or a line on what they need. Everything else is optional.'
+  // The company is the one required answer (marked * on the pane); everything else is optional.
+  if (cleanText(form.customer) === '') {
+    return 'Add the company name. Everything else is optional.'
   }
 
   if (normaliseWebsite(form.website) === null) {
@@ -679,9 +679,9 @@ export const reviewPathOf = (cwd: string): string => joinPath(cwd, ONBOARD_DIR, 
 /** The four sections in order, with the form fields each one holds (onboard.py keeps the same lists). */
 export const SECTIONS: ReadonlyArray<{ id: DemoSectionId; step: string; title: string; fields: readonly string[] }> = [
   { id: 'about', step: '01', title: 'About them', fields: ['customer', 'website', 'companySize'] },
-  { id: 'need', step: '02', title: 'The need', fields: ['need', 'driver', 'engagement', 'projectType', 'existingSystem', 'users'] },
+  { id: 'need', step: '02', title: 'The need', fields: ['need', 'driver', 'engagement', 'projectType', 'existingSystem', 'users', 'inputsFrom'] },
   { id: 'room', step: '03', title: 'The room', fields: ['personName', 'personRole', 'audience', 'demoDate'] },
-  { id: 'files', step: '04', title: 'Files and notes', fields: ['inputsFrom', 'notes'] },
+  { id: 'files', step: '04', title: 'Notes', fields: ['notes'] },
 ]
 
 /** The step after the last section: everything on one page, then Build. */
@@ -712,6 +712,48 @@ export function sectionOfPrompt(text: string): DemoSectionId | null {
   const match = /^Check section (\d) of my new demo\b/.exec(text)
 
   return match === null ? null : (SECTIONS[Number(match[1]) - 1]?.id ?? null)
+}
+
+/** The kinds of file a salesperson is sent, by extension, in the order they are listed. */
+const INPUT_KINDS: ReadonlyArray<{ one: string; many: string; ext: RegExp }> = [
+  { one: 'zip file', many: 'zip files', ext: /^(zip|7z|rar|tar|gz|tgz)$/ },
+  { one: 'document', many: 'documents', ext: /^(pdf|doc|docx|ppt|pptx|key|odt|pages|rtf)$/ },
+  { one: 'spreadsheet', many: 'spreadsheets', ext: /^(xls|xlsx|xlsm|csv|numbers|ods)$/ },
+  { one: 'note', many: 'notes', ext: /^(txt|md|eml|msg|vtt|srt)$/ },
+  { one: 'screenshot', many: 'screenshots', ext: /^(png|jpe?g|gif|webp|bmp|heic|svg)$/ },
+  { one: 'recording', many: 'recordings', ext: /^(mp4|mov|m4a|mp3|wav|webm|avi)$/ },
+]
+
+/** What a folder listing (or one file) holds, in words: "2 zip files, 3 documents, 1 folder"; "empty" for nothing. */
+export function describeInputs(entries: ReadonlyArray<{ name: string; kind: string }>): string {
+  const counts = new Map<string, number>()
+  const add = (word: string): void => void counts.set(word, (counts.get(word) ?? 0) + 1)
+
+  for (const entry of entries) {
+    const name = entry.name.toLowerCase()
+
+    if (name.startsWith('.') || name.startsWith('~$') || IGNORED.has(name)) {
+      continue
+    }
+
+    if (entry.kind === 'dir') {
+      add('folder')
+      continue
+    }
+
+    const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : ''
+    add(INPUT_KINDS.find(kind => kind.ext.test(ext))?.one ?? 'other file')
+  }
+
+  const order = [...INPUT_KINDS.map(kind => kind.one), 'folder', 'other file']
+  const plurals: Record<string, string> = { folder: 'folders', 'other file': 'other files', ...Object.fromEntries(INPUT_KINDS.map(kind => [kind.one, kind.many])) }
+  const words = order.filter(word => counts.has(word)).map(word => {
+    const n = counts.get(word) ?? 0
+
+    return `${n} ${n === 1 ? word : plurals[word]}`
+  })
+
+  return words.length === 0 ? 'empty' : words.join(', ')
 }
 
 /** The fields research may fill when they were left blank, and the label each shows. */
@@ -814,12 +856,12 @@ export function applyFound(form: DemoForm, found: readonly DemoFound[]): { form:
 
 /** The plain sentence that stops a section's check, or null when it can go to Claude. */
 export function sectionProblem(form: DemoForm, id: DemoSectionId, today = ''): string | null {
-  if (id === 'about' && normaliseWebsite(form.website) === null) {
-    return 'That website does not look right. Try something like northwind.com.au, or leave it empty.'
+  if (id === 'about' && cleanText(form.customer) === '') {
+    return 'Add the company name. It is the one thing I need.'
   }
 
-  if (id === 'need' && cleanText(form.customer) === '' && cleanText(form.need) === '') {
-    return 'Add a line on what they need, or go back and add the company. I need one of the two to go on.'
+  if (id === 'about' && normaliseWebsite(form.website) === null) {
+    return 'That website does not look right. Try something like northwind.com.au, or leave it empty.'
   }
 
   if (id === 'room') {
@@ -863,6 +905,7 @@ export function answersFile(form: DemoForm, wizard: DemoWizard, asked: DemoSecti
     answers,
     blank,
     researched: form.researched,
+    inputsSeen: form.inputsSeen ?? '',
     webResearch: form.webResearch,
   }
 }
@@ -1022,6 +1065,8 @@ export function buildProject(form: DemoForm, nowMs: number, offsetMinutes: numbe
         : {}),
       // Answers the section checks found by research for fields left blank (field: where it came from).
       ...(Object.keys(form.researched ?? {}).length > 0 ? { researched: { ...form.researched } } : {}),
+      // What the pane saw in their files, so intake knows what to expect.
+      ...((form.inputsSeen ?? '') !== '' && form.inputsSeen !== 'not found' ? { inputsSeen: form.inputsSeen } : {}),
     },
     // Left for intake and the plan to work out and log as autopilot decisions.
     infer: { projectType: form.projectType === 'unsure', releaseModel: true },
@@ -2866,7 +2911,7 @@ const FIELD_LABELS: Record<TextField, { label: string; placeholder: string }> = 
   personRole: { label: 'Their position', placeholder: 'e.g. Chief Operating Officer' },
   demoDate: { label: 'Demo date', placeholder: 'e.g. 20 October' },
   existingSystem: { label: 'Adds to', placeholder: 'what they already have' },
-  inputsFrom: { label: 'Their files', placeholder: 'a folder of anything they sent' },
+  inputsFrom: { label: 'Their files', placeholder: 'paste a folder or a zip, e.g. C:\\Clients\\Northwind' },
   need: { label: 'What they need', placeholder: 'even something vague, e.g. faster price gathering' },
   notes: { label: 'Notes', placeholder: 'anything else you heard' },
 }
@@ -2882,11 +2927,14 @@ const CHIP_WORDS: Partial<Record<PickField, Record<string, string>>> = {
 
 /** One short line under each section's title. */
 const SECTION_SAYS: Record<string, string> = {
-  about: 'Who they are. Leave blanks, I look them up.',
-  need: 'What to build, and why now.',
-  room: 'Who you present to. Names stay private.',
-  files: 'Anything they sent you, and your notes.',
+  about: 'Only * is required. Leave the rest, I look it up.',
+  need: 'What to build, and anything they sent. All optional.',
+  room: 'Who you present to. Optional; names stay private.',
+  files: 'Anything else you heard. Optional, no check needed.',
 }
+
+/** The one field the pane must have; everything else is optional. */
+const REQUIRED: ReadonlySet<string> = new Set(['customer'])
 
 /**
  * The New demo pane (v1.6): a slim sidebar. One section at a time under a
@@ -2908,6 +2956,7 @@ function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, column
   const label = (text: string, key: string, hint?: string): RenderElement => (
     <Text wrap="truncate-end">
       <Text bold>{text}</Text>
+      {REQUIRED.has(key) ? <Text color={BRAND} bold>{' *'}</Text> : null}
       {isFound(key) ? <Text color={BRAND}>{'  ✦ found'}</Text> : hint !== undefined && inner >= 40 ? <Text dimColor>{`  ${hint}`}</Text> : null}
     </Text>
   )
@@ -2992,11 +3041,19 @@ function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, column
           chips('projectType', 'Starting point'),
           ...(form.projectType === 'extension' ? [field('existingSystem')] : []),
           chips('users', 'Used by'),
+          <Box key="files" flexDirection="column">
+            {field('inputsFrom', { hint: 'copied, never changed' })}
+            {(form.inputsSeen ?? '') !== '' ? (
+              <Text wrap="truncate-end" {...(form.inputsSeen === 'not found' ? { color: 'warning' } : { dimColor: true as const })}>
+                {form.inputsSeen === 'not found' ? '  Not found. Check the path.' : `  Seen: ${form.inputsSeen}`}
+              </Text>
+            ) : null}
+          </Box>,
         ]
       case 'room':
         return [pair(field('personName', { autoFocus: true }), field('personRole')), pair(field('audience', { hint: 'roles' }), field('demoDate'))]
       default:
-        return [field('inputsFrom', { autoFocus: true }), field('notes', { rows: 3 })]
+        return [field('notes', { rows: 4, autoFocus: true })]
     }
   }
 
@@ -3050,6 +3107,11 @@ function onboardingPane(kit: FormKit, form: DemoForm, wizard: DemoWizard, column
   const main = (): RenderElement => {
     if (spec === undefined || check === null) {
       return <Button key="create" variant="primary" label="Build my demo  →" onPress={actions.create} />
+    }
+
+    // Notes need no check: straight on to the review.
+    if (spec.id === 'files') {
+      return <Button key="approve" variant="primary" label="Continue  →" onPress={actions.approve} />
     }
 
     if (check.phase === 'checked' || check.phase === 'approved') {
@@ -3823,6 +3885,14 @@ async function typeInto($: Dollar, field: TextField, value: string): Promise<voi
 async function enterInto($: Dollar, field: TextField, value: string): Promise<void> {
   await typeInto($, field, value)
 
+  if (field === 'inputsFrom') {
+    await settleForm($, form => ({ ...form, inputsFrom: value, error: null }))
+    await lookAtInputs($)
+    await $.ui.focus({ requestId: PANE_ID, key: 'check' }).catch(() => undefined)
+
+    return
+  }
+
   if (field === 'demoDate') {
     const date = parseDemoDate(value)
 
@@ -3896,6 +3966,26 @@ async function saveAnswers($: Dollar, form: DemoForm, wizard: DemoWizard, asked:
   }
 }
 
+/** Looks at the folder or file in Their files and notes what it holds ("2 zip files, 3 documents"). */
+async function lookAtInputs($: Dollar): Promise<void> {
+  const path = cleanPath((await settleForm($, current => current)).inputsFrom)
+  let seen = ''
+
+  if (path !== '') {
+    const stat = await $.fs.stat(path).catch(() => null)
+
+    if (stat === null) {
+      seen = 'not found'
+    } else if (stat.kind === 'file') {
+      seen = describeInputs([{ name: path.split(/[\\/]/).pop() ?? path, kind: 'file' }])
+    } else {
+      seen = describeInputs((await $.fs.list(path).catch(() => [])) as ReadonlyArray<{ name: string; kind: string }>)
+    }
+  }
+
+  await update($, formAtom, current => ({ ...current, inputsSeen: seen }))
+}
+
 /** Check this section: a quick look at what only the pane can tell, then save and ask Claude. */
 async function checkSection($: Dollar): Promise<void> {
   const form = await settleForm($, current => ({ ...current, error: null }))
@@ -3912,6 +4002,10 @@ async function checkSection($: Dollar): Promise<void> {
     await update($, formAtom, current => ({ ...current, error: problem }))
 
     return
+  }
+
+  if (section.id === 'need') {
+    await lookAtInputs($) // what their files are goes to Claude with the answers
   }
 
   const request = `${section.id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -3942,8 +4036,8 @@ async function approveSection($: Dollar): Promise<void> {
 
   const state = wizard.sections[section.id]
 
-  if (state.phase !== 'checked' && state.phase !== 'approved') {
-    return // nothing to approve until the check is back
+  if (section.id !== 'files' && state.phase !== 'checked' && state.phase !== 'approved') {
+    return // nothing to approve until the check is back (notes need none)
   }
 
   const next = await update($, wizardAtom, current => {

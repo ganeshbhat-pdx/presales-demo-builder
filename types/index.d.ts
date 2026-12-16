@@ -106,8 +106,10 @@ export type DemoForm = {
   autopilot: boolean
   /** With autopilot on: stop at the three team review moments (the default, written as mode "checkpoints"); off runs to the end. */
   teamCheckpoints?: boolean
-  /** A folder of the customer's files to copy into 00_Inputs at setup (optional; written as inputsFrom). */
+  /** A folder of the customer's files, or one file such as a zip, to copy into 00_Inputs at setup (optional; written as inputsFrom). */
   inputsFrom: string
+  /** What that folder or file holds, as the pane saw it ("2 zip files, 3 documents"); '' until looked at, 'not found' when the path is wrong. */
+  inputsSeen?: string
   /**
    * Answers the section checks found by research for fields left blank, as
    * field -> where it came from (written as brief.researched). The person can

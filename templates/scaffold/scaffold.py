@@ -218,6 +218,18 @@ def import_inputs(root: Path, data: dict, report: dict) -> None:
     except OSError:
         pass
     dest = root / "00_Inputs"
+    if src.is_file():
+        # One file (a zip, a brief): copied as it is; intake opens zips itself.
+        target = dest / src.name
+        kept = target.exists()
+        if not kept:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, target)
+        data["inputsImportedAt"] = dcstate.now_iso()
+        report["inputs"] = {"from": str(src), "copied": 0 if kept else 1, "kept": 1 if kept else 0}
+        report["created"].append(f"00_Inputs ({src.name} copied)")
+        dcstate.log(root, f"scaffold: copied {src.name} from the customer's files")
+        return
     if not src.is_dir():
         report["warnings"].append(f"The customer files folder was not found, so nothing was copied: {src}")
         return

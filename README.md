@@ -235,9 +235,12 @@ In an **empty folder**, the **New demo** panel opens by itself when Claude Code 
    | | Why now, Platform | dropdowns | Replace an old system, Not sure |
    | | Starting point | chips (New build, Modernise, Extend) | Modernise |
    | | Used by | chips (Staff, Customers, Both, Partners) | Staff |
+   | | Their files | text (a folder or a zip; the panel says what it holds) | C:\\Clients\\Northwind.zip, seen: 1 zip file |
    | 03 The room | Presenting to, Their position | text (private) | the person you present to, Chief Operating Officer |
    | | Also in the room, Demo date | text | ops leads, 20 October |
-   | 04 Files and notes | Their files, Notes | text | the folder they sent you |
+   | 04 Notes | Notes | text (no check, straight to the summary) | they want it on tablets |
+
+   Only the company (marked `*`) is required.
 
    Leave a chip unpressed (or press it again) for "not sure", and the build works it out from the research.
 
