@@ -11,7 +11,7 @@ Planned:
 
 ## [1.7.0] - 2026-12-16
 
-Lessons from the two Vicinity ArchiveBox test builds, and five additions the team asked for.
+Lessons from two recent test builds, and five additions the team asked for.
 
 ### Changed
 - **Team checkpoints are the normal flow.** New mode `checkpoints`, the default for new projects (panel and chat). It runs by itself like autopilot and stops at three team review moments only: **1. First look** (about 10 minutes in, does not stop research; only the plan waits for the answer), **2. The look** (the three designs with the plan summary), **3. The demo** (the prototype refine loop with the pitch and script opening beside it). Everything else is batched into those moments. New reference `skills/build-demo/references/team-checkpoints.md`. `autopilot` and `guided` still exist ("just run it", "switch to guided").

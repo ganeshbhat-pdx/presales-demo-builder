@@ -68,7 +68,7 @@ moment 3, and logged with `dc decide`.
 
 ## 5. Every deliverable through its own skill
 
-The Vicinity build showed what happens when the clock wins: the BRD and the workbook were
+A recent test build showed what happens when the clock wins: the BRD and the workbook were
 written by hand outside the plugin. Never again:
 - The BRD is made only by the `demo-builder:brd` skill (`build_brd.py`), the workbook only by the
   `demo-builder:sizing` skill (`build_workbook.py`). Both stamp what they write, and the handover

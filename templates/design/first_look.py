@@ -17,7 +17,7 @@ confirmed (shown as "to confirm", never as fact). People on the screen are role 
 
 first-look.json (the model fills it from the intake digests and the early research):
 {
-  "app": "ArchiveBox", "screen": "Requests",
+  "app": "Records Hub", "screen": "Requests",
   "nav": ["Requests", "Cartons", "Reports"],
   "tiles": [{"label": "Open requests", "value": "24", "note": "illustrative"}],
   "columns": ["Request", "Centre", "Status", "Owner"],
